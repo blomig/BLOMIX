@@ -1456,9 +1456,45 @@ enum BlomixInkPriksDigitBrush {
         return t * t * (3 - 2 * t)
     }
 
-    private static func cachedImage(text: String, fontName: String, pointSize: CGFloat) -> UIImage? {
+    /// Masques des chiffres, hors du fil de jeu. `scale` est celui capturé sur le fil principal :
+    /// le fil de fond n’a pas le `displayScale` de l’écran.
+    static func prepare(texts: [String], fontName: String, pointSize: CGFloat, scale: CGFloat) {
+        guard pointSize > 0, scale > 0 else { return }
+        for text in texts where !text.isEmpty {
+            _ = cachedImage(text: text, fontName: fontName, pointSize: pointSize, scale: scale)
+        }
+    }
+
+    /// Sprite de 2 pt, même shader que le chiffre. Une frame suffit à compiler Metal.
+    static func makeShaderWarmupSprite() -> SKSpriteNode {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = false
+        let image = UIGraphicsImageRenderer(size: CGSize(width: 2, height: 2), format: format).image { context in
+            UIColor.white.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 2, height: 2))
+        }
+        let texture = SKTexture(image: image)
+        texture.filteringMode = .linear
+        let sprite = SKSpriteNode(texture: texture, size: CGSize(width: 2, height: 2))
+        sprite.color = .white
+        sprite.colorBlendFactor = 1
+        let shader = SKShader(source: shaderSource)
+        shader.uniforms = [
+            SKUniform(name: "u_progress", float: 0),
+            SKUniform(name: "u_draw", float: 1),
+        ]
+        sprite.shader = shader
+        return sprite
+    }
+
+    private static func rasterScale() -> CGFloat {
+        max(2, UITraitCollection.current.displayScale)
+    }
+
+    private static func cachedImage(text: String, fontName: String, pointSize: CGFloat, scale: CGFloat? = nil) -> UIImage? {
         let font = UIFont(name: fontName, size: pointSize) ?? UIFont.systemFont(ofSize: pointSize)
-        let scale = max(2, UITraitCollection.current.displayScale)
+        let scale = scale ?? rasterScale()
         let key = Key(
             text: text,
             fontName: font.fontName,
@@ -1512,6 +1548,7 @@ enum BlomixInkPriksDigitBrush {
         var pixels = [Pixel]()
         pixels.reserveCapacity(width * height)
         let pointScale = raster.scale > 0 ? raster.scale : scale
+        let index = StampIndex(stamps: stamps)
         for y in 0..<height {
             for x in 0..<width {
                 let p = ptr + y * cg.bytesPerRow + x * bpp
@@ -1522,21 +1559,106 @@ enum BlomixInkPriksDigitBrush {
                 }
                 let px = (CGFloat(x) + 0.5) / pointScale
                 let py = (CGFloat(y) + 0.5) / pointScale
-                var best = CGFloat.greatestFiniteMagnitude
-                var order: CGFloat = 0
-                for stamp in stamps {
-                    let dx = stamp.x - px
-                    let dy = stamp.y - py
-                    let d = dx * dx + dy * dy
-                    if d < best {
-                        best = d
-                        order = stamp.t
-                    }
-                }
-                pixels.append(Pixel(order: order, alpha: alpha))
+                pixels.append(Pixel(order: index.order(x: px, y: py), alpha: alpha))
             }
         }
         return Bake(pixels: pixels, width: width, height: height)
+    }
+
+    /// Tampons rangés par cases. Le plus proche est le même qu’une recherche complète :
+    /// on s’arrête quand le meilleur est plus près que toute case non visitée.
+    private struct StampIndex {
+        private let cell: CGFloat = 3
+        private let stamps: [Stamp]
+        private let minX: CGFloat
+        private let minY: CGFloat
+        private let columns: Int
+        private let rows: Int
+        private let bins: [[Int]]
+
+        init(stamps: [Stamp]) {
+            self.stamps = stamps
+            var minX = CGFloat.greatestFiniteMagnitude
+            var minY = CGFloat.greatestFiniteMagnitude
+            var maxX = -CGFloat.greatestFiniteMagnitude
+            var maxY = -CGFloat.greatestFiniteMagnitude
+            for stamp in stamps {
+                minX = min(minX, stamp.x)
+                minY = min(minY, stamp.y)
+                maxX = max(maxX, stamp.x)
+                maxY = max(maxY, stamp.y)
+            }
+            self.minX = minX
+            self.minY = minY
+            let columns = max(1, Int(floor((maxX - minX) / cell)) + 1)
+            let rows = max(1, Int(floor((maxY - minY) / cell)) + 1)
+            self.columns = columns
+            self.rows = rows
+            var bins = Array(repeating: [Int](), count: columns * rows)
+            for (index, stamp) in stamps.enumerated() {
+                let ix = min(columns - 1, max(0, Int(floor((stamp.x - minX) / cell))))
+                let iy = min(rows - 1, max(0, Int(floor((stamp.y - minY) / cell))))
+                bins[iy * columns + ix].append(index)
+            }
+            self.bins = bins
+        }
+
+        func order(x: CGFloat, y: CGFloat) -> CGFloat {
+            let ix = Int(floor((x - minX) / cell))
+            let iy = Int(floor((y - minY) / cell))
+            var best = CGFloat.greatestFiniteMagnitude
+            var order: CGFloat = 0
+            let limit = max(columns, rows) + 2
+            for ring in 0..<limit {
+                if ring == 0 {
+                    consider(ix, iy, x: x, y: y, best: &best, order: &order)
+                } else {
+                    for dx in -ring...ring {
+                        consider(ix + dx, iy - ring, x: x, y: y, best: &best, order: &order)
+                        consider(ix + dx, iy + ring, x: x, y: y, best: &best, order: &order)
+                    }
+                    for dy in (-ring + 1)...(ring - 1) {
+                        consider(ix - ring, iy + dy, x: x, y: y, best: &best, order: &order)
+                        consider(ix + ring, iy + dy, x: x, y: y, best: &best, order: &order)
+                    }
+                }
+                let reach = CGFloat(ring) * cell
+                if best < reach * reach { break }
+            }
+            if best == CGFloat.greatestFiniteMagnitude {
+                for stamp in stamps {
+                    let dx = stamp.x - x
+                    let dy = stamp.y - y
+                    let distance = dx * dx + dy * dy
+                    if distance < best {
+                        best = distance
+                        order = stamp.t
+                    }
+                }
+            }
+            return order
+        }
+
+        private func consider(
+            _ ix: Int,
+            _ iy: Int,
+            x: CGFloat,
+            y: CGFloat,
+            best: inout CGFloat,
+            order: inout CGFloat
+        ) {
+            guard ix >= 0, iy >= 0, ix < columns, iy < rows else { return }
+            for index in bins[iy * columns + ix] {
+                let stamp = stamps[index]
+                let dx = stamp.x - x
+                let dy = stamp.y - y
+                let distance = dx * dx + dy * dy
+                if distance < best {
+                    best = distance
+                    order = stamp.t
+                }
+            }
+        }
     }
 
     private struct Stamp {

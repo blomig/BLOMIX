@@ -8802,8 +8802,15 @@ final class GameScene: SKScene {
     private static let priksDigitAnimKey = "priksDigitDec"
     /// Sprite du trait Encre, frère du label. Le Classique n’en pose pas.
     private static let priksInkDigitWipeName = "priksInkDigitWipe"
+    /// 2 pt sous le papier, le temps de compiler le shader du pinceau.
+    private static let priksInkShaderWarmupName = "priksInkShaderWarmup"
+    /// Taille du chiffre de grille (un chiffre). `makeSolidGameplayBlockSprite` s’en sert aussi.
+    /// Deux chiffres restent à ×0,72. Les masques Encre préparés à l’ouverture sont 0…9.
+    private static let priksGridDigitPointSize: CGFloat = 18
     /// Cellules dont le chiffre doit se recaler après `drawGrid` (compactage).
     private var priksDigitSettlePending: Set<GridAddress> = []
+    /// Un préchauffage encore en vol ne pose plus son sprite après le retour à l’accueil.
+    private var inkPriksWarmupGeneration = 0
     /// Début du settle par case (après le swap au pic).
     private var priksDigitSettleStartedAt: [GridAddress: TimeInterval] = [:]
 
@@ -8887,6 +8894,52 @@ final class GameScene: SKScene {
         }
         steps.append(contentsOf: [grow, swap, settle, clear])
         digit.run(SKAction.sequence(steps), withKey: Self.priksDigitAnimKey)
+    }
+
+    /// Masques 0…9 et une frame du shader, avant le premier coup.
+    /// Sans ça, le premier chiffre attend la gravure du glyphe et la compilation Metal.
+    /// Les suivants trouvaient déjà le cache, d’où la latence sur le seul premier.
+    private func prewarmInkPriksDigitBrush() {
+        guard Self.visualStyleForRun == .new else { return }
+        inkPriksWarmupGeneration += 1
+        let generation = inkPriksWarmupGeneration
+        let fontName = Self.gridFontName
+        let scale = max(2, UITraitCollection.current.displayScale)
+        let texts = (0...9).map { String($0) }
+        // Le shader se compile dès la première frame du plateau, sans attendre les masques.
+        DispatchQueue.main.async { [weak self] in
+            self?.attachInkPriksShaderWarmup(generation: generation)
+        }
+        DispatchQueue.global(qos: .userInitiated).async {
+            BlomixInkPriksDigitBrush.prepare(
+                texts: texts,
+                fontName: fontName,
+                pointSize: Self.priksGridDigitPointSize,
+                scale: scale
+            )
+        }
+    }
+
+    /// Sous le papier du plateau, pour que Metal compile avant le premier trait.
+    private func attachInkPriksShaderWarmup(generation: Int, attempt: Int = 0) {
+        guard generation == inkPriksWarmupGeneration, Self.visualStyleForRun == .new else { return }
+        childNode(withName: "//\(Self.priksInkShaderWarmupName)")?.removeFromParent()
+        guard let container = childNode(withName: Self.gridContainerName) else {
+            guard attempt < 6 else { return }
+            DispatchQueue.main.async { [weak self] in
+                self?.attachInkPriksShaderWarmup(generation: generation, attempt: attempt + 1)
+            }
+            return
+        }
+        let node = BlomixInkPriksDigitBrush.makeShaderWarmupSprite()
+        node.name = Self.priksInkShaderWarmupName
+        node.zPosition = -2
+        node.position = .zero
+        container.addChild(node)
+        node.run(SKAction.sequence([
+            SKAction.wait(forDuration: 0.2),
+            SKAction.removeFromParent(),
+        ]))
     }
 
     /// Encre : le glyphe s’efface en 0,12 s, puis le nouveau se trace en 0,60 s.
@@ -17427,6 +17480,8 @@ final class GameScene: SKScene {
                 columns: GridLayout.columnCount,
                 pointSize: Self.inkCellPointSize()
             )
+            // Le premier chiffre Brix ne doit pas attendre son masque ni le shader.
+            prewarmInkPriksDigitBrush()
         }
         // setupBombHUD peint la file et l’icône de stock avant ce gel.
         // Sans ce second passage, le stock reste le disque Classique.
@@ -17442,6 +17497,8 @@ final class GameScene: SKScene {
         cancelScrumblxVisualRun()
         Self.visualStyleForRun = .old
         BlomixVisualStyle.activeRunIsInk = false
+        inkPriksWarmupGeneration += 1
+        childNode(withName: "//\(Self.priksInkShaderWarmupName)")?.removeFromParent()
         refreshFullscreenBackgroundColor()
         refreshDisplayFacesForVisualStyle()
         refreshScoreWashPlate()
@@ -17471,7 +17528,7 @@ final class GameScene: SKScene {
     private static func makeSolidGameplayBlockSprite(
         block: BlockType,
         pixelSize: CGSize? = nil,
-        priksDigitFontSize: CGFloat = 18
+        priksDigitFontSize: CGFloat = priksGridDigitPointSize
     ) -> SKSpriteNode {
         let size = pixelSize ?? solidGameplayBloxPixelSize()
         switch block {
@@ -18723,6 +18780,7 @@ final class GameScene: SKScene {
         BlomixNewBlockRenderer.discardCachedTextures()
         BlomixNewInkRenderer.discardCachedTextures()
         BlomixInkPriksDigitBrush.discardCache()
+        prewarmInkPriksDigitBrush()
         BlomixNewBlockRenderer.prepareAddressStamps(
             rows: GridLayout.rowCount,
             columns: GridLayout.columnCount,

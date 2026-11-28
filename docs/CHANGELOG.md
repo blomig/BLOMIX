@@ -7,9 +7,9 @@ Versions alignées sur `MARKETING_VERSION` dans Xcode.
 
 ---
 
-## [9.4] — en review (branche `super`, `MARKETING_VERSION` 9.4, build 172, envoyé le 28/11/2026)
+## [9.4] — review retirée, build 173 (branche `super`, `MARKETING_VERSION` 9.4)
 
-iPhone et Watch compagnon sont en 9.4, build 172. La review `0ed971a6-b325-4a32-af14-d78fb948d9a6` a été envoyée le 28/11/2026 (`submittedDate` 2026-11-28T17:01:26Z, `WAITING_FOR_REVIEW`), publication automatique à l’approbation (`AFTER_APPROVAL`). Les notes (6 langues) disent le même écart que le popup : bulle Scores, accroche, chiffre Brix en Encre. La 9.3 (build 171) reste en vente jusqu’à l’approbation. Le popup de cette source est la campagne `9.4`.
+La review `0ed971a6-b325-4a32-af14-d78fb948d9a6` (build 172, envoyée le 28/11/2026) a été retirée. Le build 173 corrige le premier chiffre Brix en Encre. La 9.3 (build 171) reste en vente. Le popup de cette source reste la campagne `9.4`. Pas encore resoumis.
 
 ### Modifié
 
@@ -17,7 +17,7 @@ iPhone et Watch compagnon sont en 9.4, build 172. La review `0ed971a6-b325-4a32-
 - **Accueil** : les puces Arcade / Five / Zen et Arcade / Five / Super se rapprochent de leur bouton. L’air entre le bas du bouton et le disque est coupé de moitié. Jouer, Défis et Duel ne bougent pas.
 - **Accueil** : l’accroche sous le logo devient « Vise. Enchaîne. Survis. » (et les cinq autres langues). Classique : texte secondaire. Encre : Chelsea Market, encre sombre. Elle ne s’affiche qu’à l’accueil.
 - **Accueil** : l’air entre le bas de l’accroche et le haut de Jouer est doublé (16 → 32 pt). Icônes, nom, portes et pastilles gardent leurs écarts. Sur un écran court, la pile descend ensemble pour garder cet air.
-- **Encre, Brix** : un chiffre qui baisse s’efface en 0,12 s, puis le nouveau se trace au pinceau en 0,60 s. Même durée qu’avant, le bloc ne bouge pas, et le compactage attend toujours le changement (0,12 s). Le Classique garde le pulse ×1,30.
+- **Encre, Brix** : un chiffre qui baisse s’efface en 0,12 s, puis le nouveau se trace au pinceau en 0,60 s. Même durée qu’avant, le bloc ne bouge pas, et le compactage attend toujours le changement (0,12 s). Le Classique garde le pulse ×1,30. À l’ouverture (partie neuve ou reprise), les masques 0–9 et le shader sont prêts avant le premier coup : le premier chiffre part en même temps que les suivants.
 - **Nouveautés 9.4** : la popup (campagne `9.4`) et les notes App Store (6 langues) disent ce qui change depuis la 9.3 : bulle Scores, accroche sous le logo, chiffre Brix en Encre. Les puces 9.3 restent dans les langues et ne s’affichent plus. L’air sous l’accroche et le rapprochement des pastilles ne sont pas des puces.
 
 ---

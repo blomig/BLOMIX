@@ -130,7 +130,7 @@ Après le splash, une fois par campagne (`BlomixWhatsNew`). **Ce n’est pas** l
 3. Si des testeurs ont déjà tapé « Ne plus montrer » et que les puces changent encore avant la release : nouvel id (ex. `8.9b`).
 4. Si la version précédente est encore en review et que celle-ci la remplacerait avant son approbation : demander. Les joueurs qui sautent une version ne voient pas son popup.
 
-Campagne de la source **9.4 / 172** : **`9.4`** (bulle Scores, accroche, chiffre Brix en Encre). Le binaire **9.3 / 171** (en review) embarque **`9.3`**. Le binaire encore en vente, **9.2 / 170**, affiche encore **`9.1`** jusqu’à l’approbation.
+Campagne de la source **9.4 / 172** : **`9.4`** (bulle Scores, accroche, chiffre Brix en Encre). Le binaire en vente **9.3 / 171** embarque **`9.3`**.
 
 | Clé | Usage |
 |---|---|

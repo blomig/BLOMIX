@@ -1,2 +1,3 @@
-• Défi Super : un Zen du jour, sans bombe au départ. Il se débloque après 7 jours de défis Arcade et Five.
-• Ton meilleur score Super : une pastille à côté de Five, et un onglet dans Scores. S Défi reste le podium.
+• Les pastilles de rang quittent l’accueil. Une bulle Scores, entre Salon et Crédits, ouvre les classements.
+• Sous le logo : « Vise. Enchaîne. Survis. »
+• Encre : le chiffre d’un Brix s’efface, puis le nouveau se trace au pinceau.

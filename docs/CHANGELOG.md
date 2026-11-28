@@ -7,9 +7,9 @@ Versions alignées sur `MARKETING_VERSION` dans Xcode.
 
 ---
 
-## [9.4] — en préparation, local (branche `super`, `MARKETING_VERSION` 9.4, build 172)
+## [9.4] — en préparation de soumission (branche `super`, `MARKETING_VERSION` 9.4, build 172)
 
-Source locale seulement. Rien n’est archivé ni envoyé. La 9.3 (build 171) reste le binaire en review, avec la campagne `9.3`. La 9.2 (build 170) reste en vente. Le popup de cette source est la campagne `9.4` : seulement l’écart depuis la 9.3. Les notes App Store restent celles de la 9.3 tant que la fiche 9.4 n’existe pas.
+La 9.3 (build 171) est en vente. Le popup de cette source est la campagne `9.4`. Les notes App Store (6 langues) disent le même écart : bulle Scores, accroche, chiffre Brix en Encre. Publication automatique une fois la review lancée.
 
 ### Modifié
 
@@ -18,13 +18,13 @@ Source locale seulement. Rien n’est archivé ni envoyé. La 9.3 (build 171) re
 - **Accueil** : l’accroche sous le logo devient « Vise. Enchaîne. Survis. » (et les cinq autres langues). Classique : texte secondaire. Encre : Chelsea Market, encre sombre. Elle ne s’affiche qu’à l’accueil.
 - **Accueil** : l’air entre le bas de l’accroche et le haut de Jouer est doublé (16 → 32 pt). Icônes, nom, portes et pastilles gardent leurs écarts. Sur un écran court, la pile descend ensemble pour garder cet air.
 - **Encre, Brix** : un chiffre qui baisse s’efface en 0,12 s, puis le nouveau se trace au pinceau en 0,60 s. Même durée qu’avant, le bloc ne bouge pas, et le compactage attend toujours le changement (0,12 s). Le Classique garde le pulse ×1,30.
-- **Nouveautés 9.4** : la popup (campagne `9.4`) dit ce qui change depuis la 9.3 : bulle Scores, accroche sous le logo, chiffre Brix en Encre. Les puces 9.3 restent dans les langues et ne s’affichent plus. L’air sous l’accroche et le rapprochement des pastilles ne sont pas des puces.
+- **Nouveautés 9.4** : la popup (campagne `9.4`) et les notes App Store (6 langues) disent ce qui change depuis la 9.3 : bulle Scores, accroche sous le logo, chiffre Brix en Encre. Les puces 9.3 restent dans les langues et ne s’affichent plus. L’air sous l’accroche et le rapprochement des pastilles ne sont pas des puces.
 
 ---
 
-## [9.3] — en review (branche `super`, `MARKETING_VERSION` 9.3, build 171, envoyé le 27/11/2026)
+## [9.3] — en vente (branche `super`, `MARKETING_VERSION` 9.3, build 171, envoyé le 27/11/2026)
 
-iPhone et Watch compagnon sont en 9.3, build 171. La review `9398c489-977c-4090-945a-acd165946d84` a été envoyée le 27/11/2026 (`submittedDate` 2026-11-27T06:27:34Z), publication automatique à l’approbation. Le classement `SuperMode` (version 1, meilleur score, plus haut = mieux) est dans cette soumission. La 9.2 (build 170) reste en vente jusqu’à l’approbation. Le popup d’accueil de ce binaire est la campagne `9.3` (Défi Super, puis le record Super).
+iPhone et Watch compagnon sont en 9.3, build 171, en vente. La review `9398c489-977c-4090-945a-acd165946d84` a été envoyée le 27/11/2026 (`submittedDate` 2026-11-27T06:27:34Z), publication automatique à l’approbation. Le classement `SuperMode` (version 1, meilleur score, plus haut = mieux) est dans cette soumission. Le popup d’accueil de ce binaire est la campagne `9.3` (Défi Super, puis le record Super).
 
 ### Ajouté
 

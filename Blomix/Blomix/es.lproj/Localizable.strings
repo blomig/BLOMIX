@@ -443,6 +443,7 @@
 "home.icon.theme" = "Tema";
 "home.icon.share" = "Compartir";
 "home.icon.credits" = "Créditos";
+"home.icon.scores" = "Puntos";
 "hud.attack_caption" = "ataque";
 "hud.time_aiming_caption" = "mira";
 "game_over.optimality_excludes" = "Los Magix no se puntúan";

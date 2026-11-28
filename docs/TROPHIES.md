@@ -171,7 +171,7 @@ Formes : I = plaque percée d’un point ; II = capsule relief ; III = disque + 
 Le mot **Trophée** n’apparaît qu’au plafond. I = tu es dans le cabinet. II = ça se porte. III = *ça*, c’est un trophée.
 
 Touche trophée : maximale, honnête.  
-Cohérence : les **pastilles** du mur restent le contenant (comme les disques de rang accueil) ; le grade est ce qu’elles *deviennent*.  
+Cohérence : les **pastilles** du mur restent le contenant ; le grade est ce qu’elles *deviennent*.  
 Risque : collision **Trophée** (grade) vs **Pièce des trophées** (salle) — tenable si le titre d’écran est *Cabinet* / *Pièce*. Interdit la coupe 3D : III = médaille à couronne cutout, pas une coupe.
 
 Formes : I = pastille peau (disque accueil) ; II = plus de relief, liseré ; III = couronne + cutout.

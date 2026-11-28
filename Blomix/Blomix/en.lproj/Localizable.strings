@@ -456,6 +456,7 @@
 "home.icon.theme" = "Theme";
 "home.icon.share" = "Share";
 "home.icon.credits" = "Credits";
+"home.icon.scores" = "Scores";
 "hud.attack_caption" = "attack";
 "hud.time_aiming_caption" = "aiming";
 "game_over.optimality_excludes" = "Magix moves are not scored";

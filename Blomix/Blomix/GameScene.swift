@@ -1052,20 +1052,6 @@ final class GameScene: SKScene {
     private static let startScreenSubtitleLabelName = "startScreenSubtitleLabel"
     private static let startScreenPlayerNameLabelName = "startScreenPlayerNameLabel"
     private static let startScreenPlayerEloLabelName = "startScreenPlayerEloLabel"
-    private static let startScreenRankDiscsContainerName = "startScreenRankDiscsContainer"
-    private static let startScreenRankDiscSoloName       = "startScreenRankDiscSolo"
-    private static let startScreenRankDiscAvgName        = "startScreenRankDiscAvg"
-    private static let startScreenRankDiscZenName        = "startScreenRankDiscZen"
-    private static let startScreenRankDiscDuelName       = "startScreenRankDiscDuel"
-    private static let startScreenRankDiscDailyName      = "startScreenRankDiscDaily"
-    private static let startScreenRankDiscFiveName       = "startScreenRankDiscFive"
-    private static let startScreenRankDiscSuperName      = "startScreenRankDiscSuper"
-    private static let startScreenRankDiscFiveDailyName  = "startScreenRankDiscFiveDaily"
-    private static let startScreenRankDiscSuperDailyName = "startScreenRankDiscSuperDaily"
-    /// Suffixe ajouté au nom du disc pour nommer le SKLabelNode du rang (enfant direct de `discsContainer`).
-    private static let rankDiscRankLabelSuffix           = "_rank"
-    private static let rankDiscRankShadowSuffix          = "_rankShadow"
-    private static let rankDiscHitSuffix                 = "_hit"
     private static let startScreenStartLabelName = "startScreenStartLabel"
     private static let startScreenScoresLabelName = "startScreenScoresLabel"
     private static let startScreenSettingsLabelName = "startScreenSettingsLabel"
@@ -1105,6 +1091,7 @@ final class GameScene: SKScene {
     private static let startScreenSettingsLinkName = "startScreenSettingsLink"
     private static let startScreenTutorialLinkName = "startScreenTutorialLink"
     private static let startScreenCreditsLinkName = "startScreenCreditsLink"
+    private static let startScreenScoresLinkName = "startScreenScoresLink"
     private static let startScreenIconRowName = "startScreenIconRow"
     private static let startScreenHeroSubtitleName = "startScreenHeroSubtitle"
     private static let startScreenShareChipName = "startScreenShareChip"
@@ -1741,8 +1728,6 @@ final class GameScene: SKScene {
     private var hudLeaderScoreBaseline: Int = 0
     /// Ignore les retours asynchrones obsolètes lors des rafraîchissements du record.
     private var bestScoreFetchGeneration: Int = 0
-    /// Vague de révélation des 5 rangs accueil (évite un pop dispersé).
-    private var startScreenRankRevealGeneration: Int = 0
     /// Classement figé au lancement (jauge HUD). Nil = pas de ligne (tuto / Duel).
     private var scoreRaceSnapshot: ScoreRaceSnapshot?
     /// Losange : suit le flash de couleur du gros score. Cercle vert / jaune : teinte fixe.
@@ -2717,57 +2702,8 @@ final class GameScene: SKScene {
         }
     }
 
-    /// Chiffres et libellés des rangs. `scale` 1 = taille d’origine.
-    private struct HomeRankZoneMetrics {
-        var discDiameter: CGFloat
-        var rankFontSize: CGFloat
-        var catFontSize: CGFloat
-        var rankPad: CGFloat
-        var catPad: CGFloat
-        var rankCatGap: CGFloat
-        var rankCanvas: CGSize
-        var rawDiscStep: CGFloat
-        var discBottomExtent: CGFloat
-        var discRowGap: CGFloat
-        var glyphTopExtent: CGFloat { rankCanvas.height / 2 - rankPad }
-    }
-
-    private static func homeRankZoneMetrics(scale: CGFloat) -> HomeRankZoneMetrics {
-        let discDiameter = 52 * scale
-        let rankFontSize = discDiameter * 0.30 * 2
-        let catFontSize = discDiameter * 0.21
-        let rankPad = 6 * scale
-        let catPad = 4 * scale
-        let rankCatGap = 7 * scale
-        let rankCanvas = BlomixButtonRelief.cutoutLayout(text: "888", fontSize: rankFontSize, pad: rankPad).canvas
-        let catCanvases = [
-            BlomixL10n.rankDiscSolo, BlomixL10n.rankDiscAvg,
-            BlomixL10n.rankDiscZen, BlomixL10n.rankDiscFive,
-            BlomixL10n.rankDiscSuper,
-            BlomixL10n.rankDiscDuel, BlomixL10n.rankDiscDaily,
-            BlomixL10n.rankDiscFiveDaily, BlomixL10n.rankDiscSuperDaily,
-        ].map { BlomixButtonRelief.cutoutLayout(text: $0, fontSize: catFontSize, pad: catPad).canvas }
-        let maxCatW = catCanvases.map(\.width).max() ?? discDiameter
-        let maxCatH = catCanvases.map(\.height).max() ?? (16 * scale)
-        let rawDiscStep = max(discDiameter + 6 * scale, rankCanvas.width + 4 * scale, maxCatW + 4 * scale)
-        let discBottomExtent = rankCanvas.height / 2 - rankPad + rankCatGap - catPad + maxCatH
-        let discRowGap = discDiameter + rankCatGap + maxCatH + 8 * scale
-        return HomeRankZoneMetrics(
-            discDiameter: discDiameter,
-            rankFontSize: rankFontSize,
-            catFontSize: catFontSize,
-            rankPad: rankPad,
-            catPad: catPad,
-            rankCatGap: rankCatGap,
-            rankCanvas: rankCanvas,
-            rawDiscStep: rawDiscStep,
-            discBottomExtent: discBottomExtent,
-            discRowGap: discRowGap
-        )
-    }
-
     /// Pile Jouer / puces / Défis / puces / Duel. L’air se resserre d’abord.
-    /// Le haut de Jouer ne passe pas sur les disques de rang.
+    /// Le haut de Jouer ne passe pas le plafond reçu (bas du nom à l’accueil).
     private struct HomeStackMetrics {
         var buttonH: CGFloat
         var pillH: CGFloat
@@ -3050,126 +2986,6 @@ final class GameScene: SKScene {
         return container
     }
 
-    /// Souffle lent (dilate / revient) pour signaler que le badge est un bouton de classement.
-    /// Réduire les animations : le disque reste immobile.
-    private static func runStartScreenDiscBreath(on node: SKNode, phaseDelay: TimeInterval) {
-        node.removeAction(forKey: "rankDiscBreath")
-        node.setScale(1)
-        guard !prefersReducedMotion else { return }
-        let up = SKAction.scale(to: 1.08, duration: 1.8)
-        up.timingMode = .easeInEaseOut
-        let down = SKAction.scale(to: 1.0, duration: 1.8)
-        down.timingMode = .easeInEaseOut
-        let breath = SKAction.repeatForever(SKAction.sequence([up, down]))
-        if phaseDelay > 0 {
-            node.run(.sequence([.wait(forDuration: phaseDelay), breath]), withKey: "rankDiscBreath")
-        } else {
-            node.run(breath, withKey: "rankDiscBreath")
-        }
-    }
-
-    /// Calque texte `#rang` au-dessus du disque (sibling dans `discsContainer`, hors SKCropNode).
-    private static func makeStartScreenDiscRankLabels(discName: String, at position: CGPoint, fontSize: CGFloat) -> (shadow: SKLabelNode, label: SKLabelNode) {
-        let fontName = customUIFontPostScriptName
-        let shadow = SKLabelNode(text: "")
-        shadow.name = discName + rankDiscRankShadowSuffix
-        shadow.fontName = fontName
-        shadow.fontSize = fontSize
-        shadow.fontColor = SKColor(white: 0, alpha: 0.55)
-        shadow.horizontalAlignmentMode = .center
-        shadow.verticalAlignmentMode = .center
-        shadow.position = CGPoint(x: position.x + 1, y: position.y - 1)
-        shadow.zPosition = 200
-
-        let label = SKLabelNode(text: "")
-        label.name = discName + rankDiscRankLabelSuffix
-        label.fontName = fontName
-        label.fontSize = fontSize
-        // Blanc dans les deux thèmes : le disque suit le skin, pas le chrome.
-        label.fontColor = .white
-        label.horizontalAlignmentMode = .center
-        label.verticalAlignmentMode = .center
-        label.position = position
-        label.zPosition = 201
-
-        return (shadow, label)
-    }
-
-    /// Recherche récursive (`//name`) : les disques / `#rang` sont dans un wrapper de souffle.
-    private static func startScreenDescendant(named name: String, in root: SKNode) -> SKNode? {
-        root.childNode(withName: "//\(name)")
-    }
-
-    private func applyStartScreenDiscRank(_ rank: Int, discName: String, in container: SKNode) {
-        let text = "\(rank)"
-        if let cutout = Self.startScreenDescendant(
-            named: discName + Self.rankDiscRankLabelSuffix,
-            in: container
-        ) as? BlomixCutoutWordmarkNode {
-            cutout.setText(text)
-            return
-        }
-        guard let node = Self.startScreenDescendant(
-            named: discName + Self.rankDiscRankLabelSuffix,
-            in: container
-        ) as? SKLabelNode else { return }
-        node.text = text
-    }
-
-    private func hideStartScreenDiscRank(discName: String, in container: SKNode) {
-        if let cutout = Self.startScreenDescendant(
-            named: discName + Self.rankDiscRankLabelSuffix,
-            in: container
-        ) as? BlomixCutoutWordmarkNode {
-            cutout.removeAllActions()
-            cutout.setText("")
-            cutout.setScale(1)
-            cutout.alpha = 0
-            return
-        }
-        if let node = Self.startScreenDescendant(
-            named: discName + Self.rankDiscRankLabelSuffix,
-            in: container
-        ) as? SKLabelNode {
-            node.removeAllActions()
-            node.text = ""
-            node.setScale(1)
-            node.alpha = 0
-        }
-    }
-
-    /// Chiffre déjà posé (alpha 0) → fade + scale, stagger gauche → droite.
-    private func revealStartScreenDiscRank(discName: String, in container: SKNode, delay: TimeInterval) {
-        let fadeIn = SKAction.group([
-            SKAction.fadeIn(withDuration: 0.16),
-            {
-                let a = SKAction.scale(to: 1.0, duration: 0.18)
-                a.timingMode = .easeOut
-                return a
-            }(),
-        ])
-        let seq = SKAction.sequence([.wait(forDuration: delay), fadeIn])
-        if let cutout = Self.startScreenDescendant(
-            named: discName + Self.rankDiscRankLabelSuffix,
-            in: container
-        ) as? BlomixCutoutWordmarkNode {
-            cutout.removeAllActions()
-            cutout.setScale(0.82)
-            cutout.alpha = 0
-            cutout.run(seq)
-            return
-        }
-        if let node = Self.startScreenDescendant(
-            named: discName + Self.rankDiscRankLabelSuffix,
-            in: container
-        ) as? SKLabelNode {
-            node.removeAllActions()
-            node.setScale(0.82)
-            node.alpha = 0
-            node.run(seq)
-        }
-    }
-
     private func runStartScreenGameChipEntrance(on chip: SKNode, delay: TimeInterval, slideDistance: CGFloat = 14) {
         chip.alpha = 0
         if Self.prefersReducedMotion {
@@ -3246,7 +3062,6 @@ final class GameScene: SKScene {
     /// Cold launch : le mot et le hero tiennent la première seconde. Le tableau arrive après.
     private enum StartScreenEntrance {
         static let heroHold: TimeInterval = 0.85
-        static let discStagger: TimeInterval = 0.07
         static let iconStagger: TimeInterval = 0.05
     }
 
@@ -3384,34 +3199,21 @@ final class GameScene: SKScene {
 
         let cx = size.width / 2
 
-        // Zone des rangs à 80 %. Le haut des chiffres ne bouge pas.
-        // BLOMIX et les portes gardent l’ancienne emprise : l’air gagné est entre les deux.
-        let fullRanks = Self.homeRankZoneMetrics(scale: 1)
-        let ranks = Self.homeRankZoneMetrics(scale: 0.8)
-        let maxDiscRowW = size.width - 16
-        // Ligne 1 : 5 pastilles (dont Super). Ligne 2 : 4. Chaque ligne est centrée seule.
-        let discStepRow1 = min(ranks.rawDiscStep, (maxDiscRowW - ranks.discDiameter) / 4)
-        let discStepRow2 = min(ranks.rawDiscStep, (maxDiscRowW - ranks.discDiameter) / 3)
-
         let iconSide: CGFloat = 44
         let iconCaptionOffset: CGFloat = 32
         let gapAfterIcons: CGFloat = 36
-        let gapNameToDiscs: CGFloat = 56
         let subtitleOffset: CGFloat = 42
         let minBandGap: CGFloat = 16
-        /// Marge extra sous la safe area : icônes plus bas, nom + rangs suivent (resserre l’air au-dessus de BLOMIX).
+        /// Marge extra sous la safe area : icônes plus bas, le nom suit.
         let topBandExtra: CGFloat = 24
         let topInset = max(view?.safeAreaInsets.top ?? 0, 47) + 8 + topBandExtra
 
-        // ── Bande 2b : icônes (haut) ───────────────────────────────────────────
+        // ── Bande haute : icônes, puis le nom. Le plafond du mot est le bas du nom.
         let iconRowY = size.height - topInset - iconSide / 2
-        // ── Bande 2 : nom + rangs ──────────────────────────────────────────────
         let playerNameY = iconRowY - iconCaptionOffset - gapAfterIcons
-        let fullRow1Y = playerNameY - gapNameToDiscs
-        let discRow1Y = fullRow1Y + fullRanks.glyphTopExtent - ranks.glyphTopExtent
-        let discRow2Y = discRow1Y - ranks.discRowGap
-        let discCenterY = (discRow1Y + discRow2Y) / 2
-        let ranksBottom = fullRow1Y - fullRanks.discRowGap - fullRanks.discBottomExtent
+        let nameFont = UIFont(name: Self.customUIFontPostScriptName, size: 12)
+            ?? UIFont.systemFont(ofSize: 12)
+        let contentCeiling = playerNameY - nameFont.lineHeight / 2
 
         // ── Bande 3 : Jouer + 3 puces, Défis + 2 puces, Duel. Un peu moins large que l’ancien hero.
         let maxChipOuter = size.width - 48
@@ -3429,13 +3231,13 @@ final class GameScene: SKScene {
         let subtitleBottomExtent = subtitleOffset + 8
         let titleBlockH = titleTopExtent + subtitleBottomExtent
         let preferredTitleY = size.height * 0.5
-        let heroTopMax = ranksBottom - minBandGap - titleBlockH - minBandGap
+        let heroTopMax = contentCeiling - minBandGap - titleBlockH - minBandGap
         let tipAnchorY = size.height * 0.10
         let stack = Self.homeStackMetrics(
             textButtonH: textButtonH,
             tipAnchorY: tipAnchorY,
             heroTopMax: heroTopMax,
-            ranksBottom: ranksBottom
+            ranksBottom: contentCeiling
         )
         let buttonSize = CGSize(width: columnW, height: stack.buttonH)
         let duelY = stack.duelY
@@ -3444,7 +3246,7 @@ final class GameScene: SKScene {
         let playPillsY = stack.playPillsY
         let jouerY = stack.jouerY
 
-        let maxTitleY = ranksBottom - minBandGap - titleTopExtent
+        let maxTitleY = contentCeiling - minBandGap - titleTopExtent
         let minTitleY = jouerY + stack.buttonH / 2 + minBandGap + subtitleBottomExtent
         let titleY: CGFloat
         if minTitleY <= maxTitleY {
@@ -3481,43 +3283,6 @@ final class GameScene: SKScene {
         playerNameLabel.zPosition = 1
         overlay.addChild(playerNameLabel)
 
-        let discsContainer = SKNode()
-        discsContainer.name = Self.startScreenRankDiscsContainerName
-        discsContainer.position = CGPoint(x: cx, y: discCenterY)
-        discsContainer.zPosition = 5
-        overlay.addChild(discsContainer)
-
-        let discRow1OffsetY = discRow1Y - discCenterY
-        let discRow2OffsetY = discRow2Y - discCenterY
-        let discSpecs: [(name: String, category: String, x: CGFloat, y: CGFloat)] = [
-            (Self.startScreenRankDiscSoloName,      BlomixL10n.rankDiscSolo,      -2 * discStepRow1, discRow1OffsetY),
-            (Self.startScreenRankDiscAvgName,       BlomixL10n.rankDiscAvg,       -1 * discStepRow1, discRow1OffsetY),
-            (Self.startScreenRankDiscZenName,       BlomixL10n.rankDiscZen,        0, discRow1OffsetY),
-            (Self.startScreenRankDiscFiveName,      BlomixL10n.rankDiscFive,       1 * discStepRow1, discRow1OffsetY),
-            (Self.startScreenRankDiscSuperName,     BlomixL10n.rankDiscSuper,      2 * discStepRow1, discRow1OffsetY),
-            (Self.startScreenRankDiscDuelName,       BlomixL10n.rankDiscDuel,       -1.5 * discStepRow2, discRow2OffsetY),
-            (Self.startScreenRankDiscDailyName,      BlomixL10n.rankDiscDaily,      -0.5 * discStepRow2, discRow2OffsetY),
-            (Self.startScreenRankDiscFiveDailyName,  BlomixL10n.rankDiscFiveDaily,   0.5 * discStepRow2, discRow2OffsetY),
-            (Self.startScreenRankDiscSuperDailyName, BlomixL10n.rankDiscSuperDaily,  1.5 * discStepRow2, discRow2OffsetY),
-        ]
-        for spec in discSpecs {
-            let wrapper = SKNode()
-            wrapper.position = CGPoint(x: spec.x, y: spec.y)
-            discsContainer.addChild(wrapper)
-
-            let disc = Self.makeRankDiscNode(
-                name: spec.name,
-                category: spec.category,
-                rankFontSize: ranks.rankFontSize,
-                categoryFontSize: ranks.catFontSize,
-                rankPad: ranks.rankPad,
-                categoryPad: ranks.catPad,
-                rankCatGap: ranks.rankCatGap
-            )
-            disc.position = .zero
-            wrapper.addChild(disc)
-        }
-
         let iconRow = SKNode()
         iconRow.name = Self.startScreenIconRowName
         iconRow.position = CGPoint(x: cx, y: iconRowY)
@@ -3532,10 +3297,27 @@ final class GameScene: SKScene {
         attachStartScreenIconCaption(to: shareIcon, text: BlomixL10n.homeIconShare)
         let trophyIcon = makeStartScreenChromeIcon(name: Self.startScreenTrophyLinkName, systemName: "trophy.fill")
         attachStartScreenIconCaption(to: trophyIcon, text: BlomixL10n.homeIconSalon)
+        let scoresIcon = makeStartScreenChromeIcon(name: Self.startScreenScoresLinkName, systemName: "laurel.leading")
+        attachStartScreenIconCaption(to: scoresIcon, text: BlomixL10n.homeIconScores)
         let creditsIcon = makeStartScreenChromeIcon(name: Self.startScreenCreditsLinkName, systemName: "info.circle.fill")
         attachStartScreenIconCaption(to: creditsIcon, text: BlomixL10n.homeIconCredits)
-        let iconItems = [settingsIcon, tutorialIcon, shareIcon, trophyIcon, creditsIcon]
-        let iconStep: CGFloat = 50
+        let iconItems = [settingsIcon, tutorialIcon, shareIcon, trophyIcon, scoresIcon, creditsIcon]
+        let iconCaptions = [
+            BlomixL10n.homeIconSettings, BlomixL10n.homeIconTutorial, BlomixL10n.homeIconShare,
+            BlomixL10n.homeIconSalon, BlomixL10n.homeIconScores, BlomixL10n.homeIconCredits,
+        ]
+        let captionFont = UIFont(name: Self.customUIFontPostScriptName, size: 8)
+            ?? UIFont.systemFont(ofSize: 8)
+        let edgeCaption = max(
+            (iconCaptions[0] as NSString).size(withAttributes: [.font: captionFont]).width,
+            (iconCaptions[iconCaptions.count - 1] as NSString).size(withAttributes: [.font: captionFont]).width
+        ) / 2
+        let halfIndexSpan = CGFloat(iconItems.count - 1) / 2
+        let maxHalfRow = (size.width - 16) / 2
+        var iconStep: CGFloat = 50
+        if halfIndexSpan * iconStep + edgeCaption > maxHalfRow {
+            iconStep = max(iconSide, (maxHalfRow - edgeCaption) / halfIndexSpan)
+        }
         let iconRowWidth = CGFloat(iconItems.count - 1) * iconStep
         for (i, icon) in iconItems.enumerated() {
             icon.position = CGPoint(x: -iconRowWidth / 2 + CGFloat(i) * iconStep, y: 0)
@@ -3556,6 +3338,10 @@ final class GameScene: SKScene {
         overlay.addChild(startChip)
 
         let pillMark = homePillMarkDiameter()
+        // Air entre le bas du bouton et le haut du disque. Coupé de moitié.
+        // Les Y de Jouer, Défis et Duel restent ceux de la pile.
+        let attachedGap = stack.underGap + (stack.pillH - pillMark) / 2
+        let pillLift = max(0, attachedGap / 2)
         let playPills = addHomePillRow(
             to: overlay,
             specs: [
@@ -3564,7 +3350,7 @@ final class GameScene: SKScene {
                 (name: Self.startScreenZenChipName, text: BlomixL10n.zenButton, active: homePlayLane == .zen),
             ],
             diameter: pillMark,
-            y: playPillsY,
+            y: playPillsY + pillLift,
             centerX: cx
         )
 
@@ -3588,7 +3374,7 @@ final class GameScene: SKScene {
                 (name: Self.startScreenSuperDailyPillName, text: BlomixL10n.dailySuperChip, active: homeDailyLane == .superDaily),
             ],
             diameter: pillMark,
-            y: dailyPillsY,
+            y: dailyPillsY + pillLift,
             centerX: cx
         )
         if let superPill = overlay.childNode(withName: Self.startScreenSuperDailyPillName) as? HomeLanePillNode {
@@ -3677,7 +3463,7 @@ final class GameScene: SKScene {
                 },
             ]))
 
-            // Mot + Jouer d’abord. Disques, icônes, Défis et Duel après la tenue.
+            // Mot + Jouer d’abord. Nom, icônes, Défis et Duel après la tenue.
             runStartScreenFadeEntrance(on: subtitle, delay: t)
             runStartScreenGameChipEntrance(on: startChip, delay: t + 0.08)
             for (index, pill) in playPills.enumerated() {
@@ -3693,11 +3479,6 @@ final class GameScene: SKScene {
                 base: dashboard,
                 step: StartScreenEntrance.iconStagger
             )
-            runStartScreenRowEntrance(
-                children: discsContainer.children,
-                base: dashboard,
-                step: StartScreenEntrance.discStagger
-            )
             runStartScreenGameChipEntrance(on: dailyChip, delay: dashboard + 0.22)
             for (index, pill) in dailyPills.enumerated() {
                 runStartScreenGameChipEntrance(
@@ -3712,7 +3493,7 @@ final class GameScene: SKScene {
             titleHost.addChild(BlomixCutoutWordmarkNode(fontSize: Self.homeWordmarkFontSize))
             checkAndShowUpdateBannerIfNeeded(in: overlay)
 
-            // Retour : Jouer d’abord, entrée courte. Les disques restent (ils ne sont pas remis à zéro).
+            // Retour : Jouer d’abord, entrée courte.
             runStartScreenGameChipEntrance(on: startChip, delay: 0.04)
             for (index, pill) in playPills.enumerated() {
                 runStartScreenGameChipEntrance(
@@ -4736,6 +4517,10 @@ final class GameScene: SKScene {
         touchHitsStartScreenUtilityLink(named: Self.startScreenTrophyLinkName, scenePoint: scenePoint)
     }
 
+    private func touchHitsStartScreenScoresLink(_ scenePoint: CGPoint) -> Bool {
+        touchHitsStartScreenUtilityLink(named: Self.startScreenScoresLinkName, scenePoint: scenePoint)
+    }
+
     private func touchHitsTrophyToast(_ scenePoint: CGPoint) -> Bool {
         guard let toast = childNode(withName: Self.startScreenTrophyToastName) else { return false }
         return toast.calculateAccumulatedFrame().insetBy(dx: -8, dy: -8).contains(scenePoint)
@@ -4787,20 +4572,6 @@ final class GameScene: SKScene {
 
     private func touchHitsStartScreenRulesButton(_ scenePoint: CGPoint) -> Bool {
         touchHitsStartScreenTutorialLink(scenePoint)
-    }
-
-    private func touchHitsStartScreenRankDisc(_ scenePoint: CGPoint, discName: String) -> Bool {
-        guard let overlay = childNode(withName: Self.startScreenOverlayName),
-              let container = overlay.childNode(withName: Self.startScreenRankDiscsContainerName) else { return false }
-        if let hit = Self.startScreenDescendant(named: discName + Self.rankDiscHitSuffix, in: container) as? SKSpriteNode,
-           let parent = hit.parent {
-            let p = convert(hit.position, from: parent)
-            let s = hit.size
-            let r = CGRect(x: p.x - s.width / 2, y: p.y - s.height / 2, width: s.width, height: s.height)
-            return r.contains(scenePoint)
-        }
-        guard let disc = Self.startScreenDescendant(named: discName, in: container) else { return false }
-        return sceneHitRectForGameOverButton(disc, minW: 54, minH: 80).contains(scenePoint)
     }
 
     private func touchHitsGameOverReplayButton(_ scenePoint: CGPoint) -> Bool {
@@ -5765,106 +5536,26 @@ final class GameScene: SKScene {
 
     private func refreshStartScreenPlayerIdentityIfVisible() {
         guard isStartScreen else { return }
+        warmStartScreenScoreCaches()
         guard let overlay = childNode(withName: Self.startScreenOverlayName),
               let playerNameLabel = overlay.childNode(withName: Self.startScreenPlayerNameLabelName) as? SKLabelNode
-        else {
-            refreshStartScreenRankDiscsIfVisible()
-            return
-        }
+        else { return }
 
         let displayName = GKLocalPlayer.local.displayName.isEmpty
             ? BlomixL10n.startScreenPlayerUnknown
             : GKLocalPlayer.local.displayName
         playerNameLabel.text = BlomixL10n.startScreenPlayerName(displayName)
         playerNameLabel.alpha = 1
-        refreshStartScreenRankDiscsIfVisible()
     }
 
-    /// Fetche le rang du joueur sur les 9 pastilles (5+4).
-    /// Les chiffres restent vides jusqu’à ce que **tous** les fetches aient répondu, puis stagger L→R.
-    private func refreshStartScreenRankDiscsIfVisible() {
-        guard isStartScreen else { return }
-        guard let overlay = childNode(withName: Self.startScreenOverlayName),
-              let container = overlay.childNode(withName: Self.startScreenRankDiscsContainerName) else { return }
-
-        let specs: [(leaderboardID: String, discName: String)] = [
-            (ScoreManager.mainLeaderboardID,         Self.startScreenRankDiscSoloName),
-            (ScoreManager.averageLeaderboardID,      Self.startScreenRankDiscAvgName),
-            (ScoreManager.zenLeaderboardID,          Self.startScreenRankDiscZenName),
-            (ScoreManager.fiveLeaderboardID,         Self.startScreenRankDiscFiveName),
-            (ScoreManager.superLeaderboardID,        Self.startScreenRankDiscSuperName),
-            ("elotype",                              Self.startScreenRankDiscDuelName),
-            (ScoreManager.dailyLeaderboardID,        Self.startScreenRankDiscDailyName),
-            (ScoreManager.fiveDailyLeaderboardID,    Self.startScreenRankDiscFiveDailyName),
-            (ScoreManager.superDailyLeaderboardID,   Self.startScreenRankDiscSuperDailyName),
-        ]
-
-        startScreenRankRevealGeneration += 1
-        let generation = startScreenRankRevealGeneration
-
-        for (_, discName) in specs {
-            Self.startScreenDescendant(named: discName, in: container)?.alpha = 1
-            hideStartScreenDiscRank(discName: discName, in: container)
-        }
-
+    /// Arcade / Zen / Five, et le jour affiché des trois défis. Pas `SuperMode`.
+    /// Réservé à l’accueil : le préchargement ne doit pas partir en partie.
+    private func warmStartScreenScoreCaches() {
         ScoreManager.shared.prefetchScoreRaceFields()
         Task { @MainActor in
             for kind in BlomixDailyKind.allCases {
                 let daily = BlomixDailyChallenge.service(kind)
                 _ = await daily.fetchScores(day: daily.displayedHubDay)
-            }
-        }
-
-        guard GKLocalPlayer.local.isAuthenticated else { return }
-
-        let ids = specs.map(\.leaderboardID)
-        let discNames = specs.map(\.discName)
-        Task { @MainActor [weak self] in
-            async let r0 = GameScene.loadStartScreenDiscRank(leaderboardID: ids[0])
-            async let r1 = GameScene.loadStartScreenDiscRank(leaderboardID: ids[1])
-            async let r2 = GameScene.loadStartScreenDiscRank(leaderboardID: ids[2])
-            async let r3 = GameScene.loadStartScreenDiscRank(leaderboardID: ids[3])
-            async let r4 = GameScene.loadStartScreenDiscRank(leaderboardID: ids[4])
-            async let r5 = GameScene.loadStartScreenDiscRank(leaderboardID: ids[5])
-            async let r6 = GameScene.loadStartScreenDiscRank(leaderboardID: ids[6])
-            async let r7 = GameScene.loadStartScreenDiscRank(leaderboardID: ids[7])
-            async let r8 = GameScene.loadStartScreenDiscRank(leaderboardID: ids[8])
-            let ranks = await [r0, r1, r2, r3, r4, r5, r6, r7, r8]
-            guard let self else { return }
-            guard generation == self.startScreenRankRevealGeneration, self.isStartScreen else { return }
-            guard let overlay = self.childNode(withName: Self.startScreenOverlayName),
-                  let container = overlay.childNode(withName: Self.startScreenRankDiscsContainerName)
-            else { return }
-            let stagger: TimeInterval = 0.07
-            for (index, discName) in discNames.enumerated() {
-                guard let rank = ranks[index] else { continue }
-                self.applyStartScreenDiscRank(rank, discName: discName, in: container)
-                self.revealStartScreenDiscRank(
-                    discName: discName,
-                    in: container,
-                    delay: TimeInterval(index) * stagger
-                )
-            }
-        }
-    }
-
-    @MainActor
-    private static func loadStartScreenDiscRank(leaderboardID: String) async -> Int? {
-        if leaderboardID == "elotype" {
-            return await BlomixEloManager.shared.fetchDisplayedLocalDuelRank()
-        }
-        if let kind = BlomixDailyKind.allCases.first(where: { $0.leaderboardID == leaderboardID }) {
-            let service = BlomixDailyChallenge.service(kind)
-            if let rank = await service.fetchLocalCareerRank() {
-                return rank
-            }
-            if let cached = service.cachedLocalCareerRank() {
-                return cached
-            }
-        }
-        return await withCheckedContinuation { cont in
-            ScoreManager.shared.fetchLocalPlayerRank(leaderboardID: leaderboardID) { rank in
-                cont.resume(returning: rank)
             }
         }
     }
@@ -13351,17 +13042,6 @@ final class GameScene: SKScene {
         return shader
     }
 
-    /// Cache halo disques de ranking (rayon 30, spread 12), une entrée par mode d'apparence.
-    private static var rankDiscHaloTextureCache: [BlomixAppearanceMode: SKTexture] = [:]
-
-    private static func rankDiscHaloTextureCached() -> SKTexture {
-        let mode: BlomixAppearanceMode = BlomixAppearance.isLight ? .light : .dark
-        if let cached = rankDiscHaloTextureCache[mode] { return cached }
-        let tex = makeRankDiscHaloTexture(discRadius: 30, spread: 12)
-        rankDiscHaloTextureCache[mode] = tex
-        return tex
-    }
-
     /// Texture pixel blanc 2×2 : base obligatoire pour que SpriteKit initialise
     /// correctement `v_tex_coord` dans le fragment shader (sans texture, les UV
     /// peuvent être indéfinis et le shader sort noir).
@@ -13399,80 +13079,6 @@ final class GameScene: SKScene {
                                              options: .drawsBeforeStartLocation)
         }
         return SKTexture(image: image)
-    }
-
-    // MARK: - Disques de rang (écran d'accueil)
-
-    /// Texture halo radial pour un disque (cercle), analogue à `makeMagixHaloTexture`.
-    /// Couleur selon le thème (blanc en sombre, noir en clair).
-    private static func makeRankDiscHaloTexture(discRadius: CGFloat, spread: CGFloat) -> SKTexture {
-        let haloColor = BlomixAppearance.specialHalo
-        let total = (discRadius + spread) * 2
-        let sz = CGSize(width: total, height: total)
-        let renderer = UIGraphicsImageRenderer(size: sz)
-        let image = renderer.image { ctx in
-            let center = CGPoint(x: total * 0.5, y: total * 0.5)
-            let cs = CGColorSpaceCreateDeviceRGB()
-            let colors = [haloColor.cgColor,
-                          haloColor.withAlphaComponent(0).cgColor] as CFArray
-            let locs: [CGFloat] = [0, 1]
-            guard let grad = CGGradient(colorsSpace: cs, colors: colors, locations: locs) else { return }
-            ctx.cgContext.drawRadialGradient(grad,
-                                             startCenter: center, startRadius: discRadius,
-                                             endCenter:   center, endRadius:   discRadius + spread,
-                                             options: .drawsBeforeStartLocation)
-        }
-        return SKTexture(image: image)
-    }
-
-    /// Rang en trou gouttière (chiffre ×2, sans « # ») + libellé 3 lettres dessous, même style.
-    /// Cliquable (`name`) ; le chiffre est révélé avec les 4 autres (stagger L→R).
-    private static func makeRankDiscNode(
-        name: String,
-        category: String,
-        rankFontSize: CGFloat,
-        categoryFontSize: CGFloat,
-        rankPad: CGFloat,
-        categoryPad: CGFloat,
-        rankCatGap: CGFloat
-    ) -> SKNode {
-        let container = SKNode()
-        container.name = name
-
-        let rankLayout = BlomixButtonRelief.cutoutLayout(text: "888", fontSize: rankFontSize, pad: rankPad)
-        let catLayout = BlomixButtonRelief.cutoutLayout(text: category, fontSize: categoryFontSize, pad: categoryPad)
-
-        let rankNode = BlomixCutoutWordmarkNode(
-            text: "",
-            fontSize: rankFontSize,
-            timeOffset: Float(abs(name.hashValue % 1000)) / 1000,
-            pad: rankPad
-        )
-        rankNode.name = name + rankDiscRankLabelSuffix
-        rankNode.position = .zero
-        rankNode.zPosition = 1
-        container.addChild(rankNode)
-
-        let catNode = BlomixCutoutWordmarkNode(
-            text: category,
-            fontSize: categoryFontSize,
-            timeOffset: Float(abs(name.hashValue % 1000)) / 1000 + 0.17,
-            pad: categoryPad
-        )
-        let catY = -(rankLayout.canvas.height / 2 - rankPad + rankCatGap + catLayout.canvas.height / 2 - categoryPad)
-        catNode.position = CGPoint(x: 0, y: catY)
-        catNode.zPosition = 1
-        container.addChild(catNode)
-
-        let hitW = max(rankLayout.canvas.width, catLayout.canvas.width, 44)
-        let hitH = rankLayout.canvas.height / 2 - catY + catLayout.canvas.height / 2
-        let hit = SKSpriteNode(color: .clear, size: CGSize(width: hitW, height: max(hitH, 64)))
-        hit.name = name + rankDiscHitSuffix
-        hit.position = CGPoint(x: 0, y: -((hitH / 2) - rankLayout.canvas.height / 2))
-        hit.zPosition = 0
-        container.addChild(hit)
-
-        return container
     }
 
     /// Orbites Magix / bombe : naissance dans la couronne colorée, puis vol radial vers l’extérieur.
@@ -21684,44 +21290,12 @@ final class GameScene: SKScene {
                 pendingButtonAction = { [weak self] in self?.showTrophySalon() }
                 return
             }
+            if touchHitsStartScreenScoresLink(location) {
+                pendingButtonAction = { [weak self] in self?.showLeaderboard() }
+                return
+            }
             if touchHitsStartScreenCreditsLink(location) {
                 pendingButtonAction = { [weak self] in self?.showCredits() }
-                return
-            }
-            if touchHitsStartScreenRankDisc(location, discName: Self.startScreenRankDiscSoloName) {
-                pendingButtonAction = { [weak self] in self?.showLeaderboard(initialTab: .mainScore) }
-                return
-            }
-            if touchHitsStartScreenRankDisc(location, discName: Self.startScreenRankDiscAvgName) {
-                pendingButtonAction = { [weak self] in self?.showLeaderboard(initialTab: .averageScore) }
-                return
-            }
-            if touchHitsStartScreenRankDisc(location, discName: Self.startScreenRankDiscZenName) {
-                pendingButtonAction = { [weak self] in self?.showLeaderboard(initialTab: .zenScore) }
-                return
-            }
-            if touchHitsStartScreenRankDisc(location, discName: Self.startScreenRankDiscDuelName) {
-                pendingButtonAction = { [weak self] in self?.showLeaderboard(initialTab: .elo) }
-                return
-            }
-            if touchHitsStartScreenRankDisc(location, discName: Self.startScreenRankDiscDailyName) {
-                pendingButtonAction = { [weak self] in self?.showLeaderboard(initialTab: .dailyWins) }
-                return
-            }
-            if touchHitsStartScreenRankDisc(location, discName: Self.startScreenRankDiscFiveName) {
-                pendingButtonAction = { [weak self] in self?.showLeaderboard(initialTab: .fiveScore) }
-                return
-            }
-            if touchHitsStartScreenRankDisc(location, discName: Self.startScreenRankDiscSuperName) {
-                pendingButtonAction = { [weak self] in self?.showLeaderboard(initialTab: .superScore) }
-                return
-            }
-            if touchHitsStartScreenRankDisc(location, discName: Self.startScreenRankDiscFiveDailyName) {
-                pendingButtonAction = { [weak self] in self?.showLeaderboard(initialTab: .fiveDailyWins) }
-                return
-            }
-            if touchHitsStartScreenRankDisc(location, discName: Self.startScreenRankDiscSuperDailyName) {
-                pendingButtonAction = { [weak self] in self?.showLeaderboard(initialTab: .superDailyWins) }
                 return
             }
             if touchHitsStartScreenPvPButton(location) {

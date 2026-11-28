@@ -443,6 +443,7 @@
 "home.icon.theme" = "Tema";
 "home.icon.share" = "Condividi";
 "home.icon.credits" = "Crediti";
+"home.icon.scores" = "Punti";
 "hud.attack_caption" = "attacco";
 "hud.time_aiming_caption" = "mira";
 "game_over.optimality_excludes" = "I Magix non sono valutati";

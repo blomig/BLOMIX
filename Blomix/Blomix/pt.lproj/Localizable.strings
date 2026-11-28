@@ -456,6 +456,7 @@
 "home.icon.theme" = "Tema";
 "home.icon.share" = "Compartilhar";
 "home.icon.credits" = "Créditos";
+"home.icon.scores" = "Pontos";
 "hud.attack_caption" = "ataque";
 "hud.time_aiming_caption" = "mira";
 "game_over.optimality_excludes" = "Os Magix não entram na nota";

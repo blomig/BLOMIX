@@ -49,6 +49,7 @@ enum BlomixL10n {
     static var homeIconShare: String { tr("home.icon.share", comment: "8pt caption under home share icon") }
     static var homeIconCredits: String { tr("home.icon.credits", comment: "8pt caption under home credits icon") }
     static var homeIconSalon: String { tr("home.icon.salon", comment: "8pt caption under home trophy salon icon") }
+    static var homeIconScores: String { tr("home.icon.scores", comment: "8pt caption under home scores icon") }
     static var settings: String { tr("start.settings", comment: "Settings link on welcome") }
     static var credits: String { tr("start.credits", comment: "Credits link on welcome") }
     static var zenButton: String { tr("start.zen", comment: "Zen mode button on welcome screen") }

@@ -7,6 +7,17 @@ Versions alignées sur `MARKETING_VERSION` dans Xcode.
 
 ---
 
+## [9.4] — en préparation, local (branche `super`, `MARKETING_VERSION` 9.4, build 172)
+
+Source locale seulement. Rien n’est archivé ni envoyé. La 9.3 (build 171) reste le binaire en review. La 9.2 (build 170) reste en vente. Le popup et les notes App Store restent ceux de la 9.3.
+
+### Modifié
+
+- **Accueil** : les neuf pastilles de rang disparaissent. Une bulle **Scores** (`laurel.leading`), entre Salon et Crédits, ouvre le même écran Score, sur l’onglet Arcade. Les neuf onglets restent dans cet écran. Le game over ouvre toujours l’onglet du mode en cours.
+- **Accueil** : les puces Arcade / Five / Zen et Arcade / Five / Super se rapprochent de leur bouton. L’air entre le bas du bouton et le disque est coupé de moitié. Jouer, Défis et Duel ne bougent pas.
+
+---
+
 ## [9.3] — en review (branche `super`, `MARKETING_VERSION` 9.3, build 171, envoyé le 27/11/2026)
 
 iPhone et Watch compagnon sont en 9.3, build 171. La review `9398c489-977c-4090-945a-acd165946d84` a été envoyée le 27/11/2026 (`submittedDate` 2026-11-27T06:27:34Z), publication automatique à l’approbation. Le classement `SuperMode` (version 1, meilleur score, plus haut = mieux) est dans cette soumission. La 9.2 (build 170) reste en vente jusqu’à l’approbation. Le popup d’accueil de ce binaire est la campagne `9.3` (Défi Super, puis le record Super).

@@ -456,6 +456,7 @@
 "home.icon.theme" = "Thema";
 "home.icon.share" = "Teilen";
 "home.icon.credits" = "Credits";
+"home.icon.scores" = "Scores";
 "hud.attack_caption" = "angriff";
 "hud.time_aiming_caption" = "zielen";
 "game_over.optimality_excludes" = "Magix werden nicht gewertet";

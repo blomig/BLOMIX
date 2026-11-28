@@ -1,6 +1,6 @@
 # Blomix — Guide de développement
 
-> **Version de référence** : 9.3  
+> **Version de référence** : 9.4 (local) — 9.3 en review  
 > **Dernière mise à jour** : novembre 2026
 
 ---
@@ -31,14 +31,14 @@ open Blomix/Blomix.xcodeproj
 
 | Paramètre Xcode | Valeur actuelle |
 |---|---|
-| `MARKETING_VERSION` | 9.3 (iPhone et Watch) |
-| `CURRENT_PROJECT_VERSION` | 171 (iPhone et Watch) |
+| `MARKETING_VERSION` | 9.4 local (iPhone et Watch). 9.3 reste le binaire en review. |
+| `CURRENT_PROJECT_VERSION` | 172 local (iPhone et Watch). 171 est le build en review. |
 | `PRODUCT_BUNDLE_IDENTIFIER` | `blomig.BLOMIX` |
 | `SWIFT_VERSION` | 6.0 |
 | Orientations | Portrait uniquement |
 | Watch | cible `BLOMIX Watch`, bundle `blomig.BLOMIX.watchkitapp`, watchOS 10+ (plancher device ; layout 40 mm) |
 
-Schéma **BLOMIX Watch** pour le simulateur / la montre. Compagnon embarqué dans l’IPA iPhone (`Embed Watch Content`). **9.3 / 171** est en review (branche `super`, envoyé le 27/11/2026, publication automatique, popup campagne `9.3`). **9.2 / 170** reste en vente, avec encore la campagne `9.1`, jusqu’à l’approbation. Watch : même `MARKETING_VERSION` et même `CURRENT_PROJECT_VERSION` que l’iPhone. Apple refuse l’archive sinon (`altool` 90379). watchOS ne remplace la montre déjà installée que si le build augmente (170 → 171 le fait). Les clés de partie Watch ne changent pas.
+Schéma **BLOMIX Watch** pour le simulateur / la montre. Compagnon embarqué dans l’IPA iPhone (`Embed Watch Content`). La source locale est **9.4 / 172** (iPhone et Watch ensemble). **9.3 / 171** reste en review (branche `super`, envoyé le 27/11/2026, publication automatique, popup campagne `9.3`). **9.2 / 170** reste en vente, avec encore la campagne `9.1`, jusqu’à l’approbation. Le popup de la source 9.4 est encore la campagne `9.3` : à réécrire avant toute archive. Watch : même `MARKETING_VERSION` et même `CURRENT_PROJECT_VERSION` que l’iPhone. Apple refuse l’archive sinon (`altool` 90379). watchOS ne remplace la montre déjà installée que si le build augmente. Les clés de partie Watch ne changent pas.
 
 ---
 

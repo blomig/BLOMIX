@@ -15,6 +15,7 @@ Source locale seulement. Rien n’est archivé ni envoyé. La 9.3 (build 171) re
 
 - **Accueil** : les neuf pastilles de rang disparaissent. Une bulle **Scores** (`laurel.leading`), entre Salon et Crédits, ouvre le même écran Score, sur l’onglet Arcade. Les neuf onglets restent dans cet écran. Le game over ouvre toujours l’onglet du mode en cours.
 - **Accueil** : les puces Arcade / Five / Zen et Arcade / Five / Super se rapprochent de leur bouton. L’air entre le bas du bouton et le disque est coupé de moitié. Jouer, Défis et Duel ne bougent pas.
+- **Accueil** : l’accroche sous le logo devient « Vise. Enchaîne. Survis. » (et les cinq autres langues). Classique : texte secondaire. Encre : Chelsea Market, encre sombre. Elle ne s’affiche qu’à l’accueil.
 
 ---
 

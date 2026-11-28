@@ -3155,6 +3155,47 @@ final class GameScene: SKScene {
         presentStartScreen()
     }
 
+    /// Accroche sous le logo, accueil seulement. Classique : chrome et texte secondaire.
+    /// Encre : Chelsea Market, gris d’encre du gros score sur papier clair. Tient sur un SE.
+    private func makeStartScreenTaglineLabel() -> SKLabelNode {
+        let text = BlomixL10n.gameTagline
+        let ink = BlomixVisualStyle.current == .new
+        let fontName = ink
+            ? BlomixTypography.fontName(.display)
+            : BlomixTypography.fontName(.chrome)
+        let maxWidth = max(120, size.width - 32)
+        var fontSize: CGFloat = 13
+        while fontSize > 10 {
+            let font = UIFont(name: fontName, size: fontSize) ?? .systemFont(ofSize: fontSize)
+            let width = (text as NSString).size(withAttributes: [.font: font]).width
+            if width <= maxWidth { break }
+            fontSize -= 0.5
+        }
+        let label = SKLabelNode(text: text)
+        label.name = Self.startScreenSubtitleLabelName
+        label.fontName = fontName
+        label.fontSize = fontSize
+        label.fontColor = ink
+            ? SKColor(white: BlomixNewInkRenderer.scoreDigitWhite(light: true), alpha: 1)
+            : BlomixAppearance.secondaryTextSK
+        label.horizontalAlignmentMode = .center
+        label.verticalAlignmentMode = .center
+        label.isAccessibilityElement = true
+        label.accessibilityLabel = text
+        label.accessibilityTraits = .staticText
+        return label
+    }
+
+    /// Le mot BLOMIX de l’accueil, lu par VoiceOver avant l’accroche.
+    private func addHomeWordmark(to host: SKNode) -> BlomixCutoutWordmarkNode {
+        let mark = BlomixCutoutWordmarkNode(fontSize: Self.homeWordmarkFontSize)
+        mark.isAccessibilityElement = true
+        mark.accessibilityLabel = BlomixButtonRelief.wordmarkText
+        mark.accessibilityTraits = .header
+        host.addChild(mark)
+        return mark
+    }
+
     /// Fond scène plein écran, titre **BLOMIX**, sous-titre, boutons de jeu et overlay accueil.
     /// `playIntro` : poinçon wordmark uniquement à froid (splash). Retours GO / ☰ : entrée courte.
     private func presentStartScreen(playIntro: Bool = false) {
@@ -3261,13 +3302,7 @@ final class GameScene: SKScene {
         titleHost.zPosition = 1
         overlay.addChild(titleHost)
 
-        let subtitle = SKLabelNode(text: BlomixL10n.gameTagline)
-        subtitle.name = Self.startScreenSubtitleLabelName
-        subtitle.fontName = Self.customUIFontPostScriptName
-        subtitle.fontSize = 13
-        subtitle.fontColor = BlomixAppearance.primaryTextSK
-        subtitle.horizontalAlignmentMode = .center
-        subtitle.verticalAlignmentMode = .center
+        let subtitle = makeStartScreenTaglineLabel()
         subtitle.position = CGPoint(x: cx, y: titleY - subtitleOffset)
         subtitle.zPosition = 1
         overlay.addChild(subtitle)
@@ -3446,8 +3481,7 @@ final class GameScene: SKScene {
 
         if playIntro {
             // Titre BLOMIX d’abord (poinçon L→R) ; le reste de l’accueil n’arrive qu’après.
-            let mark = BlomixCutoutWordmarkNode(fontSize: Self.homeWordmarkFontSize)
-            titleHost.addChild(mark)
+            let mark = addHomeWordmark(to: titleHost)
             mark.playPunchIntro { [weak self] in
                 self?.playMatchSound(.place)
             }
@@ -3490,7 +3524,7 @@ final class GameScene: SKScene {
             runStartScreenGameChipEntrance(on: pvpChip, delay: dashboard + 0.40)
             runStartScreenFadeEntrance(on: tipContainer, delay: dashboard + 0.52, duration: 0.5)
         } else {
-            titleHost.addChild(BlomixCutoutWordmarkNode(fontSize: Self.homeWordmarkFontSize))
+            _ = addHomeWordmark(to: titleHost)
             checkAndShowUpdateBannerIfNeeded(in: overlay)
 
             // Retour : Jouer d’abord, entrée courte.

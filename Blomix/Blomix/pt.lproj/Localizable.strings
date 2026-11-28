@@ -11,7 +11,7 @@
 "quit_confirm.quit" = "Sair";
 
 /* Welcome & gameplay */
-"game.tagline" = "Forme cadeias. Vença a pressão.";
+"game.tagline" = "Mire. Encadeie. Sobreviva.";
 "start.button" = "Arcade";
 "start.settings" = "Ajustes";
 "start.credits" = "Créditos";

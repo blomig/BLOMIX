@@ -11,7 +11,7 @@
 "quit_confirm.quit" = "Quit";
 
 /* Welcome & gameplay */
-"game.tagline" = "Chain blocks. Beat the pressure.";
+"game.tagline" = "Aim. Chain. Survive.";
 "start.button" = "Arcade";
 "start.settings" = "Settings";
 "start.credits" = "Credits";

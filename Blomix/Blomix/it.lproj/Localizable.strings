@@ -11,7 +11,7 @@
 "quit_confirm.quit" = "Esci";
 
 /* Welcome & gameplay */
-"game.tagline" = "Catene. Pressione. Zero pub.";
+"game.tagline" = "Mira. Concatena. Sopravvivi.";
 "start.button" = "Arcade";
 "start.settings" = "Impostazioni";
 "start.credits" = "Crediti";

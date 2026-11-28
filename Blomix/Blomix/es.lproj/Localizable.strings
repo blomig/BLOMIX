@@ -11,7 +11,7 @@
 "quit_confirm.quit" = "Salir";
 
 /* Welcome & gameplay */
-"game.tagline" = "Cadenas. Presión. Sin anuncios.";
+"game.tagline" = "Apunta. Encadena. Sobrevive.";
 "start.button" = "Arcade";
 "start.settings" = "Ajustes";
 "start.credits" = "Créditos";

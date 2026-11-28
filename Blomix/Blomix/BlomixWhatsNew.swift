@@ -4,9 +4,9 @@
 //
 //  Popup « changements de version » sur l’accueil, après le splash.
 //  Ok = cette session seulement ; « Ne plus montrer » = UserDefaults de la campagne.
-//  À chaque MARKETING_VERSION : nouvel campaignID + réécriture de factTexts (6 langues),
-//  dans le même lot que store/whats-new/. Un id inchangé laisse l’ancien texte,
-//  et « Ne plus montrer » de la campagne précédente ne se réinitialise pas.
+//  À chaque MARKETING_VERSION : nouvel campaignID + réécriture de factTexts (6 langues).
+//  Les puces racontent l’écart depuis la version précédente, pas la campagne d’avant.
+//  Un id inchangé laisse l’ancien texte, et « Ne plus montrer » ne se réinitialise pas.
 //  La 8.8 est sortie avec `7.1_daily_duel` encore en place.
 //
 
@@ -19,15 +19,16 @@ enum BlomixWhatsNew {
     /// tant qu’il ne change pas, la clé UserDefaults et le texte restent ceux de l’ancienne note.
     /// `8.9b` : des testeurs TestFlight ont pu taper « Ne plus montrer » sur `8.9`
     /// avant cette réécriture. Cette clé UserDefaults ne se réinitialise pas.
-    /// La 9.2 en vente est encore partie avec `9.1`. `9.3` décrit le Défi Super et son record.
-    static let campaignID = "9.3"
+    /// `9.3` (binaire en review) décrit le Défi Super. `9.4` dit seulement l’écart depuis la 9.3.
+    static let campaignID = "9.4"
     private static let defaultsKey = "blomix_whatsnew_dont_show_\(campaignID)"
 
     /// Puces du dialogue. À réécrire avec la campagne, pas en dur dans la vue.
     static var factTexts: [String] {
         [
-            BlomixL10n.whatsNewSuperChallenge,
-            BlomixL10n.whatsNewSuperBest,
+            BlomixL10n.whatsNewHomeScores,
+            BlomixL10n.whatsNewTagline,
+            BlomixL10n.whatsNewInkBrixDigit,
         ]
     }
 

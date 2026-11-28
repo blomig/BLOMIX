@@ -375,6 +375,9 @@
 "whatsnew.ink_worst_move" = "Tinta: a tela da pior jogada segue o papel e as manchas";
 "whatsnew.super_challenge" = "Desafio Super: um Zen do dia, sem bomba no início. Ele abre depois de 7 dias de desafios Arcade e Five";
 "whatsnew.super_best" = "Sua melhor pontuação Super: uma pastilha ao lado de Five, e uma aba em Pontos. S DIA continua o pódio";
+"whatsnew.home_scores" = "As pastilhas de posição saem da abertura. Uma bolha Pontos, entre Salão e Créditos, abre as classificações";
+"whatsnew.tagline" = "Sob o logo: «Mire. Encadeie. Sobreviva.»";
+"whatsnew.ink_brix_digit" = "Tinta: o número de um Brix se apaga, e o novo se traça com um pincel";
 "whatsnew.dont_show" = "Não mostrar de novo";
 
 /* Appearance */

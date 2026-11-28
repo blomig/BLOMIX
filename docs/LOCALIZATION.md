@@ -121,22 +121,26 @@ Détail release : `store/whats-new/README.md`.
 
 ### Popup in-app (accueil)
 
-Après le splash, une fois par campagne (`BlomixWhatsNew`). **Ce n’est pas** le champ ASC Nouveautés (`store/whats-new/`). Chaque binaire mis en vente embarque un popup dont les puces décrivent **cette** version. Un brief qui dit de ne pas y toucher ne dispense pas la distribution. En cas de doute sur le texte, demander avant d’archiver. La 8.8 est sortie avec `7.1_daily_duel`. La 9.2 (build 170) est sortie avec la campagne `9.1` : les joueurs ont vu les pastilles vertes et l’Encre, pas le Défi Super.
+Après le splash, une fois par campagne (`BlomixWhatsNew`). **Ce n’est pas** le champ ASC Nouveautés (`store/whats-new/`). Chaque binaire mis en vente embarque un popup. Les puces racontent **l’écart depuis la version marketing précédente**, pas l’historique et pas le texte de la campagne d’avant. Un brief qui dit de ne pas y toucher ne dispense pas la distribution. En cas de doute sur le texte, demander avant d’archiver. La 8.8 est sortie avec `7.1_daily_duel`. La 9.2 (build 170) est sortie avec la campagne `9.1` : les joueurs ont vu les pastilles vertes et l’Encre, pas le Défi Super.
 
 À chaque `MARKETING_VERSION` qui a une note joueur :
 
-1. Nouvel `BlomixWhatsNew.campaignID` (ex. `8.9`). L’ancienne clé UserDefaults `blomix_whatsnew_dont_show_<id>` ne se réinitialise pas toute seule.
-2. Réécrire `factTexts` et les clés des puces en **FR + EN + DE + ES + IT + PT**.
+1. Nouvel `BlomixWhatsNew.campaignID` (ex. `9.4`). L’ancienne clé UserDefaults `blomix_whatsnew_dont_show_<id>` ne se réinitialise pas toute seule.
+2. Réécrire `factTexts` et les clés des puces en **FR + EN + DE + ES + IT + PT**. Même nombre, même ordre. Seulement ce qui change depuis la version d’avant.
 3. Si des testeurs ont déjà tapé « Ne plus montrer » et que les puces changent encore avant la release : nouvel id (ex. `8.9b`).
+4. Si la version précédente est encore en review et que celle-ci la remplacerait avant son approbation : demander. Les joueurs qui sautent une version ne voient pas son popup.
 
-Campagne du binaire **9.3 / 171** (en review) : **`9.3`**. Le binaire encore en vente, **9.2 / 170**, affiche encore **`9.1`** jusqu’à l’approbation.
+Campagne de la source **9.4 / 172** : **`9.4`** (bulle Scores, accroche, chiffre Brix en Encre). Le binaire **9.3 / 171** (en review) embarque **`9.3`**. Le binaire encore en vente, **9.2 / 170**, affiche encore **`9.1`** jusqu’à l’approbation.
 
 | Clé | Usage |
 |---|---|
 | `whatsnew.title` | Titre |
-| `whatsnew.super_challenge` | 9.3 — Défi Super, Zen du jour sans bombe au départ |
-| `whatsnew.super_best` | 9.3 — pastille et onglet du meilleur score Super |
+| `whatsnew.home_scores` | 9.4 — les pastilles de rang partent, une bulle Scores ouvre les classements |
+| `whatsnew.tagline` | 9.4 — l’accroche sous le logo |
+| `whatsnew.ink_brix_digit` | 9.4 — Encre, le chiffre d’un Brix s’efface puis se retrace |
 | `whatsnew.dont_show` | Bouton définitif ; `generic.ok` = cette session seulement |
+
+Les clés `9.3` (`whatsnew.super_challenge`, `whatsnew.super_best`) restent dans les `lproj`. Elles ne sont plus affichées.
 
 Les clés `9.1` (`whatsnew.duel_pips`, `whatsnew.ink_worst_move`) restent dans les `lproj`. Elles ne sont plus affichées.
 

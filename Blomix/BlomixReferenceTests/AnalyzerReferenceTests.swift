@@ -410,4 +410,96 @@ final class ScoreGlyphWashTests: XCTestCase {
         guard bestCount > 8 else { return nil }
         return (bestX, bestY)
     }
+
+    /// Encre : le chiffre de Brix s’efface puis se retrace dans le glyphe, debout.
+    func testPriksDigitBrushStaysInsideTheUprightGlyph() {
+        let font = displayFont(size: 18)
+        for text in ["5", "10", "0", "8"] {
+            guard let mask = BlomixInkPriksDigitBrush.maskImage(text: text, font: font),
+                  let layout = BlomixNewInkRenderer.scoreGlyphLayout(text: text, font: font)
+            else {
+                XCTFail("pas de masque \(text)")
+                continue
+            }
+            let reference = uprightReference(text: text, font: font, layout: layout, scale: 2)
+            let maskMap = alphaMap(mask)
+            let refMap = alphaMap(reference)
+            XCTAssertEqual(maskMap.width, refMap.width, text)
+            XCTAssertEqual(maskMap.height, refMap.height, text)
+            let w = maskMap.width
+            let h = maskMap.height
+            XCTAssertGreaterThan(w, 4, text)
+            XCTAssertLessThan(maskMap.alpha[0], 12, "\(text) coin haut gauche")
+            XCTAssertLessThan(maskMap.alpha[w - 1], 12, "\(text) coin haut droit")
+            XCTAssertLessThan(maskMap.alpha[(h - 1) * w], 12, "\(text) coin bas gauche")
+            XCTAssertLessThan(maskMap.alpha[h * w - 1], 12, "\(text) coin bas droit")
+
+            var ink = 0
+            var overlap = 0
+            var outside = 0
+            for i in 0..<(w * h) where maskMap.alpha[i] > 40 {
+                ink += 1
+                if refMap.alpha[i] > 20 || neighborInk(refMap, index: i) {
+                    overlap += 1
+                } else {
+                    outside += 1
+                }
+            }
+            XCTAssertGreaterThan(ink, 40, text)
+            XCTAssertLessThan(Double(ink) / Double(w * h), 0.62, "\(text) n’est pas un rectangle")
+            XCTAssertEqual(outside, 0, "\(text) sort du glyphe")
+            XCTAssertGreaterThan(Double(overlap) / Double(max(ink, 1)), 0.98, text)
+        }
+
+        assertBrushCounterIsClear(text: "0", font: font)
+        assertBrushCounterIsClear(text: "8", font: font)
+    }
+
+    func testPriksDigitBrushRevealFollowsTheStrokeFromTheTop() {
+        let font = displayFont(size: 18)
+        func ratio(_ progress: CGFloat, drawing: Bool) -> Double {
+            guard let pair = BlomixInkPriksDigitBrush.revealFraction(
+                text: "5",
+                font: font,
+                progress: progress,
+                drawing: drawing
+            ), pair.ink > 0 else { return -1 }
+            return Double(pair.shown) / Double(pair.ink)
+        }
+
+        XCTAssertGreaterThan(ratio(0, drawing: false), 0.95, "l’effacement commence plein")
+        XCTAssertLessThan(ratio(1, drawing: false), 0.02, "l’effacement finit vide")
+        XCTAssertGreaterThan(ratio(0, drawing: true), 0.01, "la tête du pinceau est déjà là")
+        XCTAssertLessThan(ratio(0, drawing: true), 0.25, "le pinceau ne part pas plein")
+        let mid = ratio(0.5, drawing: true)
+        XCTAssertGreaterThan(mid, 0.2)
+        XCTAssertLessThan(mid, 0.8)
+        XCTAssertGreaterThan(ratio(1, drawing: true), 0.98, "le pinceau finit plein")
+
+        guard let head = BlomixInkPriksDigitBrush.shownCentroid(
+            text: "5", font: font, progress: 0.18, drawing: true
+        ), let full = BlomixInkPriksDigitBrush.shownCentroid(
+            text: "5", font: font, progress: 1, drawing: true
+        ) else {
+            XCTFail("pas de centre de trait")
+            return
+        }
+        XCTAssertLessThan(head.y, full.y - 1, "le trait part du haut du glyphe")
+    }
+
+    private func assertBrushCounterIsClear(text: String, font: UIFont) {
+        guard let layout = BlomixNewInkRenderer.scoreGlyphLayout(text: text, font: font),
+              let mask = BlomixInkPriksDigitBrush.maskImage(text: text, font: font)
+        else {
+            XCTFail("pas de glyphe \(text)")
+            return
+        }
+        let reference = uprightReference(text: text, font: font, layout: layout, scale: 2)
+        guard let hole = counterCentroid(alphaMap(reference), clearBelow: 20) else {
+            XCTFail("pas de contreforme dans \(text)")
+            return
+        }
+        let maskMap = alphaMap(mask)
+        XCTAssertLessThan(maskMap.alpha[hole.y * maskMap.width + hole.x], 15, "le trou de \(text) est peint")
+    }
 }

@@ -1293,3 +1293,440 @@ enum BlomixNewInkRenderer {
         return CGFloat(x % 10_000) / 10_000
     }
 }
+
+/// Effacement puis coup de pinceau d’un chiffre de Brix, Encre seulement.
+/// Le masque est le glyphe Chelsea. L’ordre du trait est la longueur du contour,
+/// chaque contour partant de son point le plus haut, les glyphes de gauche à droite.
+/// `u_progress` est déjà accéléré. La bande `0,06` est la même que `keep`.
+enum BlomixInkPriksDigitBrush {
+
+    private static let band: CGFloat = 0.06
+    private static let cache = Cache()
+
+    private struct Key: Hashable {
+        var text: String
+        var fontName: String
+        var sizeMilli: Int
+        var scaleMilli: Int
+    }
+
+    private final class Cache: @unchecked Sendable {
+        private let lock = NSLock()
+        private var images: [Key: UIImage] = [:]
+
+        func image(for key: Key, make: () -> UIImage?) -> UIImage? {
+            lock.lock()
+            if let hit = images[key] {
+                lock.unlock()
+                return hit
+            }
+            lock.unlock()
+            guard let built = make() else { return nil }
+            lock.lock()
+            if let hit = images[key] {
+                lock.unlock()
+                return hit
+            }
+            images[key] = built
+            lock.unlock()
+            return built
+        }
+
+        func discard() {
+            lock.lock()
+            images.removeAll()
+            lock.unlock()
+        }
+    }
+
+    static func discardCache() {
+        cache.discard()
+    }
+
+    /// 0 au départ, 1 à la fin. Effacement : easeOut. Pinceau : easeInEaseOut.
+    static func setLinearProgress(_ linear: CGFloat, on sprite: SKSpriteNode) {
+        guard let shader = sprite.shader,
+              let progress = shader.uniformNamed("u_progress"),
+              let draw = shader.uniformNamed("u_draw") else { return }
+        let u = min(1, max(0, linear))
+        let eased = draw.floatValue > 0.5 ? drawEase(u) : eraseEase(u)
+        progress.floatValue = Float(eased)
+    }
+
+    static func makeSprite(
+        text: String,
+        fontName: String,
+        pointSize: CGFloat,
+        color: SKColor,
+        drawing: Bool
+    ) -> SKSpriteNode? {
+        guard pointSize > 0, !text.isEmpty,
+              let image = cachedImage(text: text, fontName: fontName, pointSize: pointSize) else {
+            return nil
+        }
+        let texture = SKTexture(image: image)
+        texture.filteringMode = .linear
+        let sprite = SKSpriteNode(texture: texture, size: image.size)
+        sprite.anchorPoint = CGPoint(x: 0.5, y: 0.5)
+        // `v_color_mix` est la teinte du chiffre seulement si le mélange est à 1.
+        // À 0, le shader peindrait le glyphe en blanc.
+        sprite.color = color
+        sprite.colorBlendFactor = 1
+        let progress = SKUniform(name: "u_progress", float: 0)
+        let mode = SKUniform(name: "u_draw", float: drawing ? 1 : 0)
+        let shader = SKShader(source: shaderSource)
+        shader.uniforms = [progress, mode]
+        sprite.shader = shader
+        return sprite
+    }
+
+    /// Part des pixels d’encre encore visibles. `progress` est la valeur déjà accélérée.
+    static func revealFraction(
+        text: String,
+        font: UIFont,
+        progress: CGFloat,
+        drawing: Bool
+    ) -> (shown: Int, ink: Int)? {
+        guard let baked = bake(text: text, font: font, scale: 2) else { return nil }
+        var ink = 0
+        var shown = 0
+        for pixel in baked.pixels where pixel.alpha > 40 {
+            ink += 1
+            if keep(order: pixel.order, progress: progress, drawing: drawing) > 0.5 {
+                shown += 1
+            }
+        }
+        guard ink > 0 else { return nil }
+        return (shown, ink)
+    }
+
+    /// Centre des pixels encore visibles. y = 0 est le haut du glyphe.
+    static func shownCentroid(
+        text: String,
+        font: UIFont,
+        progress: CGFloat,
+        drawing: Bool
+    ) -> (x: CGFloat, y: CGFloat)? {
+        guard let baked = bake(text: text, font: font, scale: 2) else { return nil }
+        let width = baked.width
+        var count = 0
+        var sumX = 0
+        var sumY = 0
+        for (index, pixel) in baked.pixels.enumerated() where pixel.alpha > 40 {
+            guard keep(order: pixel.order, progress: progress, drawing: drawing) > 0.5 else { continue }
+            count += 1
+            sumX += index % width
+            sumY += index / width
+        }
+        guard count > 0 else { return nil }
+        return (CGFloat(sumX) / CGFloat(count), CGFloat(sumY) / CGFloat(count))
+    }
+
+    /// Masque blanc du glyphe, pour vérifier qu’il est debout et dans le caractère.
+    static func maskImage(text: String, font: UIFont) -> UIImage? {
+        guard let baked = bake(text: text, font: font, scale: 2) else { return nil }
+        return image(from: baked.pixels, width: baked.width, height: baked.height, scale: 2, orderInRed: false)
+    }
+
+    private static func eraseEase(_ u: CGFloat) -> CGFloat {
+        let v = 1 - u
+        return 1 - v * v
+    }
+
+    private static func drawEase(_ u: CGFloat) -> CGFloat {
+        0.5 - 0.5 * cos(CGFloat.pi * u)
+    }
+
+    /// Même formule que le shader.
+    static func keep(order: CGFloat, progress: CGFloat, drawing: Bool) -> CGFloat {
+        let front = min(1, max(0, progress))
+        let order = min(1, max(0, order))
+        if drawing {
+            return smoothstep(order - band, order, front)
+        }
+        let edge = 1 - front
+        let lo = edge - band * max(front, 0.001)
+        return 1 - smoothstep(lo, edge, order)
+    }
+
+    private static func smoothstep(_ edge0: CGFloat, _ edge1: CGFloat, _ x: CGFloat) -> CGFloat {
+        let span = edge1 - edge0
+        if abs(span) < 0.00001 { return x < edge0 ? 0 : 1 }
+        let t = min(1, max(0, (x - edge0) / span))
+        return t * t * (3 - 2 * t)
+    }
+
+    private static func cachedImage(text: String, fontName: String, pointSize: CGFloat) -> UIImage? {
+        let font = UIFont(name: fontName, size: pointSize) ?? UIFont.systemFont(ofSize: pointSize)
+        let scale = max(2, UITraitCollection.current.displayScale)
+        let key = Key(
+            text: text,
+            fontName: font.fontName,
+            sizeMilli: Int((pointSize * 1000).rounded()),
+            scaleMilli: Int((scale * 1000).rounded())
+        )
+        return cache.image(for: key) {
+            guard let baked = bake(text: text, font: font, scale: scale) else { return nil }
+            return image(
+                from: baked.pixels,
+                width: baked.width,
+                height: baked.height,
+                scale: scale,
+                orderInRed: true
+            )
+        }
+    }
+
+    private struct Pixel {
+        var order: CGFloat
+        var alpha: UInt8
+    }
+
+    private struct Bake {
+        var pixels: [Pixel]
+        var width: Int
+        var height: Int
+    }
+
+    private static func bake(text: String, font: UIFont, scale: CGFloat) -> Bake? {
+        guard let layout = BlomixNewInkRenderer.scoreGlyphLayout(text: text, font: font),
+              scale > 0 else { return nil }
+        let stamps = strokeStamps(paths: layout.paths)
+        guard !stamps.isEmpty else { return nil }
+        let format = UIGraphicsImageRendererFormat()
+        format.opaque = false
+        format.scale = scale
+        let raster = UIGraphicsImageRenderer(size: layout.canvas, format: format).image { context in
+            let ctx = context.cgContext
+            ctx.setFillColor(UIColor.white.cgColor)
+            for path in layout.paths { ctx.addPath(path) }
+            ctx.fillPath(using: .winding)
+        }
+        guard let cg = raster.cgImage,
+              let data = cg.dataProvider?.data,
+              let ptr = CFDataGetBytePtr(data) else { return nil }
+        let width = cg.width
+        let height = cg.height
+        guard width > 1, height > 1 else { return nil }
+        let bpp = max(1, cg.bitsPerPixel / 8)
+        var pixels = [Pixel]()
+        pixels.reserveCapacity(width * height)
+        let pointScale = raster.scale > 0 ? raster.scale : scale
+        for y in 0..<height {
+            for x in 0..<width {
+                let p = ptr + y * cg.bytesPerRow + x * bpp
+                let alpha = bpp >= 4 ? p[bpp - 1] : p[0]
+                if alpha < 24 {
+                    pixels.append(Pixel(order: 0, alpha: alpha))
+                    continue
+                }
+                let px = (CGFloat(x) + 0.5) / pointScale
+                let py = (CGFloat(y) + 0.5) / pointScale
+                var best = CGFloat.greatestFiniteMagnitude
+                var order: CGFloat = 0
+                for stamp in stamps {
+                    let dx = stamp.x - px
+                    let dy = stamp.y - py
+                    let d = dx * dx + dy * dy
+                    if d < best {
+                        best = d
+                        order = stamp.t
+                    }
+                }
+                pixels.append(Pixel(order: order, alpha: alpha))
+            }
+        }
+        return Bake(pixels: pixels, width: width, height: height)
+    }
+
+    private struct Stamp {
+        var x: CGFloat
+        var y: CGFloat
+        var t: CGFloat
+    }
+
+    private struct Stroke {
+        var points: [CGPoint]
+    }
+
+    private static func strokeStamps(paths: [CGPath]) -> [Stamp] {
+        var strokes = strokes(from: paths).filter { $0.points.count > 1 }
+        guard !strokes.isEmpty else { return [] }
+        strokes.sort { a, b in
+            let ax = a.points.map(\.x).min() ?? 0
+            let bx = b.points.map(\.x).min() ?? 0
+            if abs(ax - bx) > 0.5 { return ax < bx }
+            let ay = a.points.map(\.y).min() ?? 0
+            let by = b.points.map(\.y).min() ?? 0
+            return ay < by
+        }
+        let lengths = strokes.map { length(of: $0.points) }
+        let total = lengths.reduce(0, +)
+        guard total > 0.5 else { return [] }
+        var stamps: [Stamp] = []
+        var cursor: CGFloat = 0
+        for (stroke, len) in zip(strokes, lengths) {
+            let span = len / total
+            let points = rotatedToTop(stroke.points)
+            var walked: CGFloat = 0
+            stamps.append(Stamp(x: points[0].x, y: points[0].y, t: cursor))
+            for index in 1..<points.count {
+                walked += hypot(points[index].x - points[index - 1].x, points[index].y - points[index - 1].y)
+                let local = len > 0 ? min(1, walked / len) : 0
+                stamps.append(Stamp(
+                    x: points[index].x,
+                    y: points[index].y,
+                    t: min(1, cursor + span * local)
+                ))
+            }
+            cursor += span
+        }
+        return stamps
+    }
+
+    private static func strokes(from paths: [CGPath]) -> [Stroke] {
+        var result: [Stroke] = []
+        for path in paths {
+            var current: [CGPoint] = []
+            path.applyWithBlock { element in
+                let item = element.pointee
+                switch item.type {
+                case .moveToPoint:
+                    if current.count > 1 { result.append(Stroke(points: current)) }
+                    current = [item.points[0]]
+                case .addLineToPoint:
+                    current.append(item.points[0])
+                case .addQuadCurveToPoint:
+                    let from = current.last ?? item.points[0]
+                    appendQuad(from, item.points[0], item.points[1], into: &current)
+                case .addCurveToPoint:
+                    let from = current.last ?? item.points[0]
+                    appendCubic(from, item.points[0], item.points[1], item.points[2], into: &current)
+                case .closeSubpath:
+                    if let first = current.first, let last = current.last,
+                       hypot(first.x - last.x, first.y - last.y) > 0.01 {
+                        current.append(first)
+                    }
+                    if current.count > 1 { result.append(Stroke(points: current)) }
+                    current = []
+                default:
+                    break
+                }
+            }
+            if current.count > 1 { result.append(Stroke(points: current)) }
+        }
+        return result
+    }
+
+    private static func appendQuad(_ p0: CGPoint, _ control: CGPoint, _ p1: CGPoint, into pts: inout [CGPoint]) {
+        for step in 1...6 {
+            let t = CGFloat(step) / 6
+            let u = 1 - t
+            pts.append(CGPoint(
+                x: u * u * p0.x + 2 * u * t * control.x + t * t * p1.x,
+                y: u * u * p0.y + 2 * u * t * control.y + t * t * p1.y
+            ))
+        }
+    }
+
+    private static func appendCubic(
+        _ p0: CGPoint,
+        _ c1: CGPoint,
+        _ c2: CGPoint,
+        _ p1: CGPoint,
+        into pts: inout [CGPoint]
+    ) {
+        for step in 1...8 {
+            let t = CGFloat(step) / 8
+            let u = 1 - t
+            pts.append(CGPoint(
+                x: u * u * u * p0.x + 3 * u * u * t * c1.x + 3 * u * t * t * c2.x + t * t * t * p1.x,
+                y: u * u * u * p0.y + 3 * u * u * t * c1.y + 3 * u * t * t * c2.y + t * t * t * p1.y
+            ))
+        }
+    }
+
+    /// Le contour ferme la boucle : on le déroule depuis le point le plus haut.
+    private static func rotatedToTop(_ points: [CGPoint]) -> [CGPoint] {
+        guard let start = points.enumerated().min(by: { a, b in
+            if abs(a.element.y - b.element.y) > 0.4 { return a.element.y < b.element.y }
+            return a.element.x < b.element.x
+        })?.offset else { return points }
+        return Array(points[start...]) + Array(points[..<start])
+    }
+
+    private static func length(of points: [CGPoint]) -> CGFloat {
+        guard points.count > 1 else { return 0 }
+        var total: CGFloat = 0
+        for index in 1..<points.count {
+            total += hypot(points[index].x - points[index - 1].x, points[index].y - points[index - 1].y)
+        }
+        return total
+    }
+
+    private static func image(
+        from pixels: [Pixel],
+        width: Int,
+        height: Int,
+        scale: CGFloat,
+        orderInRed: Bool
+    ) -> UIImage? {
+        var bytes = [UInt8](repeating: 0, count: width * height * 4)
+        for (index, pixel) in pixels.enumerated() {
+            let alpha = CGFloat(pixel.alpha) / 255
+            let red = orderInRed ? pixel.order * alpha : alpha
+            let base = index * 4
+            bytes[base] = UInt8((min(1, max(0, red)) * 255).rounded())
+            bytes[base + 1] = UInt8((alpha * 255).rounded())
+            bytes[base + 2] = UInt8((alpha * 255).rounded())
+            bytes[base + 3] = pixel.alpha
+        }
+        let space = CGColorSpaceCreateDeviceRGB()
+        let info = CGBitmapInfo.byteOrder32Big.rawValue | CGImageAlphaInfo.premultipliedLast.rawValue
+        guard let provider = CGDataProvider(data: Data(bytes) as CFData),
+              let cg = CGImage(
+                width: width,
+                height: height,
+                bitsPerComponent: 8,
+                bitsPerPixel: 32,
+                bytesPerRow: width * 4,
+                space: space,
+                bitmapInfo: CGBitmapInfo(rawValue: info),
+                provider: provider,
+                decode: nil,
+                shouldInterpolate: true,
+                intent: .defaultIntent
+              ) else { return nil }
+        let pointSize = CGSize(width: CGFloat(width) / scale, height: CGFloat(height) / scale)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = scale
+        format.opaque = false
+        return UIGraphicsImageRenderer(size: pointSize, format: format).image { context in
+            UIImage(cgImage: cg, scale: scale, orientation: .up).draw(in: CGRect(origin: .zero, size: pointSize))
+        }
+    }
+
+    private static let shaderSource = """
+    void main() {
+        vec4 tex = texture2D(u_texture, v_tex_coord);
+        float cover = tex.a;
+        float order = cover > 0.01 ? clamp(tex.r / cover, 0.0, 1.0) : 0.0;
+        float front = clamp(u_progress, 0.0, 1.0);
+        float band = 0.06;
+        float keep;
+        if (u_draw < 0.5) {
+            float edge = 1.0 - front;
+            float lo = edge - band * max(front, 0.001);
+            float t = clamp((order - lo) / max(edge - lo, 0.00001), 0.0, 1.0);
+            t = t * t * (3.0 - 2.0 * t);
+            keep = 1.0 - t;
+        } else {
+            float lo = order - band;
+            float t = clamp((front - lo) / max(order - lo, 0.00001), 0.0, 1.0);
+            keep = t * t * (3.0 - 2.0 * t);
+        }
+        float alpha = cover * keep * v_color_mix.a;
+        gl_FragColor = vec4(v_color_mix.rgb * alpha, alpha);
+    }
+    """
+}

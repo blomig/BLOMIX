@@ -375,6 +375,9 @@
 "whatsnew.ink_worst_move" = "Ink: the worst-move screen follows the paper and the washes";
 "whatsnew.super_challenge" = "Super Challenge: a daily Zen, starting with no bomb. It unlocks after 7 days of Arcade and Five challenges";
 "whatsnew.super_best" = "Your best Super score: a disc next to Five, and a tab in Scores. S Day stays the podium";
+"whatsnew.home_scores" = "The rank discs leave home. A Scores bubble, between Trophies and Credits, opens the leaderboards";
+"whatsnew.tagline" = "Under the logo: “Aim. Chain. Survive.”";
+"whatsnew.ink_brix_digit" = "Ink: a Brix digit erases, then the new one is drawn with a brush";
 "whatsnew.dont_show" = "Don’t show again";
 
 /* Appearance */

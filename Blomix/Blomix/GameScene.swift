@@ -3245,6 +3245,8 @@ final class GameScene: SKScene {
         let gapAfterIcons: CGFloat = 36
         let subtitleOffset: CGFloat = 42
         let minBandGap: CGFloat = 16
+        /// Air entre le bas de l’accroche et le haut de Jouer. Le reste de la pile ne change pas.
+        let subtitleToPlayGap = minBandGap * 2
         /// Marge extra sous la safe area : icônes plus bas, le nom suit.
         let topBandExtra: CGFloat = 24
         let topInset = max(view?.safeAreaInsets.top ?? 0, 47) + 8 + topBandExtra
@@ -3272,7 +3274,7 @@ final class GameScene: SKScene {
         let subtitleBottomExtent = subtitleOffset + 8
         let titleBlockH = titleTopExtent + subtitleBottomExtent
         let preferredTitleY = size.height * 0.5
-        let heroTopMax = contentCeiling - minBandGap - titleBlockH - minBandGap
+        let heroTopMax = contentCeiling - minBandGap - titleBlockH - subtitleToPlayGap
         let tipAnchorY = size.height * 0.10
         let stack = Self.homeStackMetrics(
             textButtonH: textButtonH,
@@ -3288,7 +3290,7 @@ final class GameScene: SKScene {
         let jouerY = stack.jouerY
 
         let maxTitleY = contentCeiling - minBandGap - titleTopExtent
-        let minTitleY = jouerY + stack.buttonH / 2 + minBandGap + subtitleBottomExtent
+        let minTitleY = jouerY + stack.buttonH / 2 + subtitleToPlayGap + subtitleBottomExtent
         let titleY: CGFloat
         if minTitleY <= maxTitleY {
             titleY = min(max(preferredTitleY, minTitleY), maxTitleY)
@@ -8798,6 +8800,8 @@ final class GameScene: SKScene {
     /// Stagger léger entre plusieurs chiffres de la même vague (même ordre que la dissolution).
     private static let priksDigitStagger: TimeInterval = 0.04
     private static let priksDigitAnimKey = "priksDigitDec"
+    /// Sprite du trait Encre, frère du label. Le Classique n’en pose pas.
+    private static let priksInkDigitWipeName = "priksInkDigitWipe"
     /// Cellules dont le chiffre doit se recaler après `drawGrid` (compactage).
     private var priksDigitSettlePending: Set<GridAddress> = []
     /// Début du settle par case (après le swap au pic).
@@ -8857,6 +8861,10 @@ final class GameScene: SKScene {
         guard let container = childNode(withName: Self.gridContainerName),
               let sprite = container.childNode(withName: "cell_\(addr.row)_\(addr.col)") as? SKSpriteNode,
               let digit = priksDigitLabel(on: sprite) else { return }
+        if Self.visualStyleForRun == .new {
+            playInkPriksDigitChange(on: sprite, digit: digit, addr: addr, fromValue: fromValue, toValue: toValue, delay: delay)
+            return
+        }
         digit.removeAction(forKey: Self.priksDigitAnimKey)
         digit.setScale(1)
         digit.text = "\(fromValue)"
@@ -8881,6 +8889,187 @@ final class GameScene: SKScene {
         digit.run(SKAction.sequence(steps), withKey: Self.priksDigitAnimKey)
     }
 
+    /// Encre : le glyphe s’efface en 0,12 s, puis le nouveau se trace en 0,60 s.
+    /// Le bloc ne scale pas. Si le trait ne se prépare pas, le texte change au même instant.
+    private func playInkPriksDigitChange(
+        on sprite: SKSpriteNode,
+        digit: SKLabelNode,
+        addr: GridAddress,
+        fromValue: Int,
+        toValue: Int,
+        delay: TimeInterval
+    ) {
+        digit.removeAction(forKey: Self.priksDigitAnimKey)
+        digit.setScale(1)
+        digit.alpha = 1
+        digit.text = "\(fromValue)"
+        digit.fontColor = Self.priksDigitColor(remainingHits: fromValue)
+        sprite.childNode(withName: Self.priksInkDigitWipeName)?.removeFromParent()
+
+        let fontName = digit.fontName ?? Self.gridFontName
+        let fromColor = Self.priksDigitColor(remainingHits: fromValue)
+        let toColor = Self.priksDigitColor(remainingHits: toValue)
+        let erase = BlomixInkPriksDigitBrush.makeSprite(
+            text: "\(fromValue)",
+            fontName: fontName,
+            pointSize: digit.fontSize,
+            color: fromColor,
+            drawing: false
+        )
+        let draw = BlomixInkPriksDigitBrush.makeSprite(
+            text: "\(toValue)",
+            fontName: fontName,
+            pointSize: digit.fontSize,
+            color: toColor,
+            drawing: true
+        )
+        guard let erase, let draw else {
+            playInkPriksDigitHardCut(digit: digit, addr: addr, toValue: toValue, delay: delay)
+            return
+        }
+
+        let begin = SKAction.run { [weak digit, weak sprite] in
+            guard let digit, let sprite else { return }
+            digit.alpha = 0
+            sprite.childNode(withName: Self.priksInkDigitWipeName)?.removeFromParent()
+            erase.name = Self.priksInkDigitWipeName
+            erase.zPosition = 4
+            sprite.addChild(erase)
+        }
+        let wipeOut = inkPriksDigitProgressAction(duration: Self.priksDigitGrowDuration, elapsed: 0)
+        let swap = SKAction.run { [weak self, weak digit, weak sprite] in
+            guard let digit, let sprite else { return }
+            sprite.childNode(withName: Self.priksInkDigitWipeName)?.removeFromParent()
+            digit.text = "\(toValue)"
+            digit.fontColor = toColor
+            digit.alpha = 0
+            digit.setScale(1)
+            draw.name = Self.priksInkDigitWipeName
+            draw.zPosition = 4
+            sprite.addChild(draw)
+            self?.priksDigitSettleStartedAt[addr] = CACurrentMediaTime()
+        }
+        let brush = inkPriksDigitProgressAction(duration: Self.priksDigitSettleDuration, elapsed: 0)
+        let clear = SKAction.run { [weak self, weak digit] in
+            guard let self, let digit else { return }
+            self.restoreInkPriksDigitLabel(digit, value: toValue)
+            self.clearPriksDigitAnim(at: addr)
+        }
+        var steps: [SKAction] = []
+        if delay > 0.0001 {
+            steps.append(SKAction.wait(forDuration: delay))
+        }
+        steps.append(contentsOf: [begin, wipeOut, swap, brush, clear])
+        digit.run(SKAction.sequence(steps), withKey: Self.priksDigitAnimKey)
+    }
+
+    /// Même horloge, sans trait : le chiffre reste lisible et change au pic.
+    private func playInkPriksDigitHardCut(
+        digit: SKLabelNode,
+        addr: GridAddress,
+        toValue: Int,
+        delay: TimeInterval
+    ) {
+        let swap = SKAction.run { [weak self, weak digit] in
+            digit?.text = "\(toValue)"
+            digit?.fontColor = Self.priksDigitColor(remainingHits: toValue)
+            digit?.alpha = 1
+            digit?.setScale(1)
+            self?.priksDigitSettleStartedAt[addr] = CACurrentMediaTime()
+        }
+        let clear = SKAction.run { [weak self] in
+            self?.clearPriksDigitAnim(at: addr)
+        }
+        var steps: [SKAction] = []
+        if delay > 0.0001 {
+            steps.append(SKAction.wait(forDuration: delay))
+        }
+        // Le pic reste à 0,12 s : l’attente du compactage ne bouge pas.
+        steps.append(SKAction.wait(forDuration: Self.priksDigitGrowDuration))
+        steps.append(swap)
+        steps.append(SKAction.wait(forDuration: Self.priksDigitSettleDuration))
+        steps.append(clear)
+        digit.run(SKAction.sequence(steps), withKey: Self.priksDigitAnimKey)
+    }
+
+    /// `drawGrid` a reconstruit le label avec la valeur déjà décrémentée.
+    /// On reprend le pinceau au pourcentage déjà écoulé.
+    private func replayInkPriksDigitWipe(
+        on sprite: SKSpriteNode,
+        digit: SKLabelNode,
+        addr: GridAddress,
+        value: Int,
+        now: TimeInterval
+    ) {
+        digit.removeAction(forKey: Self.priksDigitAnimKey)
+        digit.setScale(1)
+        sprite.childNode(withName: Self.priksInkDigitWipeName)?.removeFromParent()
+        if priksDigitSettleStartedAt[addr] == nil {
+            priksDigitSettleStartedAt[addr] = now
+        }
+        let elapsed = now - (priksDigitSettleStartedAt[addr] ?? now)
+        let remaining = Self.priksDigitSettleDuration - elapsed
+        guard remaining > 0.01 else {
+            restoreInkPriksDigitLabel(digit, value: value)
+            clearPriksDigitAnim(at: addr)
+            return
+        }
+        let fontName = digit.fontName ?? Self.gridFontName
+        guard let draw = BlomixInkPriksDigitBrush.makeSprite(
+            text: "\(value)",
+            fontName: fontName,
+            pointSize: digit.fontSize,
+            color: Self.priksDigitColor(remainingHits: value),
+            drawing: true
+        ) else {
+            restoreInkPriksDigitLabel(digit, value: value)
+            digit.run(SKAction.sequence([
+                SKAction.wait(forDuration: remaining),
+                SKAction.run { [weak self] in self?.clearPriksDigitAnim(at: addr) },
+            ]), withKey: Self.priksDigitAnimKey)
+            return
+        }
+        digit.text = "\(value)"
+        digit.fontColor = Self.priksDigitColor(remainingHits: value)
+        digit.alpha = 0
+        draw.name = Self.priksInkDigitWipeName
+        draw.zPosition = 4
+        sprite.addChild(draw)
+        BlomixInkPriksDigitBrush.setLinearProgress(
+            elapsed / Self.priksDigitSettleDuration,
+            on: draw
+        )
+        let brush = inkPriksDigitProgressAction(
+            duration: Self.priksDigitSettleDuration,
+            elapsed: elapsed
+        )
+        let clear = SKAction.run { [weak self, weak digit] in
+            guard let self, let digit else { return }
+            self.restoreInkPriksDigitLabel(digit, value: value)
+            self.clearPriksDigitAnim(at: addr)
+        }
+        digit.run(SKAction.sequence([brush, clear]), withKey: Self.priksDigitAnimKey)
+    }
+
+    private func inkPriksDigitProgressAction(duration: TimeInterval, elapsed: TimeInterval) -> SKAction {
+        let total = max(duration, 0.001)
+        let already = min(max(0, elapsed), total)
+        return SKAction.customAction(withDuration: max(0, total - already)) { node, time in
+            guard let wipe = node.parent?.childNode(withName: Self.priksInkDigitWipeName) as? SKSpriteNode else {
+                return
+            }
+            BlomixInkPriksDigitBrush.setLinearProgress((already + time) / total, on: wipe)
+        }
+    }
+
+    private func restoreInkPriksDigitLabel(_ digit: SKLabelNode, value: Int) {
+        digit.parent?.childNode(withName: Self.priksInkDigitWipeName)?.removeFromParent()
+        digit.alpha = 1
+        digit.setScale(1)
+        digit.text = "\(value)"
+        digit.fontColor = Self.priksDigitColor(remainingHits: value)
+    }
+
     /// Après `drawGrid`, reprend le settle au bon point (échelle interpolée, durée restante, stagger conservé).
     private func replayPriksDigitSettleAfterDrawGrid() {
         let pending = priksDigitSettlePending
@@ -8892,6 +9081,10 @@ final class GameScene: SKScene {
                   let sprite = container.childNode(withName: "cell_\(addr.row)_\(addr.col)") as? SKSpriteNode,
                   let digit = priksDigitLabel(on: sprite) else {
                 clearPriksDigitAnim(at: addr)
+                continue
+            }
+            if Self.visualStyleForRun == .new {
+                replayInkPriksDigitWipe(on: sprite, digit: digit, addr: addr, value: n, now: now)
                 continue
             }
             if priksDigitSettleStartedAt[addr] == nil {
@@ -18529,6 +18722,7 @@ final class GameScene: SKScene {
         guard Self.visualStyleForRun == .new, !isStartScreen else { return }
         BlomixNewBlockRenderer.discardCachedTextures()
         BlomixNewInkRenderer.discardCachedTextures()
+        BlomixInkPriksDigitBrush.discardCache()
         BlomixNewBlockRenderer.prepareAddressStamps(
             rows: GridLayout.rowCount,
             columns: GridLayout.columnCount,

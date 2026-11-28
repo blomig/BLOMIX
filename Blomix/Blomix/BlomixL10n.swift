@@ -848,6 +848,10 @@ enum BlomixL10n {
     static var whatsNewInkWorstMove: String { tr("whatsnew.ink_worst_move", comment: "9.1 — Ink worst-move screen matches the paper") }
     static var whatsNewSuperChallenge: String { tr("whatsnew.super_challenge", comment: "9.3 — Super daily challenge, a Zen with no starting bomb") }
     static var whatsNewSuperBest: String { tr("whatsnew.super_best", comment: "9.3 — home disc and Scores tab for the best Super score") }
+    /// Campagne 9.4. Écart depuis la 9.3 seulement.
+    static var whatsNewHomeScores: String { tr("whatsnew.home_scores", comment: "9.4 — rank discs leave home, a Scores bubble opens the leaderboards") }
+    static var whatsNewTagline: String { tr("whatsnew.tagline", comment: "9.4 — the line under the logo") }
+    static var whatsNewInkBrixDigit: String { tr("whatsnew.ink_brix_digit", comment: "9.4 — Ink Brix digit erases, then the new one is brushed") }
     /// Campagne 9.0, plus affichées.
     static var whatsNewInk: String { tr("whatsnew.ink", comment: "9.0 — Ink look, watercolor on paper, beside Dark and Light") }
     static var whatsNewHomeDoors: String { tr("whatsnew.home_doors", comment: "9.0 — home has Play, Challenges, and Duel, mode chosen underneath") }

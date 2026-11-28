@@ -375,6 +375,9 @@
 "whatsnew.ink_worst_move" = "Tinte: der Bildschirm des schlechtesten Zugs folgt dem Papier und den Farbflecken";
 "whatsnew.super_challenge" = "Super-Herausforderung: ein Zen des Tages, ohne Bombe zu Beginn. Sie öffnet sich nach 7 Tagen Arcade- und Five-Herausforderung";
 "whatsnew.super_best" = "Dein bestes Super-Ergebnis: eine Scheibe neben Five, und ein Reiter in Scores. S TAG bleibt das Podest";
+"whatsnew.home_scores" = "Die Rangscheiben verlassen den Start. Eine Blase Scores, zwischen Salon und Credits, öffnet die Wertungen";
+"whatsnew.tagline" = "Unter dem Logo: „Zielen. Verketten. Überleben.“";
+"whatsnew.ink_brix_digit" = "Tinte: die Ziffer eines Brix wird wegradiert, dann die neue mit dem Pinsel gezogen";
 "whatsnew.dont_show" = "Nicht mehr anzeigen";
 
 /* Erscheinungsbild */

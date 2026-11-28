@@ -255,8 +255,10 @@ Un brief de feature qui dit « ne pas toucher au popup » ne dispense pas la mis
 
 **Quoi** :
 - Nouvel `campaignID` (`blomix_whatsnew_dont_show_<id>` ne se réinitialise pas)
-- Réécrire `factTexts` en **FR + EN + DE + ES + IT + PT**, puces de cette version
+- Réécrire `factTexts` en **FR + EN + DE + ES + IT + PT**
+- Les puces racontent **l’écart depuis la version marketing précédente**. Pas l’historique, pas les puces de la campagne d’avant. La 9.4 dit ce qui change depuis la 9.3.
 - Si « Ne plus montrer » a déjà été tapé en test et que les puces changent encore : nouvel id
+- Si la version précédente est encore en review et que celle-ci la remplacerait : **demander**. Un joueur qui saute une version ne voit pas son popup.
 - **Doute** sur le texte, une puce, ou le fait d’inclure un changement : **demander** avant d’archiver ou de soumettre. Ne pas omettre le popup.
 
 ### 3. Commit et push GitHub
@@ -321,7 +323,7 @@ Capabilities : Game Center, CloudKit (`iCloud.blomig.BLOMIX`), push (Debug `deve
 - [ ] **(1) Langues** : clés `BlomixL10n` + `.lproj` à jour (FR+EN min.) si UI touchée
 - [ ] **(2) Doc** : `DOCS/` alignée si le comportement / les règles changent
 - [ ] **(2b) Nouveautés** : `store/whats-new/` FR+EN+DE+ES+IT+PT si jalon / `MARKETING_VERSION`
-- [ ] **(2c) Popup accueil** : chaque mise en vente a un `campaignID` nouveau et des puces de cette version (6 langues). Doute : demander avant d’archiver.
+- [ ] **(2c) Popup accueil** : chaque mise en vente a un `campaignID` nouveau et des puces de l’écart depuis la version précédente (6 langues). Doute : demander avant d’archiver.
 - [ ] Terminologie GLOSSARY respectée
 - [ ] Pas de fichiers locaux / secrets dans le diff
 - [ ] **(3) Git** : proposer (ou faire sur demande) commit + push vers GitHub quand le lot est prêt

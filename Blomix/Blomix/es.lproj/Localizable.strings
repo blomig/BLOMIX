@@ -362,6 +362,9 @@
 "whatsnew.ink_worst_move" = "Tinta: la pantalla de la peor jugada sigue el papel y las manchas";
 "whatsnew.super_challenge" = "Reto Super: un Zen del día, sin bomba al empezar. Se desbloquea tras 7 días de retos Arcade y Five";
 "whatsnew.super_best" = "Tu mejor puntuación Super: una pastilla junto a Five, y una pestaña en Puntuaciones. S RETO sigue siendo el podio";
+"whatsnew.home_scores" = "Las pastillas de puesto dejan el inicio. Una burbuja Puntos, entre Salón y Créditos, abre las clasificaciones";
+"whatsnew.tagline" = "Bajo el logo: «Apunta. Encadena. Sobrevive.»";
+"whatsnew.ink_brix_digit" = "Tinta: la cifra de un Brix se borra, y la nueva se traza con un pincel";
 "whatsnew.dont_show" = "No volver a mostrar";
 
 /* Apariencia */

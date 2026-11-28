@@ -9,13 +9,16 @@ Versions alignées sur `MARKETING_VERSION` dans Xcode.
 
 ## [9.4] — en préparation, local (branche `super`, `MARKETING_VERSION` 9.4, build 172)
 
-Source locale seulement. Rien n’est archivé ni envoyé. La 9.3 (build 171) reste le binaire en review. La 9.2 (build 170) reste en vente. Le popup et les notes App Store restent ceux de la 9.3.
+Source locale seulement. Rien n’est archivé ni envoyé. La 9.3 (build 171) reste le binaire en review, avec la campagne `9.3`. La 9.2 (build 170) reste en vente. Le popup de cette source est la campagne `9.4` : seulement l’écart depuis la 9.3. Les notes App Store restent celles de la 9.3 tant que la fiche 9.4 n’existe pas.
 
 ### Modifié
 
 - **Accueil** : les neuf pastilles de rang disparaissent. Une bulle **Scores** (`laurel.leading`), entre Salon et Crédits, ouvre le même écran Score, sur l’onglet Arcade. Les neuf onglets restent dans cet écran. Le game over ouvre toujours l’onglet du mode en cours.
 - **Accueil** : les puces Arcade / Five / Zen et Arcade / Five / Super se rapprochent de leur bouton. L’air entre le bas du bouton et le disque est coupé de moitié. Jouer, Défis et Duel ne bougent pas.
 - **Accueil** : l’accroche sous le logo devient « Vise. Enchaîne. Survis. » (et les cinq autres langues). Classique : texte secondaire. Encre : Chelsea Market, encre sombre. Elle ne s’affiche qu’à l’accueil.
+- **Accueil** : l’air entre le bas de l’accroche et le haut de Jouer est doublé (16 → 32 pt). Icônes, nom, portes et pastilles gardent leurs écarts. Sur un écran court, la pile descend ensemble pour garder cet air.
+- **Encre, Brix** : un chiffre qui baisse s’efface en 0,12 s, puis le nouveau se trace au pinceau en 0,60 s. Même durée qu’avant, le bloc ne bouge pas, et le compactage attend toujours le changement (0,12 s). Le Classique garde le pulse ×1,30.
+- **Nouveautés 9.4** : la popup (campagne `9.4`) dit ce qui change depuis la 9.3 : bulle Scores, accroche sous le logo, chiffre Brix en Encre. Les puces 9.3 restent dans les langues et ne s’affichent plus. L’air sous l’accroche et le rapprochement des pastilles ne sont pas des puces.
 
 ---
 

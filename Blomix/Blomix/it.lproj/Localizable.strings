@@ -362,6 +362,9 @@
 "whatsnew.ink_worst_move" = "Inchiostro: la schermata della mossa peggiore segue la carta e le macchie";
 "whatsnew.super_challenge" = "Sfida Super: uno Zen del giorno, senza bomba all’inizio. Si sblocca dopo 7 giorni di sfide Arcade e Five";
 "whatsnew.super_best" = "Il tuo miglior punteggio Super: un dischetto accanto a Five, e una scheda in Punteggi. S SFIDA resta il podio";
+"whatsnew.home_scores" = "I dischetti di posizione lasciano l’inizio. Una bolla Punti, tra Salone e Crediti, apre le classifiche";
+"whatsnew.tagline" = "Sotto il logo: «Mira. Concatena. Sopravvivi.»";
+"whatsnew.ink_brix_digit" = "Inchiostro: la cifra di un Brix si cancella, poi la nuova si traccia col pennello";
 "whatsnew.dont_show" = "Non mostrare più";
 
 /* Aspetto */

@@ -375,6 +375,9 @@
 "whatsnew.ink_worst_move" = "Encre : l’écran du pire coup suit le papier et les taches";
 "whatsnew.super_challenge" = "Défi Super : un Zen du jour, sans bombe au départ. Il se débloque après 7 jours de défis Arcade et Five";
 "whatsnew.super_best" = "Ton meilleur score Super : une pastille à côté de Five, et un onglet dans Scores. S Défi reste le podium";
+"whatsnew.home_scores" = "Les pastilles de rang quittent l’accueil. Une bulle Scores, entre Salon et Crédits, ouvre les classements";
+"whatsnew.tagline" = "Sous le logo : « Vise. Enchaîne. Survis. »";
+"whatsnew.ink_brix_digit" = "Encre : le chiffre d’un Brix s’efface, puis le nouveau se trace au pinceau";
 "whatsnew.dont_show" = "Ne plus montrer";
 
 /* Apparence */

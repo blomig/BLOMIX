@@ -7,9 +7,9 @@ Versions alignées sur `MARKETING_VERSION` dans Xcode.
 
 ---
 
-## [9.4] — review retirée, build 173 (branche `super`, `MARKETING_VERSION` 9.4)
+## [9.4] — en review (branche `super`, `MARKETING_VERSION` 9.4, build 173, envoyé le 28/11/2026)
 
-La review `0ed971a6-b325-4a32-af14-d78fb948d9a6` (build 172, envoyée le 28/11/2026) a été retirée. Le build 173 corrige le premier chiffre Brix en Encre. La 9.3 (build 171) reste en vente. Le popup de cette source reste la campagne `9.4`. Pas encore resoumis.
+iPhone et Watch compagnon sont en 9.4, build 173. La review du build 172 (`0ed971a6-b325-4a32-af14-d78fb948d9a6`) a été retirée. La review `5b365017-c91a-464b-b225-d2db5a3da1a1` a été envoyée le 28/11/2026 (`submittedDate` 2026-11-28T17:54:14Z, `WAITING_FOR_REVIEW`), publication automatique à l’approbation (`AFTER_APPROVAL`). La 9.3 (build 171) reste en vente jusqu’à l’approbation. Le popup de cette source reste la campagne `9.4`.
 
 ### Modifié
 

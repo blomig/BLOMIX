@@ -7,9 +7,9 @@ Versions alignées sur `MARKETING_VERSION` dans Xcode.
 
 ---
 
-## [9.4] — en préparation de soumission (branche `super`, `MARKETING_VERSION` 9.4, build 172)
+## [9.4] — en review (branche `super`, `MARKETING_VERSION` 9.4, build 172, envoyé le 28/11/2026)
 
-La 9.3 (build 171) est en vente. Le popup de cette source est la campagne `9.4`. Les notes App Store (6 langues) disent le même écart : bulle Scores, accroche, chiffre Brix en Encre. Publication automatique une fois la review lancée.
+iPhone et Watch compagnon sont en 9.4, build 172. La review `0ed971a6-b325-4a32-af14-d78fb948d9a6` a été envoyée le 28/11/2026 (`submittedDate` 2026-11-28T17:01:26Z, `WAITING_FOR_REVIEW`), publication automatique à l’approbation (`AFTER_APPROVAL`). Les notes (6 langues) disent le même écart que le popup : bulle Scores, accroche, chiffre Brix en Encre. La 9.3 (build 171) reste en vente jusqu’à l’approbation. Le popup de cette source est la campagne `9.4`.
 
 ### Modifié
 

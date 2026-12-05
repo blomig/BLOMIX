@@ -1,6 +1,6 @@
 # BLOMIX — Défi du jour (graine)
 
-> **Statut** : source **9.5 / 174**. **9.4 / 173** est en vente au 5 décembre 2026 (la review du 172 a été retirée avant l’envoi du 173). **9.3 / 171** est la version précédente (envoyée le 27/11/2026, publication automatique).  
+> **Statut** : source **9.5 / 174**, envoyée en review le 5 décembre 2026 (publication automatique). **9.4 / 173** est en vente (la review du 172 a été retirée avant l’envoi du 173). **9.3 / 171** est la version précédente (envoyée le 27/11/2026, publication automatique).  
 > **CloudKit** : `DailyScore`, `FiveDailyScore` et `SuperDailyScore` en **Production**.  
 > **Game Center** : `dailywins_arc`, `dailywin_five`, `dailywin_super`, et `SuperMode` (record de run, en vente avec la 9.3).  
 > **Version de référence** : 9.5  

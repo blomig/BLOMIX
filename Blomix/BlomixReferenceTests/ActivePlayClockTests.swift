@@ -259,6 +259,75 @@ final class ActivePlayClockTests: XCTestCase {
     }
 }
 
+/// Semis Encre des installations neuves. Suite privée : ne pas appeler
+/// `seedDefaultIfNeeded`, qui écrit `UserDefaults.standard`.
+final class InkDefaultSeedTests: XCTestCase {
+
+    private func withEmptySuite(_ body: (UserDefaults) -> Void) {
+        let name = "blomix-ink-seed-\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: name)!
+        defaults.removePersistentDomain(forName: name)
+        body(defaults)
+        defaults.removePersistentDomain(forName: name)
+    }
+
+    func testEmptySuiteSeedsInk() {
+        withEmptySuite { defaults in
+            XCTAssertTrue(BlomixLook.shouldSeedInk(defaults: defaults))
+        }
+    }
+
+    func testSeededFlagBlocksAnotherSeed() {
+        withEmptySuite { defaults in
+            defaults.set(true, forKey: BlomixLook.seededDefaultsKey)
+            XCTAssertFalse(BlomixLook.shouldSeedInk(defaults: defaults))
+        }
+    }
+
+    func testStoredVisualStyleBlocksTheSeed() {
+        withEmptySuite { defaults in
+            defaults.set("old", forKey: "BlomixVisualStyle")
+            XCTAssertFalse(BlomixLook.shouldSeedInk(defaults: defaults))
+        }
+    }
+
+    func testStoredAppearanceBlocksTheSeed() {
+        withEmptySuite { defaults in
+            defaults.set("light", forKey: "BlomixAppearanceMode")
+            XCTAssertFalse(BlomixLook.shouldSeedInk(defaults: defaults))
+        }
+    }
+
+    func testPriorLaunchTraceBlocksTheSeed() {
+        withEmptySuite { defaults in
+            defaults.set(true, forKey: "blomix_telemetry_did_note_first_launch")
+            XCTAssertFalse(BlomixLook.shouldSeedInk(defaults: defaults))
+        }
+    }
+
+    func testScoreVersionEvenAtZeroBlocksTheSeed() {
+        withEmptySuite { defaults in
+            defaults.set(0, forKey: "BlomixScoreVersion")
+            XCTAssertFalse(BlomixLook.shouldSeedInk(defaults: defaults))
+        }
+    }
+
+    func testSeenTutorialBlocksTheSeed() {
+        withEmptySuite { defaults in
+            defaults.set(true, forKey: "BlomixHasSeenGameTutorial")
+            XCTAssertFalse(BlomixLook.shouldSeedInk(defaults: defaults))
+        }
+    }
+
+    func testThemeLightTrophyAloneStillCountsAsNew() {
+        withEmptySuite { defaults in
+            let trophy = #"{"items":{"theme_light":{"value":1}}}"#.data(using: .utf8)!
+            defaults.set(trophy, forKey: "blomix_trophies_v1")
+            XCTAssertTrue(BlomixLook.shouldSeedInk(defaults: defaults))
+        }
+    }
+}
+
 /// Pourcentages des réalisations, sans Game Center.
 final class GameCenterAchievementMathTests: XCTestCase {
 
@@ -572,5 +641,65 @@ final class SuperDailyTests: XCTestCase {
         XCTAssertTrue(defaults.bool(forKey: BlomixSuperUnlock.unlockedKey))
         XCTAssertEqual(defaults.integer(forKey: BlomixSuperUnlock.streakKey), 0)
         defaults.removePersistentDomain(forName: name)
+    }
+}
+
+/// Place d’un score de défi encore en cours dans la liste du hub. Pas de CloudKit.
+final class DailyHubLiveRowTests: XCTestCase {
+
+    private func row(_ id: String, _ score: Int, provisional: Bool = false) -> BlomixDailyScoreEntry {
+        BlomixDailyScoreEntry(
+            gamePlayerID: id,
+            displayName: id,
+            score: score,
+            isProvisional: provisional
+        )
+    }
+
+    func testNilLeavesTheFinishedListUntouched() {
+        let finished = [row("a", 100), row("b", 40)]
+        let shown = BlomixDailyChallenge.insertingInProgressEntry(nil, into: finished)
+        XCTAssertEqual(shown.map(\.gamePlayerID), ["a", "b"])
+        XCTAssertFalse(shown.contains(where: \.isProvisional))
+    }
+
+    func testHigherScoreSitsFirstAndStaysGray() {
+        let shown = BlomixDailyChallenge.insertingInProgressEntry(
+            row("me", 150, provisional: true),
+            into: [row("a", 100), row("b", 40)]
+        )
+        XCTAssertEqual(shown.map(\.gamePlayerID), ["me", "a", "b"])
+        XCTAssertTrue(shown[0].isProvisional)
+        XCTAssertEqual(BlomixDailyChallenge.denseRank(at: 0, in: shown), 1)
+        XCTAssertEqual(BlomixDailyChallenge.denseRank(at: 1, in: shown), 2)
+    }
+
+    func testEqualScoreStaysAfterFinishedTies() {
+        let shown = BlomixDailyChallenge.insertingInProgressEntry(
+            row("me", 100),
+            into: [row("a", 100), row("b", 100), row("c", 10)]
+        )
+        XCTAssertEqual(shown.map(\.gamePlayerID), ["a", "b", "me", "c"])
+        XCTAssertEqual(BlomixDailyChallenge.denseRank(at: 2, in: shown), 1)
+        XCTAssertEqual(BlomixDailyChallenge.denseRank(at: 3, in: shown), 4)
+    }
+
+    func testSamePlayerIsNotListedTwice() {
+        let shown = BlomixDailyChallenge.insertingInProgressEntry(
+            row("a", 80),
+            into: [row("a", 20)]
+        )
+        XCTAssertEqual(shown.map(\.score), [20])
+        XCTAssertFalse(shown[0].isProvisional)
+    }
+
+    func testZeroScoreStillAppearsAtTheBottom() {
+        let shown = BlomixDailyChallenge.insertingInProgressEntry(
+            row("local", 0),
+            into: [row("a", 5)]
+        )
+        XCTAssertEqual(shown.map(\.gamePlayerID), ["a", "local"])
+        XCTAssertTrue(shown[1].isProvisional)
+        XCTAssertEqual(BlomixDailyChallenge.denseRank(at: 1, in: shown), 2)
     }
 }

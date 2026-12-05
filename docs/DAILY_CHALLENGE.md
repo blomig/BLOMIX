@@ -1,9 +1,9 @@
 # BLOMIX — Défi du jour (graine)
 
-> **Statut** : **9.3 / 171** en vente (envoyé le 27/11/2026, publication automatique). **9.4 / 173** est en review (la review du 172 a été retirée).  
+> **Statut** : source **9.5 / 174**. **9.4 / 173** est en vente au 5 décembre 2026 (la review du 172 a été retirée avant l’envoi du 173). **9.3 / 171** est la version précédente (envoyée le 27/11/2026, publication automatique).  
 > **CloudKit** : `DailyScore`, `FiveDailyScore` et `SuperDailyScore` en **Production**.  
 > **Game Center** : `dailywins_arc`, `dailywin_five`, `dailywin_super`, et `SuperMode` (record de run, en vente avec la 9.3).  
-> **Version de référence** : 9.4  
+> **Version de référence** : 9.5  
 > Voir aussi [MODE_PISTES.md](MODE_PISTES.md) § Graine du jour, [MAGIX.md](MAGIX.md), [RULES.md](RULES.md).
 
 Objectif : **tout le monde joue la même partie** ce jour-là (file, Magix, lignes). **Trois défis indépendants** : Arcade (ligne /10), Five (ligne /5, sans timer), Super (Zen, 0 bombe au départ). UX simple. Classement du **jour** à l’écran Game Over + un classement Game Center des **points podium** cumulés **par défi**.
@@ -70,12 +70,12 @@ Tap chip accueil → **toujours** le hub (date du jour **Changa One centrée**, 
 | État | Libellé du chip accueil | CTA du hub |
 |---|---|---|
 | Pas encore joué | **Défi du jour** | **Défi !** (lance) |
-| Run en cours (save, y compris jour X pendant la grâce) | **Défi du jour** + caption **Avant le …** (clôture **locale**) | **Continuer** |
+| Run en cours (save, y compris jour X pendant la grâce) | **Défi du jour** + caption **Avant le …** (clôture **locale**) | **Continuer (score)** — score de la sauvegarde |
 | GO déjà fait aujourd’hui (UTC) | **Classement du défi** | **Revenez demain** (grisé, non lancable) |
 
 Tap CTA grisé : rien (déjà sur le classement). Tap chip grisé/renommé : **même hub**.
 
-Dans la liste : noms 1 / 2 / 3 en **Changa One** (1er plus grand) ; à droite, **+5 / +3 / +1** en gouttière (`BlomixCutoutTitleView`) pour les places du jour (égalités = mêmes points, places sautées). Calcul **client**, pas un champ CloudKit. CTA **Revenez demain** : grisé, non cliquable.
+Dans la liste : noms 1 / 2 / 3 en **Changa One** (1er plus grand) ; à droite, **+5 / +3 / +1** en gouttière (`BlomixCutoutTitleView`) pour les places du jour (égalités = mêmes points, places sautées). Calcul **client**, pas un champ CloudKit. Une partie en cours ajoute le joueur local, en gris, à la place que son score sauvegardé atteint déjà (à égalité, après les scores finis). Cette ligne ne porte pas de +5 / +3 / +1 : les pastilles restent celles des scores finis. Elle n’est pas écrite dans CloudKit. CTA **Revenez demain** : grisé, non cliquable.
 
 Sous la liste, au-dessus du CTA : petite boîte **Podium d’hier** (`DailyScore` du jour UTC précédent). Jusqu’à 3 noms, ordre du classement, ceux qui ont gagné +5/+3/+1 — **seulement une fois le jour clos** (minuit UTC + 2 h). Pendant la grâce : texte seul **« Classement d’hier encore ouvert »** (pas de noms, pas de +5). Si personne n’a joué la veille (ou CloudKit KO) : la boîte est masquée. Un fetch de la veille ne masque pas le cache HUD du jour affiché (cache **par jour**).
 
@@ -83,7 +83,7 @@ Sous la liste, au-dessus du CTA : petite boîte **Podium d’hier** (`DailyScore
 
 **Game Over** (court, après `end.wav`) : **ton score** + rang live + **Accueil** + **Classement** (→ hub, où tu te vois dans la liste). Pas de récap justesse.
 
-**Quitter une run en cours** (☰ Accueil) : sauve le slot du mode (Arcade **ou** Zen **ou** défi). Hero Continuer = Arcade, chip Zen = Zen, hub = Défi — **sans** dialog, **sans** écrasement croisé.
+**Quitter une run en cours** (maison, en haut à droite) : pause, overlay de sauvegarde, coche, accueil. Le slot du mode est écrit (Arcade **ou** Zen **ou** Five **ou** le défi en cours). Hero Continuer = Arcade, chip Zen = Zen, chip Five = Five, hub = Défi — **sans** confirmation oui/non, **sans** écrasement croisé. La moyenne n’est pas incrémentée.
 
 **Duel depuis l’accueil** : lobby joueurs, **sans** abandonner Arcade/Zen ni le défi. **Duel pendant une run** : snapshot dans le slot du mode en cours ; au retour, reprise de cette grille.
 

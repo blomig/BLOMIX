@@ -84,6 +84,7 @@
 "menu.rules" = "Regole";
 "menu.settings" = "Impostazioni";
 "menu.multiplayer" = "Multigiocatore";
+"home_save.message" = "Salvataggio della partita…";
 
 "game_over.title" = "GAME OVER";
 "game_over.focus_title" = "GAME OVER";
@@ -365,6 +366,8 @@
 "whatsnew.home_scores" = "I dischetti di posizione lasciano l’inizio. Una bolla Punti, tra Salone e Crediti, apre le classifiche";
 "whatsnew.tagline" = "Sotto il logo: «Mira. Concatena. Sopravvivi.»";
 "whatsnew.ink_brix_digit" = "Inchiostro: la cifra di un Brix si cancella, poi la nuova si traccia col pennello";
+"whatsnew.home_house" = "In partita, la casa in alto a destra salva e ti riporta all’inizio. Nel Duello chiede ancora di confermare.";
+"whatsnew.daily_resume" = "Una sfida in pausa: Continua mostra il punteggio, e il tuo nome compare in grigio nella classifica del giorno.";
 "whatsnew.dont_show" = "Non mostrare più";
 
 /* Aspetto */
@@ -490,6 +493,8 @@
 "daily.super.rule" = "Una partita Zen, uguale per tutti, senza bombe all'inizio.";
 "daily.cta_play" = "Sfida!";
 "daily.cta_continue" = "Continua";
+"daily.cta_continue_score" = "Continua (%@)";
+"daily.hub.in_progress" = "in corso";
 "daily.cta_tomorrow" = "Torna domani";
 "daily.hub_empty" = "Nessun punteggio per oggi.";
 "daily.hub_error" = "Classifica di oggi non disponibile.";

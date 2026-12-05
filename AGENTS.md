@@ -10,7 +10,7 @@ Instructions pour les agents (et humains) qui travaillent sur ce dépôt.
 
 | | |
 |---|---|
-| Version courante | **9.4** (build 173, en review) — **9.3** (build 171) en vente |
+| Version courante | **9.5** (build 174) — **9.4** (build 173) en vente au 5 décembre 2026 — **9.3** (build 171) précédente |
 | Plateforme | iOS 18+, portrait |
 | Stack | Swift 6, UIKit + SpriteKit, Game Center, CloudKit |
 | Bundle ID | `blomig.BLOMIX` |
@@ -127,7 +127,7 @@ La logique gameplay est concentrée dans :
 
 ### Thème vs skins
 
-- **Thème chrome** (`BlomixAppearance`) : fonds, textes, chips UI — Sombre (défaut) / Clair.
+- **Thème chrome** (`BlomixAppearance`) : fonds, textes, chips UI — Sombre / Clair. Sans clé, le repli est Sombre. Une installation neuve est semée en Encre.
 - **Skins couleur** (`color_skins.json`) : couleurs des blox uniquement.
 - Les deux sont **orthogonaux** : ne pas les fusionner.
 
@@ -256,7 +256,7 @@ Un brief de feature qui dit « ne pas toucher au popup » ne dispense pas la mis
 **Quoi** :
 - Nouvel `campaignID` (`blomix_whatsnew_dont_show_<id>` ne se réinitialise pas)
 - Réécrire `factTexts` en **FR + EN + DE + ES + IT + PT**
-- Les puces racontent **l’écart depuis la version marketing précédente**. Pas l’historique, pas les puces de la campagne d’avant. La 9.4 dit ce qui change depuis la 9.3.
+- Les puces racontent **l’écart depuis la version marketing précédente**. Pas l’historique, pas les puces de la campagne d’avant. La 9.5 dit ce qui change depuis la 9.4. La 9.4 dit ce qui change depuis la 9.3.
 - Si « Ne plus montrer » a déjà été tapé en test et que les puces changent encore : nouvel id
 - Si la version précédente est encore en review et que celle-ci la remplacerait : **demander**. Un joueur qui saute une version ne voit pas son popup.
 - **Doute** sur le texte, une puce, ou le fait d’inclure un changement : **demander** avant d’archiver ou de soumettre. Ne pas omettre le popup.

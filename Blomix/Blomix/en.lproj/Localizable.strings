@@ -84,6 +84,7 @@
 "menu.rules" = "Rules";
 "menu.settings" = "Settings";
 "menu.multiplayer" = "Multiplayer";
+"home_save.message" = "Saving the game…";
 
 "game_over.title" = "GAME OVER";
 "game_over.focus_title" = "GAME OVER";
@@ -378,6 +379,8 @@
 "whatsnew.home_scores" = "The rank discs leave home. A Scores bubble, between Trophies and Credits, opens the leaderboards";
 "whatsnew.tagline" = "Under the logo: “Aim. Chain. Survive.”";
 "whatsnew.ink_brix_digit" = "Ink: a Brix digit erases, then the new one is drawn with a brush";
+"whatsnew.home_house" = "In a game, the house at the top right saves and brings you home. In a Duel, it still asks you to confirm.";
+"whatsnew.daily_resume" = "A paused challenge: Continue shows your score, and your name shows in gray on today’s board.";
 "whatsnew.dont_show" = "Don’t show again";
 
 /* Appearance */
@@ -503,6 +506,8 @@
 "daily.super.rule" = "One Zen game, the same for everyone, starting with zero bombs.";
 "daily.cta_play" = "Challenge!";
 "daily.cta_continue" = "Continue";
+"daily.cta_continue_score" = "Continue (%@)";
+"daily.hub.in_progress" = "in progress";
 "daily.cta_tomorrow" = "Come back tomorrow";
 "daily.hub_empty" = "No scores yet today.";
 "daily.hub_error" = "Today's ranking is unavailable.";

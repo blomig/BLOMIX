@@ -84,6 +84,7 @@
 "menu.rules" = "Regras";
 "menu.settings" = "Ajustes";
 "menu.multiplayer" = "Multijogador";
+"home_save.message" = "Salvando a partida…";
 
 "game_over.title" = "GAME OVER";
 "game_over.focus_title" = "GAME OVER";
@@ -378,6 +379,8 @@
 "whatsnew.home_scores" = "As pastilhas de posição saem da abertura. Uma bolha Pontos, entre Salão e Créditos, abre as classificações";
 "whatsnew.tagline" = "Sob o logo: «Mire. Encadeie. Sobreviva.»";
 "whatsnew.ink_brix_digit" = "Tinta: o número de um Brix se apaga, e o novo se traça com um pincel";
+"whatsnew.home_house" = "Na partida, a casa no alto à direita salva e te leva de volta ao início. No Duelo, ela ainda pede confirmação.";
+"whatsnew.daily_resume" = "Um desafio em pausa: Continuar mostra sua pontuação, e seu nome aparece em cinza na lista do dia.";
 "whatsnew.dont_show" = "Não mostrar de novo";
 
 /* Appearance */
@@ -503,6 +506,8 @@
 "daily.super.rule" = "Uma partida Zen, igual para todos, sem nenhuma bomba no início.";
 "daily.cta_play" = "Desafio!";
 "daily.cta_continue" = "Continuar";
+"daily.cta_continue_score" = "Continuar (%@)";
+"daily.hub.in_progress" = "em andamento";
 "daily.cta_tomorrow" = "Volte amanhã";
 "daily.hub_empty" = "Ainda não há pontuações hoje.";
 "daily.hub_error" = "O ranking de hoje está indisponível.";

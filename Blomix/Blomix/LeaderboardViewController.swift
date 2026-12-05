@@ -1961,10 +1961,16 @@ final class SettingsViewController: UIViewController, UIColorPickerViewControlle
     }
     #endif
 
-    /// Une ligne : Sombre (Classique sombre), Clair (Classique clair), Encre (Encre clair).
+    /// Une ligne : Encre (Encre clair), Sombre (Classique sombre), Clair (Classique clair).
+    /// Le chrome de chaque pastille suit le mode déjà choisi, pas sa place dans la ligne.
     private func rebuildAppearanceRow() {
         appearanceStack.arrangedSubviews.forEach { $0.removeFromSuperview() }
         let look = BlomixLook.current
+        appearanceStack.addArrangedSubview(makeAppearanceChip(
+            title: BlomixL10n.settingsVisualStyleNew,
+            selected: look == .ink,
+            look: .ink
+        ))
         appearanceStack.addArrangedSubview(makeAppearanceChip(
             title: BlomixL10n.settingsAppearanceDark,
             selected: look == .classicDark,
@@ -1974,11 +1980,6 @@ final class SettingsViewController: UIViewController, UIColorPickerViewControlle
             title: BlomixL10n.settingsAppearanceLight,
             selected: look == .classicLight,
             look: .classicLight
-        ))
-        appearanceStack.addArrangedSubview(makeAppearanceChip(
-            title: BlomixL10n.settingsVisualStyleNew,
-            selected: look == .ink,
-            look: .ink
         ))
     }
 

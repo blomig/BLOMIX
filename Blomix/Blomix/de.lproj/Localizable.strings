@@ -84,6 +84,7 @@
 "menu.rules" = "Regeln";
 "menu.settings" = "Einstellungen";
 "menu.multiplayer" = "Mehrspieler";
+"home_save.message" = "Spiel wird gespeichert…";
 
 "game_over.title" = "GAME OVER";
 "game_over.focus_title" = "GAME OVER";
@@ -378,6 +379,8 @@
 "whatsnew.home_scores" = "Die Rangscheiben verlassen den Start. Eine Blase Scores, zwischen Salon und Credits, öffnet die Wertungen";
 "whatsnew.tagline" = "Unter dem Logo: „Zielen. Verketten. Überleben.“";
 "whatsnew.ink_brix_digit" = "Tinte: die Ziffer eines Brix wird wegradiert, dann die neue mit dem Pinsel gezogen";
+"whatsnew.home_house" = "In der Partie speichert das Haus oben rechts und bringt dich zum Start. Im Duell fragt es weiter nach einer Bestätigung.";
+"whatsnew.daily_resume" = "Eine pausierte Challenge: Weiter zeigt deine Punkte, und dein Name steht grau in der Tagesliste.";
 "whatsnew.dont_show" = "Nicht mehr anzeigen";
 
 /* Erscheinungsbild */
@@ -503,6 +506,8 @@
 "daily.super.rule" = "Eine Zen-Partie, für alle gleich, ohne Bomben zu Beginn.";
 "daily.cta_play" = "Challenge!";
 "daily.cta_continue" = "Weiter";
+"daily.cta_continue_score" = "Weiter (%@)";
+"daily.hub.in_progress" = "läuft noch";
 "daily.cta_tomorrow" = "Komm morgen wieder";
 "daily.hub_empty" = "Heute noch keine Punkte.";
 "daily.hub_error" = "Die Rangliste von heute ist nicht verfügbar.";

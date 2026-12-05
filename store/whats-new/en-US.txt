@@ -1,3 +1,2 @@
-• The rank discs leave home. A Scores bubble, between Trophies and Credits, opens the leaderboards.
-• Under the logo: “Aim. Chain. Survive.”
-• Ink: a Brix digit erases, then the new one is drawn with a brush.
+• In a game, the house at the top right saves and brings you home. In a Duel, it still asks you to confirm.
+• A paused challenge: Continue shows your score, and your name shows in gray on today’s board.

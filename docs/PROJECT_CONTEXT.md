@@ -335,9 +335,9 @@ Voir [EVAL.md](EVAL.md).
 
 ### Thème chrome Sombre / Clair (`BlomixAppearance`)
 
-Orthogonal aux skins de couleurs des blox. Persistance `UserDefaults` (`BlomixAppearanceMode`) ; notification `.blomixAppearanceDidChange`. Le joueur ne choisit pas ce thème seul : Réglages montre `BlomixLook` (Sombre, Clair, Encre). Sombre et Clair écrivent le Classique plus ce thème. Encre écrit le clair plus le style `.new`.
+Orthogonal aux skins de couleurs des blox. Persistance `UserDefaults` (`BlomixAppearanceMode`) ; notification `.blomixAppearanceDidChange`. Le joueur ne choisit pas ce thème seul : Réglages montre `BlomixLook`, dans l’ordre Encre, Sombre, Clair. Sombre et Clair écrivent le Classique plus ce thème. Encre écrit le clair plus le style `.new`. Une installation neuve est semée en Encre une fois (`BlomixLook.seedDefaultIfNeeded`, avant ScoreManager). Une installation déjà là garde son choix. Sans clé, le repli reste le Classique sombre.
 
-| | Sombre *(défaut)* | Clair |
+| | Sombre *(repli sans clé)* | Clair |
 |---|---|---|
 | Fond scène | Noir | `#F5EEDF` |
 | Textes | Blanc / gris clairs | Gris foncé / moyens |
@@ -347,7 +347,7 @@ Orthogonal aux skins de couleurs des blox. Persistance `UserDefaults` (`BlomixAp
 | Transitions (contour) | Blanc | Gris foncé |
 | Game over / pire coup | Voile noir + textes clairs | Voile `#F5EEDF` @ 0,94 + textes foncés |
 
-- Apparence dans **Réglages** : trois boutons Sombre, Clair, Encre. Pas de soleil / lune à l’accueil. Pas de suivi du mode système iOS. Une partie Encre déjà lancée reste claire jusqu’au retour accueil, même si Sombre est choisi entre-temps. Le pire coup en Encre reprend le papier et les taches ; le voile reste celui du Clair.
+- Apparence dans **Réglages** : trois boutons Encre, Sombre, Clair. Le chrome de la ligne suit le mode déjà choisi. Pas de soleil / lune à l’accueil. Pas de suivi du mode système iOS. Une partie Encre déjà lancée reste claire jusqu’au retour accueil, même si Sombre est choisi entre-temps. Le pire coup en Encre reprend le papier et les taches ; le voile reste celui du Clair.
 - Splash studio : toujours noir ; thème appliqué après
 - Boutons : puits (dégradé skin) + capsule chrome (`BlomixSKButtonNode`, `BlomixUIButton`) — voir [SPEC_6.7.md](SPEC_6.7.md)
 - Transitions stage / Zen / PvP / tutoriel : fill **orange skin** inchangé ; **contour seul** via `transitionOutlineColor` (pas de halo)
@@ -441,13 +441,13 @@ Skin **Alea** (`BlomixSkinCatalog.writeRandomAleaColorsToDefaults`, bouton ↺) 
 - Timer stage ou PvP (droite)
 - Arcade / Défi : overlay `L1`…`L★` + `Ns · ×M` (slam) ; badge LX (bas gauche) grow ×2 / swap / settle calés sur le slam
 - File P1/P2, icône bombe + compteur
-- Menu hamburger (Accueil / Scores / Réglages) — pause le timer Solo tant qu’il est ouvert
+- Maison ronde en haut à droite (même puits que les icônes d’accueil). Arcade, Zen, Five, défis : pause, sauvegarde, coche, accueil. Duel : confirmation d’abandon. Le tutoriel sort sans sauvegarder.
 
 ### Chips boutons
 
 Puits (dégradé vivant du skin, plus lent que Magix) + capsule chrome (fill / titre Sombre ↔ Clair). Radius 14 pt, gouttière **6 pt** (4 pt compact). Liseré haut + ombre bas sur la capsule ; ombre de rebord et de contact dans le puits. Police **Changa One**. Appui : scale 0,90 de la capsule seule. `BlomixSkinGradient` + `BlomixSKButtonNode` / `BlomixUIButton`.
 
-SpriteKit : **un** `SKShader` puits (et un Magix), décalage de phase via `SKAttribute` `a_timeOffset` — pas un programme Metal par bouton. Masque de crop = texture rectangle arrondi (pas `SKShapeNode`). Échos ambiants : trajet **local** dans le puits (jamais un enfant full-screen du `SKCropNode`, sinon cible GPU ~écran × N puits → jetsam `highwater` ~2 Go sur iPhone 13). Dropdown ☰ : shaders coupés tant que le menu est fermé.
+SpriteKit : **un** `SKShader` puits (et un Magix), décalage de phase via `SKAttribute` `a_timeOffset` — pas un programme Metal par bouton. Masque de crop = texture rectangle arrondi (pas `SKShapeNode`). Échos ambiants : trajet **local** dans le puits (jamais un enfant full-screen du `SKCropNode`, sinon cible GPU ~écran × N puits → jetsam `highwater` ~2 Go sur iPhone 13). La maison en jeu est un seul puits, comme les icônes d’accueil. Il n’y a plus de menu déroulant.
 
 UIKit : une bitmap 48×48 partagée (`BlomixSkinGradientClock`, ~12 fps). Le Salon des trophées y ajoute une bande de phase par id (atlas 16×48, `contentsRect`) : disque, arc et étoiles d’un même trophée bougent ensemble. Pas une image par cible.
 

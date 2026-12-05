@@ -19,16 +19,16 @@ enum BlomixWhatsNew {
     /// tant qu’il ne change pas, la clé UserDefaults et le texte restent ceux de l’ancienne note.
     /// `8.9b` : des testeurs TestFlight ont pu taper « Ne plus montrer » sur `8.9`
     /// avant cette réécriture. Cette clé UserDefaults ne se réinitialise pas.
-    /// `9.3` (binaire en vente) décrit le Défi Super. `9.4` (build 173, en review) dit seulement l’écart depuis la 9.3.
-    static let campaignID = "9.4"
+    /// `9.4` (build 173, en vente) dit l’écart depuis la 9.3.
+    /// `9.5` (build 174) dit seulement l’écart depuis la 9.4 : maison, défi en pause.
+    static let campaignID = "9.5"
     private static let defaultsKey = "blomix_whatsnew_dont_show_\(campaignID)"
 
     /// Puces du dialogue. À réécrire avec la campagne, pas en dur dans la vue.
     static var factTexts: [String] {
         [
-            BlomixL10n.whatsNewHomeScores,
-            BlomixL10n.whatsNewTagline,
-            BlomixL10n.whatsNewInkBrixDigit,
+            BlomixL10n.whatsNewHomeHouse,
+            BlomixL10n.whatsNewDailyResume,
         ]
     }
 

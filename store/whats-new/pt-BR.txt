@@ -1,3 +1,2 @@
-• As pastilhas de posição saem da abertura. Uma bolha Pontos, entre Salão e Créditos, abre as classificações.
-• Sob o logo: «Mire. Encadeie. Sobreviva.»
-• Tinta: o número de um Brix se apaga, e o novo se traça com um pincel.
+• Na partida, a casa no alto à direita salva e te leva de volta ao início. No Duelo, ela ainda pede confirmação.
+• Um desafio em pausa: Continuar mostra sua pontuação, e seu nome aparece em cinza na lista do dia.

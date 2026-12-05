@@ -7,9 +7,24 @@ Versions alignées sur `MARKETING_VERSION` dans Xcode.
 
 ---
 
-## [9.4] — en review (branche `super`, `MARKETING_VERSION` 9.4, build 173, envoyé le 28/11/2026)
+## [9.5] — prêt pour envoi (branche `super`, `MARKETING_VERSION` 9.5, build 174)
 
-iPhone et Watch compagnon sont en 9.4, build 173. La review du build 172 (`0ed971a6-b325-4a32-af14-d78fb948d9a6`) a été retirée. La review `5b365017-c91a-464b-b225-d2db5a3da1a1` a été envoyée le 28/11/2026 (`submittedDate` 2026-11-28T17:54:14Z, `WAITING_FOR_REVIEW`), publication automatique à l’approbation (`AFTER_APPROVAL`). La 9.3 (build 171) reste en vente jusqu’à l’approbation. Le popup de cette source reste la campagne `9.4`.
+iPhone et Watch compagnon sont en 9.5, build 174. La 9.4 (build 173) est en vente au 5 décembre 2026 (`READY_FOR_SALE`). La 9.3 (build 171) reste la version précédente. Le popup de cette source est la campagne `9.5`.
+
+### Modifié
+
+- **Réglages, Apparence** : l’ordre des boutons devient Encre, Sombre, Clair. Le chrome de la ligne suit le mode déjà choisi (puits, sélection, polices).
+- **Installation neuve** : le joueur découvre le jeu en Encre. Le semis a lieu une fois, au tout début du lancement, avant ScoreManager et la télémétrie. Une installation déjà là garde Sombre, Clair ou Encre. Sans clé, le repli reste le Classique sombre.
+- **En partie** : le menu ☰ en haut à droite devient une maison ronde, même puits que les icônes de l’accueil. Arcade, Zen, Five et les trois défis : pause, overlay « Sauvegarde de la partie… », coche verte, retour accueil. La partie reste à reprendre. Elle n’entre pas dans la moyenne. Le tutoriel sort comme Passer, sans écrire de sauvegarde. Le Duel garde la confirmation : quitter compte comme une défaite.
+- **Défi Super, intro** : le gros titre passe sur deux lignes (FR « Défi » / « Super », EN « Super » / « Challenge », DE « Super » / « Challenge », ES « Desafío » / « Super », IT « Sfida » / « Super », PT « Desafio » / « Super »). La phrase de règle reste dessous. Le hub et le sous-titre en partie restent sur une ligne.
+- **Hub du défi** : une partie en pause affiche **Continuer (score)** et le nom du joueur, en gris, dans la liste du jour, à la place que ce score atteint déjà. Les +5 / +3 / +1 restent ceux des parties finies. Rien n’est envoyé à CloudKit. Arcade, Five et Super.
+- **Nouveautés 9.5** : la popup (campagne `9.5`) et les notes App Store (6 langues) disent ce qui change depuis la 9.4 : la maison en partie, et le score d’un défi en pause. L’ordre Encre / Sombre / Clair, le semis Encre des nouvelles installations, et le titre du Défi Super sur deux lignes ne sont pas des puces. Les puces 9.4 restent dans les langues et ne s’affichent plus.
+
+---
+
+## [9.4] — en vente (branche `super`, `MARKETING_VERSION` 9.4, build 173)
+
+iPhone et Watch compagnon sont en 9.4, build 173, en vente au 5 décembre 2026 (`READY_FOR_SALE`). La review du build 172 (`0ed971a6-b325-4a32-af14-d78fb948d9a6`) a été retirée. La review `5b365017-c91a-464b-b225-d2db5a3da1a1` a été envoyée le 28/11/2026 (`submittedDate` 2026-11-28T17:54:14Z), publication automatique à l’approbation (`AFTER_APPROVAL`). Le popup de ce binaire est la campagne `9.4`.
 
 ### Modifié
 

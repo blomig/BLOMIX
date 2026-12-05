@@ -1,3 +1,2 @@
-• Les pastilles de rang quittent l’accueil. Une bulle Scores, entre Salon et Crédits, ouvre les classements.
-• Sous le logo : « Vise. Enchaîne. Survis. »
-• Encre : le chiffre d’un Brix s’efface, puis le nouveau se trace au pinceau.
+• En partie, la maison en haut à droite sauvegarde et ramène à l’accueil. En Duel, elle demande encore de confirmer.
+• Un défi en pause : Continuer affiche ton score, et ton nom apparaît en gris dans le classement du jour.

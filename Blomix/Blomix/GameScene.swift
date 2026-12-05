@@ -1030,17 +1030,12 @@ final class GameScene: SKScene {
     /// Indicateur d’auth Game Center (coin supérieur droit).
     private static let gameCenterStatusLabelName = "hudGameCenterStatus"
 
-    /// Menu déroulant (icône + liste) en haut à droite pendant la partie.
+    /// Maison en haut à droite pendant la partie.
     private static let bottomMenuContainerName = "bottomMenuContainer"
-    private static let bottomMenuNewGameName = "bottomMenuNewGame"
-    private static let bottomMenuScoresName = "bottomMenuScores"
-    private static let bottomMenuTutorialName = "bottomMenuTutorial"
-    private static let bottomMenuRulesName = "bottomMenuRules"
-    private static let bottomMenuSettingsName = "bottomMenuSettings"
-    private static let bottomMenuMultiplayerName = "bottomMenuMultiplayer"
     private static let hudGameMenuIconName = "hudGameMenuIcon"
-    private static let hudGameMenuDropdownName = "hudGameMenuDropdown"
-    private static let hudGameMenuPanelName = "hudGameMenuPanel"
+    /// Overlay « sauvegarde… » puis coche, avant le retour accueil.
+    private static let homeSaveOverlayName = "homeSaveOverlay"
+    private static let homeSaveCheckName = "homeSaveCheck"
 
     private static let startScreenOverlayName = "startScreenOverlay"
     private static let startScreenBackdropName = "startScreenBackdrop"
@@ -1997,6 +1992,8 @@ final class GameScene: SKScene {
     /// Vrai pendant toute la séquence unwindToStartScreen (teardown → reset → restore).
     /// Empêche willResignActiveNotification d'écraser la sauvegarde solo avec un état transitoire.
     private var isWindingDown: Bool = false
+    /// Vrai le temps de l’overlay maison, jusqu’au retour accueil.
+    private var homeSaveInFlight = false
 
     // MARK: In-app update banner
     private static let updateBannerName    = "appUpdateBanner"
@@ -4407,7 +4404,7 @@ final class GameScene: SKScene {
         guard isSuperDailyMode else { return }
         showTransitionOverlay(
             levelPrefix: "",
-            stageLevelText: BlomixL10n.dailySuperTitle,
+            stageLevelText: Self.superDailyIntroTitle(),
             line1: BlomixL10n.dailySuperRule,
             line2: ""
         ) { [weak self] in
@@ -5828,12 +5825,7 @@ final class GameScene: SKScene {
         }
         if isGameOver { return }
 
-        let menuWasOpen = gameOverflowMenuDropdownIsOpen()
         rebuildGameOverflowMenu()
-        if menuWasOpen {
-            childNode(withName: Self.bottomMenuContainerName)?
-                .childNode(withName: Self.hudGameMenuDropdownName)?.isHidden = false
-        }
 
         addTopTitle()
         setupScoreHUD()
@@ -6247,6 +6239,8 @@ final class GameScene: SKScene {
     /// Bloque les entrées ; joue `end.wav` puis affiche l’overlay de fin (avec pré-animation ciblée si `focusPoint` est fourni).
     private func triggerGameOver(focusPoint: CGPoint? = nil) {
         guard !isGameOver else { return }
+        cancelHomeSavePresentation()
+        childNode(withName: Self.bottomMenuContainerName)?.isHidden = true
         clearAutoDropAim()
         cancelGhostPreview()
 
@@ -8490,23 +8484,36 @@ final class GameScene: SKScene {
         unwindToStartScreen()
     }
 
-    /// Bouton **Accueil** (☰) : retour menu depuis une partie active (hors flux Game Over).
-    private func returnToStartScreenFromNewGameButton() {
-        guard !isStartScreen else { return }
-
-        // Partie en cours → overlay. Solo : reprise. Duel (humain / bot) : abandon = défaite.
-        if !isGameOver {
-            if pvpCoordinator == nil {
-                showQuitConfirmOverlay()
-                return
-            }
-            if pvpCoordinator?.isGameActive == true {
-                showQuitConfirmOverlay()
-                return
-            }
+    /// Maison : pause, sauvegarde, coche, accueil. Le Duel demande encore confirmation.
+    private func returnHomeFromHouseButton() {
+        guard !isStartScreen, !isGameOver, !homeSaveInFlight else { return }
+        if isTutorialMode {
+            exitTutorial(result: "skipped")
+            return
         }
+        if let coord = pvpCoordinator {
+            if coord.isGameActive {
+                showQuitConfirmOverlay()
+            } else {
+                unwindToStartScreen()
+            }
+            return
+        }
+        if pvpMatchSetupInProgress || pvpSuspendedSoloSave != nil {
+            unwindToStartScreen()
+            return
+        }
+        homeSaveInFlight = true
+        pauseStageTimerForChrome()
+        hideDropGhostVisuals()
+        BlomixTelemetry.setPlayPaused(true)
+        showHomeSaveOverlay()
+    }
 
-        unwindToStartScreen()
+    /// Annule l’overlay maison sans revenir à l’accueil (la partie est devenue un game over).
+    private func cancelHomeSavePresentation() {
+        homeSaveInFlight = false
+        childNode(withName: Self.homeSaveOverlayName)?.removeFromParent()
     }
 
     /// Forfait Duel (humain ou bot) puis accueil. Elo / série **avant** teardown.
@@ -8613,6 +8620,112 @@ final class GameScene: SKScene {
         overlay.run(SKAction.fadeIn(withDuration: 0.16))
         hideDropGhostVisuals()
         BlomixTelemetry.setPlayPaused(true)
+    }
+
+    /// Voile du thème, phrase, puis coche verte une fois la sauvegarde écrite.
+    private func showHomeSaveOverlay() {
+        childNode(withName: Self.homeSaveOverlayName)?.removeFromParent()
+
+        let overlay = SKNode()
+        overlay.name = Self.homeSaveOverlayName
+        overlay.zPosition = 250
+        overlay.isAccessibilityElement = true
+        overlay.accessibilityLabel = BlomixL10n.homeSaveMessage
+        addChild(overlay)
+
+        let dim = SKSpriteNode(color: BlomixAppearance.dimOverlaySK, size: size)
+        dim.anchorPoint = CGPoint(x: 0.5, y: 0.5)
+        dim.position = CGPoint(x: size.width / 2, y: size.height / 2)
+        dim.alpha = BlomixAppearance.isDark ? 0.78 : 0.45
+        dim.zPosition = 0
+        overlay.addChild(dim)
+
+        let panelW: CGFloat = min(300, size.width - 48)
+        let panelH: CGFloat = 148
+        let panelRect = CGRect(x: -panelW / 2, y: -panelH / 2, width: panelW, height: panelH)
+        let panel = SKShapeNode(rect: panelRect, cornerRadius: 14)
+        panel.fillColor = BlomixAppearance.panelFillSK
+        panel.strokeColor = BlomixAppearance.chipBorderSK
+        panel.lineWidth = 0.75
+        panel.position = CGPoint(x: size.width / 2, y: size.height / 2)
+        panel.zPosition = 1
+        overlay.addChild(panel)
+
+        let title = SKLabelNode(text: BlomixL10n.homeSaveMessage)
+        title.fontName = Self.customUIFontPostScriptName
+        title.fontSize = 16
+        title.fontColor = BlomixAppearance.primaryTextSK
+        title.horizontalAlignmentMode = .center
+        title.verticalAlignmentMode = .center
+        title.numberOfLines = 0
+        title.preferredMaxLayoutWidth = panelW - 36
+        title.position = CGPoint(x: 0, y: 28)
+        title.zPosition = 2
+        panel.addChild(title)
+
+        let check = SKSpriteNode(
+            texture: BlomixAppearance.chromeSymbolTexture(
+                systemName: "checkmark.circle.fill",
+                pointSize: 22,
+                canvasSide: 28,
+                tint: UIColor(red: 0.22, green: 0.72, blue: 0.37, alpha: 1)
+            )
+        )
+        check.name = Self.homeSaveCheckName
+        check.size = CGSize(width: 28, height: 28)
+        check.position = CGPoint(x: 0, y: -32)
+        check.zPosition = 2
+        check.isHidden = true
+        panel.addChild(check)
+
+        overlay.alpha = 0
+        let fade = Self.prefersReducedMotion ? 0.01 : 0.16
+        let hold = Self.prefersReducedMotion ? 0.2 : 0.45
+        overlay.run(.sequence([
+            .fadeIn(withDuration: fade),
+            .wait(forDuration: hold),
+            .run { [weak self] in self?.completeHomeSaveOverlay() },
+        ]))
+    }
+
+    /// Écrit la sauvegarde du mode en cours, puis montre la coche avant l’accueil.
+    private func completeHomeSaveOverlay() {
+        guard homeSaveInFlight, !isStartScreen else { return }
+        if isGameOver {
+            cancelHomeSavePresentation()
+            return
+        }
+        saveCurrentSoloGameState()
+        stopStageTimer()
+        isStageTimerPausedForChrome = true
+        guard let check = childNode(withName: Self.homeSaveOverlayName)?
+            .childNode(withName: Self.homeSaveCheckName) else {
+            finishHomeSaveReturn()
+            return
+        }
+        if let overlay = childNode(withName: Self.homeSaveOverlayName) {
+            overlay.accessibilityLabel = BlomixL10n.homeSaveMessage
+        }
+        check.isHidden = false
+        check.alpha = 0
+        check.setScale(Self.prefersReducedMotion ? 1 : 0.65)
+        let reveal: SKAction = Self.prefersReducedMotion
+            ? .fadeIn(withDuration: 0.01)
+            : .group([.fadeIn(withDuration: 0.18), .scale(to: 1, duration: 0.18)])
+        let hold = Self.prefersReducedMotion ? 0.25 : 0.55
+        check.run(.sequence([
+            reveal,
+            .wait(forDuration: hold),
+            .run { [weak self] in self?.finishHomeSaveReturn() },
+        ]))
+    }
+
+    private func finishHomeSaveReturn() {
+        guard homeSaveInFlight else { return }
+        homeSaveInFlight = false
+        childNode(withName: Self.homeSaveOverlayName)?.removeFromParent()
+        guard !isGameOver, !isStartScreen else { return }
+        unwindToStartScreen()
     }
 
     private func dismissQuitConfirmOverlay(restoreAimGhost: Bool = true) {
@@ -12212,14 +12325,19 @@ final class GameScene: SKScene {
         )
     }
 
-    /// Icône hamburger : puits skin + glyphe chrome.
-    private static func makeGameOverflowMenuIconNode() -> SKNode {
-        BlomixSKButtonNode(
+    /// Maison ronde, même puits que les icônes de l’accueil.
+    private static func makeGameHomeIconNode() -> BlomixSKButtonNode {
+        let side: CGFloat = 44
+        let btn = BlomixSKButtonNode(
             name: hudGameMenuIconName,
-            size: CGSize(width: 44, height: 36),
-            systemName: "line.3.horizontal",
-            iconPointSize: 16
+            size: CGSize(width: side, height: side),
+            systemName: "house.fill",
+            iconPointSize: 18,
+            cornerRadius: side / 2
         )
+        btn.isAccessibilityElement = true
+        btn.accessibilityLabel = BlomixL10n.menuNewGame
+        return btn
     }
 
     private static let gameplayWordmarkFontSize: CGFloat = 36
@@ -12233,14 +12351,14 @@ final class GameScene: SKScene {
         size.height - Self.gameplayTitleLiftFromTop - GridLayout.cellPoints
     }
 
-    /// Haut du bouton ☰ — ancre d’alignement du wordmark (ne suit pas le canvas du trou).
+    /// Haut de la maison — ancre d’alignement du wordmark (ne suit pas le canvas du trou).
     private func gameplayHeaderTopY() -> CGFloat {
         let canvasH = BlomixButtonRelief.wordmarkLayout(fontSize: Self.gameplayWordmarkFontSize).canvas.height
         return gameplayTitleCenterY() + canvasH / 2
     }
 
-    /// Recrée le menu overflow (icône + dropdown) selon le thème chrome courant.
-    /// Nécessaire car l'icône est une texture aplatie — elle ne suit pas un flip d'apparence.
+    /// Recrée la maison selon le thème chrome courant.
+    /// L’icône est une texture aplatie : elle ne suit pas un flip d’apparence.
     private func rebuildGameOverflowMenu() {
         childNode(withName: Self.bottomMenuContainerName)?.removeFromParent()
         ensureGameOverflowMenuIfNeeded()
@@ -12254,125 +12372,23 @@ final class GameScene: SKScene {
         // Au-dessus du liseré de grille (`gridFrameOutline` z 50, container z 1 → ~51
         // avec `ignoresSiblingOrder`). En dessous des overlays (accueil 120, GO 200).
         container.zPosition = 80
-
-        let iconNode = Self.makeGameOverflowMenuIconNode()
-        iconNode.name = Self.hudGameMenuIconName
-        container.addChild(iconNode)
-
-        let dropdown = SKNode()
-        dropdown.name = Self.hudGameMenuDropdownName
-        dropdown.isHidden = true
-        dropdown.zPosition = 2
-
-        let entries: [(text: String, name: String)] = [
-            (BlomixL10n.menuNewGame, Self.bottomMenuNewGameName),
-            (BlomixL10n.menuScores, Self.bottomMenuScoresName),
-            (BlomixL10n.menuTutorial, Self.bottomMenuTutorialName),
-            (BlomixL10n.menuSettings, Self.bottomMenuSettingsName),
-        ]
-        let fontSize: CGFloat = size.width < 360 ? 13 : 15
-        let maxChipW = min(220, max(160, size.width - 40))
-        let chipSize = BlomixSKButtonNode.unifiedSize(
-            for: entries.map(\.text),
-            fontSize: fontSize,
-            maxWidth: maxChipW
-        )
-        let rowGap: CGFloat = 8
-        for (i, entry) in entries.enumerated() {
-            let btn = BlomixSKButtonNode(
-                name: entry.name,
-                text: entry.text,
-                size: chipSize,
-                fontSize: fontSize
-            )
-            btn.position = CGPoint(
-                x: -chipSize.width / 2,
-                y: -chipSize.height / 2 - CGFloat(i) * (chipSize.height + rowGap)
-            )
-            btn.zPosition = 1
-            btn.setWellShaderEnabled(false)
-            dropdown.addChild(btn)
-        }
-
-        container.addChild(dropdown)
+        container.addChild(Self.makeGameHomeIconNode())
         addChild(container)
     }
 
     private func layoutGameOverflowMenuIfNeeded() {
         guard let container = childNode(withName: Self.bottomMenuContainerName),
-              let icon = container.childNode(withName: Self.hudGameMenuIconName),
-              let dropdown = container.childNode(withName: Self.hudGameMenuDropdownName) else { return }
-
+              let icon = container.childNode(withName: Self.hudGameMenuIconName) else { return }
         let margin: CGFloat = 14
-        let rightX = size.width - margin
-        let chipW: CGFloat = 44
-        let chipH: CGFloat = 36
-        let iconCenterY = gameplayHeaderTopY() - chipH / 2
-        icon.position = CGPoint(x: rightX - chipW / 2, y: iconCenterY)
-
-        let names = [
-            Self.bottomMenuNewGameName,
-            Self.bottomMenuScoresName,
-            Self.bottomMenuTutorialName,
-            Self.bottomMenuSettingsName,
-        ]
-        let fontSize: CGFloat = size.width < 360 ? 13 : 15
-        let maxChipW = min(220, max(160, size.width - 40))
-        let texts = [
-            BlomixL10n.menuNewGame,
-            BlomixL10n.menuScores,
-            BlomixL10n.menuTutorial,
-            BlomixL10n.menuSettings,
-        ]
-        let itemSize = BlomixSKButtonNode.unifiedSize(for: texts, fontSize: fontSize, maxWidth: maxChipW)
-        let rowGap: CGFloat = 8
-        let gapBelowChip: CGFloat = 8
-        let iconBottomY = iconCenterY - chipH / 2 - gapBelowChip
-        dropdown.position = CGPoint(x: rightX, y: iconBottomY)
-
-        for (i, name) in names.enumerated() {
-            guard let btn = dropdown.childNode(withName: name) else { continue }
-            btn.position = CGPoint(
-                x: -itemSize.width / 2,
-                y: -itemSize.height / 2 - CGFloat(i) * (itemSize.height + rowGap)
-            )
-        }
+        let side: CGFloat = 44
+        let iconCenterY = gameplayHeaderTopY() - side / 2
+        icon.position = CGPoint(x: size.width - margin - side / 2, y: iconCenterY)
     }
 
-    private func gameOverflowMenuDropdownIsOpen() -> Bool {
-        guard let container = childNode(withName: Self.bottomMenuContainerName),
-              let drop = container.childNode(withName: Self.hudGameMenuDropdownName) else { return false }
-        return !drop.isHidden
-    }
-
+    /// Fermeture du chrome de partie. `resumeTimer` false : la pause reste (modal, retour accueil).
     private func closeGameOverflowMenu(resumeTimer: Bool = true) {
-        childNode(withName: Self.bottomMenuContainerName)?
-            .childNode(withName: Self.hudGameMenuDropdownName)?.isHidden = true
-        setOverflowMenuDropdownShadersEnabled(false)
-        // resumeTimer false : modal ou confirmation quitter, la partie reste en pause.
         BlomixTelemetry.setPlayPaused(!resumeTimer)
         if resumeTimer { resumeStageTimerForChrome() }
-    }
-
-    private func toggleGameOverflowMenu() {
-        guard let drop = childNode(withName: Self.bottomMenuContainerName)?
-            .childNode(withName: Self.hudGameMenuDropdownName) else { return }
-        drop.isHidden.toggle()
-        setOverflowMenuDropdownShadersEnabled(!drop.isHidden)
-        BlomixTelemetry.setPlayPaused(!drop.isHidden)
-        if drop.isHidden {
-            resumeStageTimerForChrome()
-        } else {
-            pauseStageTimerForChrome()
-        }
-    }
-
-    private func setOverflowMenuDropdownShadersEnabled(_ enabled: Bool) {
-        guard let drop = childNode(withName: Self.bottomMenuContainerName)?
-            .childNode(withName: Self.hudGameMenuDropdownName) else { return }
-        for child in drop.children {
-            (child as? BlomixSKButtonNode)?.setWellShaderEnabled(enabled)
-        }
     }
 
     private func sceneHitRect(forMenuNode node: SKNode, padding: CGFloat = 10) -> CGRect {
@@ -12398,15 +12414,6 @@ final class GameScene: SKScene {
         if r.width < minSide { r = r.insetBy(dx: -(minSide - r.width) / 2, dy: 0) }
         if r.height < minSide { r = r.insetBy(dx: 0, dy: -(minSide - r.height) / 2) }
         return r.contains(scenePoint)
-    }
-
-    private func touchHitsOverflowMenuItem(named name: String, scenePoint: CGPoint) -> Bool {
-        guard gameOverflowMenuDropdownIsOpen(),
-              let container = childNode(withName: Self.bottomMenuContainerName),
-              let drop = container.childNode(withName: Self.hudGameMenuDropdownName),
-              let node = drop.childNode(withName: name),
-              !container.isHidden else { return false }
-        return sceneHitRect(forMenuNode: node, padding: 4).contains(scenePoint)
     }
 
     /// Centre d’une case en coordonnées **locales** du nœud `gridContainer` (identique au calcul dans `drawGrid()`).
@@ -19414,9 +19421,9 @@ final class GameScene: SKScene {
 
     /// Chrome hors grille : ne pas afficher (ni redessiner) le ghost de visée.
     private var dropGhostChromeBlocksDisplay: Bool {
-        gameOverflowMenuDropdownIsOpen()
-            || isStageTimerPausedForChrome
+        isStageTimerPausedForChrome
             || childNode(withName: Self.quitConfirmOverlayName) != nil
+            || childNode(withName: Self.homeSaveOverlayName) != nil
     }
 
     /// Masque le ghost de pré-visée. Ne touche pas à `autoDropLockedColumn` (reprise ☰ / modal).
@@ -20011,7 +20018,7 @@ final class GameScene: SKScene {
                   ?? UIFont.boldSystemFont(ofSize: fontSize)
         let para = NSMutableParagraphStyle()
         para.alignment = .center
-        if numberOfLines == 0 {
+        if numberOfLines != 1 {
             para.lineBreakMode = .byWordWrapping
         }
         var attrs: [NSAttributedString.Key: Any] = [
@@ -20176,9 +20183,52 @@ final class GameScene: SKScene {
         }
     }
 
+    /// Titre d’intro Défi Super, deux lignes. Le hub et le sous-titre en partie
+    /// restent `daily.super.title` sur une ligne.
+    /// FR Défi / Super, EN Super / Challenge, DE Super / Challenge,
+    /// ES Desafío / Super, IT Sfida / Super, PT Desafio / Super.
+    private static func superDailyIntroTitle() -> String {
+        let title = BlomixL10n.dailySuperTitle
+        let parts = title.split(whereSeparator: { $0 == " " || $0 == "-" || $0 == "\n" }).map(String.init)
+        guard parts.count >= 2 else { return title }
+        return parts.joined(separator: "\n")
+    }
+
+    /// Corps d’un titre d’intro déjà découpé, pour que chaque ligne tienne dans `maxWidth`.
+    private static func transitionTitleFontSize(
+        lines: [String],
+        startingSize: CGFloat,
+        maxWidth: CGFloat
+    ) -> CGFloat {
+        let fitWidth = max(1, maxWidth - 4)
+        var size = startingSize
+        for _ in 0..<6 {
+            let outline = transitionOutlineWidth(forFontSize: size)
+            var widest: CGFloat = 0
+            for line in lines {
+                let width = measureTransitionLabelBounds(
+                    text: line,
+                    fontSize: size,
+                    maxWidth: fitWidth * 4,
+                    numberOfLines: 1,
+                    outlineWidth: outline
+                ).width
+                widest = max(widest, width)
+            }
+            if widest <= fitWidth || widest <= 1 { return size }
+            let scaled = floor(size * fitWidth / widest)
+            if scaled >= size { return size }
+            let next = max(CGFloat(52), scaled)
+            if next == size { return size }
+            size = next
+        }
+        return size
+    }
+
     /// Affiche un overlay de transition cinématique (sans voile).
     /// - Arcade / Défi (`isInStagedSoloMode`) : glyphe `L1`…`L★` en slam + une ligne stats.
     /// - Zen (`stageLevelText` non-nil hors staged) : préfixe + gros titre + 0–2 lignes, pop poli.
+    ///   Un titre qui contient `\n` (Défi Super) s’empile ; le corps baisse s’il le faut.
     /// - Tutoriel (`stageLevelText` nil) : titre + sous-titre, pop poli.
     /// Après la pause l'overlay disparaît en fondu, puis `completion` est appelé.
     private func showTransitionOverlay(levelPrefix: String = BlomixL10n.transitionLevelPrefix,
@@ -20250,15 +20300,32 @@ final class GameScene: SKScene {
 
         } else if let levelText = stageLevelText {
             // ── Variante ZEN : "Mode" + titre + 0–2 lignes d'infos ───────────────
+            // Défi Super envoie le titre déjà coupé (`Défi\nSuper`). Zen et Five restent une ligne à 76 pt.
             let levelFontSize: CGFloat = 34
             let numFontSize:   CGFloat = 76
             let infoFontSize:  CGFloat = 26
+            let titleParts = levelText.split(separator: "\n", omittingEmptySubsequences: true).map(String.init)
+            let titleLineCount = max(1, titleParts.count)
+            let titleFontSize: CGFloat = titleLineCount > 1
+                ? Self.transitionTitleFontSize(lines: titleParts, startingSize: numFontSize, maxWidth: maxW)
+                : numFontSize
+            let singleTitleHalf = numFontSize * 0.55
+            let stackedTitleHalf: CGFloat = {
+                guard titleLineCount > 1 else { return singleTitleHalf }
+                let outline = Self.transitionOutlineWidth(forFontSize: titleFontSize)
+                let height = Self.measureTransitionLabelBounds(
+                    text: levelText, fontSize: titleFontSize, maxWidth: maxW,
+                    numberOfLines: titleLineCount, outlineWidth: outline
+                ).height
+                return max(singleTitleHalf, height / 2)
+            }()
 
             // Layout vertical centré légèrement au-dessus du milieu.
+            // Une deuxième ligne de titre descend la règle d’autant, pour garder le même air.
             let blockCenterY = size.height / 2 + 18
-            let levelLabelY  = blockCenterY + numFontSize * 0.55 + levelFontSize * 0.45
+            let levelLabelY  = blockCenterY + singleTitleHalf + levelFontSize * 0.45
             let numberY      = blockCenterY + 8
-            let line1Y       = blockCenterY - numFontSize * 0.55 - infoFontSize * 0.8
+            let line1Y       = blockCenterY - singleTitleHalf - infoFontSize * 0.8 - (stackedTitleHalf - singleTitleHalf)
             let line2Y       = line1Y - infoFontSize * 1.6
 
             // Groupe préfixe + titre dans un SKNode pour animer ensemble.
@@ -20272,8 +20339,8 @@ final class GameScene: SKScene {
             headerNode.addChild(labelLevel)
 
             let labelNum = Self.makeTransitionPopInOutlinedLabel(
-                text: levelText, fontSize: numFontSize, maxWidth: maxW,
-                fillColor: fillUIColor)
+                text: levelText, fontSize: titleFontSize, maxWidth: maxW,
+                fillColor: fillUIColor, numberOfLines: titleLineCount)
             labelNum.position = CGPoint(x: 0, y: numberY - blockCenterY)
             headerNode.addChild(labelNum)
 
@@ -21471,8 +21538,16 @@ final class GameScene: SKScene {
             return
         }
 
+        if childNode(withName: Self.homeSaveOverlayName) != nil {
+            lastPressedSKButton?.animateReleased()
+            lastPressedSKButton = nil
+            pendingButtonAction = nil
+            return
+        }
+
         // Overlay Magix : tap n'importe où → « Prêt pour ta première vraie partie ? ».
-        if isTutorialMode && tutorialStep == .magixIntro {
+        // La maison reste une sortie, comme Passer.
+        if isTutorialMode && tutorialStep == .magixIntro && !touchHitsGameMenuIcon(scenePoint: location) {
             pendingButtonAction = { [weak self] in
                 guard let self, self.tutorialStep == .magixIntro else { return }
                 self.tutorialAdvanceTo(.bombCelebration)
@@ -21632,37 +21707,8 @@ final class GameScene: SKScene {
             return
         }
 
-        if gameOverflowMenuDropdownIsOpen() {
-            if touchHitsOverflowMenuItem(named: Self.bottomMenuNewGameName, scenePoint: location) {
-                closeGameOverflowMenu(resumeTimer: false)
-                pendingButtonAction = { [weak self] in self?.returnToStartScreenFromNewGameButton() }
-                return
-            }
-            if touchHitsOverflowMenuItem(named: Self.bottomMenuScoresName, scenePoint: location) {
-                closeGameOverflowMenu(resumeTimer: false)
-                pendingButtonAction = { [weak self] in self?.showLeaderboard(initialTab: self?.leaderboardTabForCurrentMode() ?? .mainScore) }
-                return
-            }
-            if touchHitsOverflowMenuItem(named: Self.bottomMenuTutorialName, scenePoint: location) {
-                closeGameOverflowMenu(resumeTimer: false)
-                pendingButtonAction = { [weak self] in self?.showRulesGuide() }
-                return
-            }
-            if touchHitsOverflowMenuItem(named: Self.bottomMenuSettingsName, scenePoint: location) {
-                closeGameOverflowMenu(resumeTimer: false)
-                pendingButtonAction = { [weak self] in self?.showSettings() }
-                return
-            }
-            if touchHitsGameMenuIcon(scenePoint: location) {
-                pendingButtonAction = { [weak self] in self?.toggleGameOverflowMenu() }
-                return
-            }
-            closeGameOverflowMenu()
-            return
-        }
-
         if touchHitsGameMenuIcon(scenePoint: location) {
-            pendingButtonAction = { [weak self] in self?.toggleGameOverflowMenu() }
+            pendingButtonAction = { [weak self] in self?.returnHomeFromHouseButton() }
             return
         }
 
@@ -22969,8 +23015,8 @@ final class GameScene: SKScene {
         guard pvpCoordinator != nil else { return false }
         guard !isStartScreen, !isGameOver else { return false }
         guard !isBombMode else { return false }
-        if gameOverflowMenuDropdownIsOpen() { return false }
         if childNode(withName: Self.quitConfirmOverlayName) != nil { return false }
+        if childNode(withName: Self.homeSaveOverlayName) != nil { return false }
         return !isProcessing
     }
 

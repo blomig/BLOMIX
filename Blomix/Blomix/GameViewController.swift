@@ -110,6 +110,9 @@ final class GameViewController: UIViewController, @preconcurrency GKLocalPlayerL
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        // Avant toute écriture de lancement : une installation neuve découvre l’Encre.
+        // Une installation déjà là garde son mode. Le repli sans clé reste le Classique sombre.
+        BlomixLook.seedDefaultIfNeeded()
         // Encre est toujours le clair. Un réglage ancien Encre + Sombre est ramené au clair
         // avant le premier écran.
         BlomixLook.reconcile()

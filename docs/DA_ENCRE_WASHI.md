@@ -17,8 +17,10 @@ brillant, pas d'ombre portée (sauf un très léger assombrissement de papier mo
 
 - **L'Encre remplace la gelée comme mode New.** Décision de Lomig, 15/11/2026 (E0).
   Pas de `case ink` et pas de troisième segment : `BlomixVisualStyle` reste `.old` / `.new`.
-  `.new` est la piste Encre. Réglages : une ligne Apparence, trois boutons Sombre / Clair / Encre
-  (`LOCALIZATION.md`). Encre est toujours le clair. Classique reste le défaut et reste identique au pixel près.
+  `.new` est la piste Encre. Réglages : une ligne Apparence, trois boutons Encre / Sombre / Clair
+  (`LOCALIZATION.md`). Encre est toujours le clair. Une installation neuve est semée en Encre une fois.
+  Une installation déjà là garde son choix. Sans clé, le repli reste le Classique sombre.
+  Le Classique reste identique au pixel près.
 - **E0** a renommé le segment. **E1 à E5** (15/11/2026) dessinent l'encre.
   Le papier, le masque et le grain vivent dans `BlomixNewInkRenderer.swift`
   (commentaires `// 9.0 Ink:`). La géométrie des pièces reste dans `BlomixNewBlockRenderer`.

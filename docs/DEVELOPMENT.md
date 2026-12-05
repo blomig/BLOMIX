@@ -1,7 +1,7 @@
 # Blomix — Guide de développement
 
-> **Version de référence** : 9.4 (build 173, en review) — 9.3 en vente  
-> **Dernière mise à jour** : novembre 2026
+> **Version de référence** : 9.5 (build 174) — 9.4 (build 173) en vente au 5 décembre 2026 — 9.3 (build 171) précédente  
+> **Dernière mise à jour** : décembre 2026
 
 ---
 
@@ -31,14 +31,14 @@ open Blomix/Blomix.xcodeproj
 
 | Paramètre Xcode | Valeur actuelle |
 |---|---|
-| `MARKETING_VERSION` | 9.4 (iPhone et Watch), en review (build 173). 9.3 (171) est en vente. |
-| `CURRENT_PROJECT_VERSION` | 173 (iPhone et Watch), build de la review. 171 est le build en vente. |
+| `MARKETING_VERSION` | 9.5 (iPhone et Watch). 9.4 (173) est en vente au 5 décembre 2026. 9.3 (171) est la version précédente. |
+| `CURRENT_PROJECT_VERSION` | 174 (iPhone et Watch). 173 est le build en vente. |
 | `PRODUCT_BUNDLE_IDENTIFIER` | `blomig.BLOMIX` |
 | `SWIFT_VERSION` | 6.0 |
 | Orientations | Portrait uniquement |
 | Watch | cible `BLOMIX Watch`, bundle `blomig.BLOMIX.watchkitapp`, watchOS 10+ (plancher device ; layout 40 mm) |
 
-Schéma **BLOMIX Watch** pour le simulateur / la montre. Compagnon embarqué dans l’IPA iPhone (`Embed Watch Content`). La source est **9.4 / 173** (iPhone et Watch ensemble), en review depuis le 28/11/2026 (publication automatique). La review du build 172 a été retirée avant cet envoi. **9.3 / 171** est en vente (envoyée le 27/11/2026, publication automatique, popup campagne `9.3`). Le popup de la source 9.4 est la campagne `9.4` : l’écart depuis la 9.3. Watch : même `MARKETING_VERSION` et même `CURRENT_PROJECT_VERSION` que l’iPhone. Apple refuse l’archive sinon (`altool` 90379). watchOS ne remplace la montre déjà installée que si le build augmente. Les clés de partie Watch ne changent pas.
+Schéma **BLOMIX Watch** pour le simulateur / la montre. Compagnon embarqué dans l’IPA iPhone (`Embed Watch Content`). La source est **9.5 / 174** (iPhone et Watch ensemble). Le popup est la campagne `9.5` : maison en partie, score d’un défi en pause. La **9.4 / 173** est en vente au 5 décembre 2026 (popup campagne `9.4`, publication automatique). La review du build 172 a été retirée avant cet envoi. **9.3 / 171** embarquait la campagne `9.3`. Watch : même `MARKETING_VERSION` et même `CURRENT_PROJECT_VERSION` que l’iPhone. Apple refuse l’archive sinon (`altool` 90379). watchOS ne remplace la montre déjà installée que si le build augmente. Les clés de partie Watch ne changent pas. Watch ne reçoit pas le semis Encre.
 
 ---
 

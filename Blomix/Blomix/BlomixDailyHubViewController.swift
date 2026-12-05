@@ -3,7 +3,7 @@
 //  Blomix
 //
 //  Hub du Défi du jour : liste CloudKit du jour affiché (save X pendant la
-//  grâce, sinon aujourd’hui), podium d’hier, CTA (Défi ! / Continuer / Revenez demain).
+//  grâce, sinon aujourd’hui), podium d’hier, CTA (Défi ! / Continuer (score) / Revenez demain).
 //
 
 @preconcurrency import GameKit
@@ -48,6 +48,8 @@ final class BlomixDailyHubViewController: UIViewController, UITableViewDataSourc
     private var entries: [BlomixDailyScoreEntry] = [] {
         didSet { tableView.reloadData() }
     }
+    /// Scores finis seulement. Les +5 / +3 / +1 se calculent ici, pas sur la ligne grise.
+    private var finishedEntries: [BlomixDailyScoreEntry] = []
     private var ctaKind: BlomixDailyHubCTA = .play
     private var displayedDay = BlomixDailySeed.utcDayString()
 
@@ -243,7 +245,12 @@ final class BlomixDailyHubViewController: UIViewController, UITableViewDataSourc
             BlomixUIDestinationButtonStyle.applySelectionChrome(to: ctaButton, selected: true)
             ctaButton.alpha = 1
         case .resume:
-            ctaButton.setTitle(BlomixL10n.dailyCTAContinue, for: .normal)
+            let saved = challenge.inProgressScoreEntry(forDay: displayedDay)?.score
+            let title = saved.map(BlomixL10n.dailyCTAContinueScore) ?? BlomixL10n.dailyCTAContinue
+            ctaButton.setTitle(title, for: .normal)
+            ctaButton.titleLabel?.adjustsFontSizeToFitWidth = true
+            ctaButton.titleLabel?.minimumScaleFactor = 0.7
+            ctaButton.titleLabel?.lineBreakMode = .byTruncatingTail
             ctaButton.isEnabled = true
             ctaButton.isUserInteractionEnabled = true
             BlomixUIDestinationButtonStyle.applySelectionChrome(to: ctaButton, selected: true)
@@ -280,15 +287,24 @@ final class BlomixDailyHubViewController: UIViewController, UITableViewDataSourc
             self.spinner.stopAnimating(settle: false) { [weak self] in
                 self?.spinner.isHidden = true
             }
+            let provisional = self.challenge.inProgressScoreEntry(forDay: day)
             switch today {
             case .loaded(let rows):
-                self.entries = rows
-                self.statusLabel.text = rows.isEmpty
+                let shown = BlomixDailyChallenge.insertingInProgressEntry(provisional, into: rows)
+                self.finishedEntries = rows
+                self.entries = shown
+                self.statusLabel.text = shown.isEmpty
                     ? BlomixL10n.dailyHubEmpty
-                    : BlomixL10n.leaderboardTopCount(rows.count)
+                    : BlomixL10n.leaderboardTopCount(shown.count)
             case .unavailable:
-                self.entries = []
-                self.statusLabel.text = BlomixL10n.dailyHubError
+                self.finishedEntries = []
+                if let provisional {
+                    self.entries = [provisional]
+                    self.statusLabel.text = BlomixL10n.leaderboardTopCount(1)
+                } else {
+                    self.entries = []
+                    self.statusLabel.text = BlomixL10n.dailyHubError
+                }
             }
             if !showWorldYesterday {
                 self.applyYesterdayPodium(names: [], stillOpen: false, hide: true)
@@ -411,27 +427,41 @@ final class BlomixDailyHubViewController: UIViewController, UITableViewDataSourc
         cell.backgroundColor = .clear
         cell.selectionStyle = .none
         cell.accessoryView = nil
+        cell.accessibilityLabel = nil
         let entry = entries[indexPath.row]
-        let rank = BlomixDailyChallenge.denseRank(of: entry.gamePlayerID, in: entries) ?? (indexPath.row + 1)
+        let rank = BlomixDailyChallenge.denseRank(at: indexPath.row, in: entries)
         let localID = GKLocalPlayer.local.gamePlayerID
-        let isLocal = !localID.isEmpty && entry.gamePlayerID == localID
+        let isLocal = !entry.isProvisional && !localID.isEmpty && entry.gamePlayerID == localID
         var content = UIListContentConfiguration.subtitleCell()
         content.text = "#\(rank)  \(entry.displayName)"
         content.secondaryText = BlomixL10n.leaderboardPoints(entry.score)
-        content.textProperties.color = BlomixAppearance.primaryText
-        content.secondaryTextProperties.color = isLocal
-            ? BlomixAppearance.primaryText
-            : BlomixAppearance.secondaryText
         content.secondaryTextProperties.font = BlomixTypography.uiFont(size: 13, weight: .medium)
 
-        let podium = BlomixDailyChallenge.podiumPoints(for: entry.gamePlayerID, in: entries)
-        if podium > 0 {
-            content.textProperties.font = BlomixTypography.displayFont(size: rank == 1 ? 24 : 18)
-            cell.accessoryView = Self.makePodiumPointsBadge(points: podium, isFirst: rank == 1)
+        if entry.isProvisional {
+            content.textProperties.color = BlomixAppearance.tertiaryText
+            content.secondaryTextProperties.color = BlomixAppearance.tertiaryText
+            content.textProperties.font = BlomixTypography.uiFont(size: 16, weight: .regular)
         } else {
-            content.textProperties.font = BlomixTypography.uiFont(size: 16, weight: isLocal ? .bold : .regular)
+            content.textProperties.color = BlomixAppearance.primaryText
+            content.secondaryTextProperties.color = isLocal
+                ? BlomixAppearance.primaryText
+                : BlomixAppearance.secondaryText
+            let podium = BlomixDailyChallenge.podiumPoints(for: entry.gamePlayerID, in: finishedEntries)
+            if podium > 0 {
+                content.textProperties.font = BlomixTypography.displayFont(size: rank == 1 ? 24 : 18)
+                cell.accessoryView = Self.makePodiumPointsBadge(points: podium, isFirst: rank == 1)
+            } else {
+                content.textProperties.font = BlomixTypography.uiFont(size: 16, weight: isLocal ? .bold : .regular)
+            }
         }
         cell.contentConfiguration = content
+        if entry.isProvisional {
+            cell.accessibilityLabel = [
+                content.text ?? "",
+                content.secondaryText ?? "",
+                BlomixL10n.dailyHubInProgress
+            ].joined(separator: ", ")
+        }
         return cell
     }
 

@@ -16,6 +16,8 @@ struct BlomixDailyScoreEntry: Sendable {
     let gamePlayerID: String
     let displayName: String
     let score: Int
+    /// Partie encore en cours sur cet appareil. Hors CloudKit, hors +5/+3/+1.
+    var isProvisional: Bool = false
 }
 
 /// Snapshot persisté (clé séparée de l’Arcade `blomix_solo_save_v2` et du Zen `blomix_zen_save_v1`).
@@ -338,6 +340,22 @@ final class BlomixDailyChallenge {
 
     var hasInProgressRun: Bool { loadRun() != nil }
 
+    /// Score de la sauvegarde du jour affiché. `nil` s’il n’y a pas de partie en cours ce jour-là.
+    func inProgressScoreEntry(forDay day: String) -> BlomixDailyScoreEntry? {
+        expireStaleRunIfNeeded()
+        guard let run = loadRun(), run.utcDay == day else { return nil }
+        let rawID = GKLocalPlayer.local.gamePlayerID
+        let playerID = (rawID.isEmpty || rawID == "GKPlayerIDUnknown") ? "local" : rawID
+        let name = GKLocalPlayer.local.displayName.trimmingCharacters(in: .whitespacesAndNewlines)
+        let display = name.isEmpty ? BlomixL10n.startScreenPlayerUnknown : name
+        return BlomixDailyScoreEntry(
+            gamePlayerID: playerID,
+            displayName: display,
+            score: max(0, run.game.score),
+            isProvisional: true
+        )
+    }
+
     func hasFinished(day: String) -> Bool {
         UserDefaults.standard.string(forKey: finishedDayKey) == day
     }
@@ -526,7 +544,54 @@ final class BlomixDailyChallenge {
         return nil
     }
 
-    static func samePlayer(_ a: String, _ b: String) -> Bool {
+    /// Rang dense de la ligne `index` dans une liste triée par score. Les égalités partagent la place.
+    nonisolated static func denseRank(at index: Int, in entries: [BlomixDailyScoreEntry]) -> Int {
+        guard entries.indices.contains(index) else { return index + 1 }
+        var place = 1
+        var cursor = 0
+        while cursor < entries.count {
+            let score = entries[cursor].score
+            var end = cursor
+            while end < entries.count, entries[end].score == score { end += 1 }
+            if index < end { return place }
+            place += end - cursor
+            cursor = end
+        }
+        return index + 1
+    }
+
+    /// Place le score local encore en cours dans une liste déjà triée (score décroissant).
+    /// À score égal, la ligne grise reste après les scores finis. Un joueur déjà dans
+    /// la liste n’est pas doublé. Le podium se calcule sur `finished`, pas sur le résultat.
+    nonisolated static func insertingInProgressEntry(
+        _ provisional: BlomixDailyScoreEntry?,
+        into finished: [BlomixDailyScoreEntry]
+    ) -> [BlomixDailyScoreEntry] {
+        guard let provisional else { return finished }
+        if finished.contains(where: { isSameListedPlayer($0, provisional) }) {
+            return finished
+        }
+        let row = BlomixDailyScoreEntry(
+            gamePlayerID: provisional.gamePlayerID,
+            displayName: provisional.displayName,
+            score: provisional.score,
+            isProvisional: true
+        )
+        var result = finished
+        let index = result.firstIndex { $0.score < row.score } ?? result.count
+        result.insert(row, at: index)
+        return result
+    }
+
+    nonisolated private static func isSameListedPlayer(
+        _ a: BlomixDailyScoreEntry,
+        _ b: BlomixDailyScoreEntry
+    ) -> Bool {
+        if !a.gamePlayerID.isEmpty, a.gamePlayerID == b.gamePlayerID { return true }
+        return samePlayer(a.gamePlayerID, b.gamePlayerID)
+    }
+
+    nonisolated static func samePlayer(_ a: String, _ b: String) -> Bool {
         let x = canonicalPlayerID(a)
         let y = canonicalPlayerID(b)
         guard !x.isEmpty, !y.isEmpty else { return false }
@@ -536,7 +601,7 @@ final class BlomixDailyChallenge {
     }
 
     /// Clé stable (slash CloudKit / Game Center).
-    static func canonicalPlayerID(_ id: String) -> String {
+    nonisolated static func canonicalPlayerID(_ id: String) -> String {
         id.trimmingCharacters(in: .whitespacesAndNewlines)
             .replacingOccurrences(of: "/", with: "_")
     }

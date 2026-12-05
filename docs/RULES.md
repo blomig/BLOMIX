@@ -267,7 +267,7 @@ Via **Game Center** (en ligne), **Multipeer** (Local) ou **bots** (BABYBOT / MIN
 - Timer de tour : **10 s** par coup ; **geler** tant que le mode bombe est actif. À 0 s, visée blox/brix encore maintenue → cette colonne ; sinon pose au hasard.
 - **Elo** : rating initial 800, K adaptatif selon le nombre de matchs. Un match bot **fait bouger** ton Elo (`elotype`) ; l’Elo du bot est global (CloudKit).
 - Victoire = adversaire en Game Over ; le score le plus élevé l'emporte
-- **Quitter** (☰ Accueil) : overlay de confirmation. Si tu confirmes, tu **perds** le match (humain ou bot) et l’**Elo** est mis à jour. Annuler reprend la partie.
+- **Quitter** (maison, en haut à droite) : overlay de confirmation. Si tu confirmes, tu **perds** le match (humain ou bot) et l’**Elo** est mis à jour. Annuler reprend la partie. Le timer de tour est gelé tant que l’overlay est ouvert.
 - Bots : même règles, une seule grille (la tienne), **3 bombes**. BABYBOT : tous les coups = pire coup. MINIBOT : tous au hasard. BOBBOT : 2 coups sur 5 = pire coup. BOT10 : 10 s, 1 coup sur 2 = pire coup. BOTSUPREME / BOT1 : `computeOptimal`, 5 s / 1 s. Noms non traduits. Pas de H2H CloudKit.
 
 Détail appariement / défis : [PVP_MATCHING.md](PVP_MATCHING.md). Bots : [BOT_DUEL.md](BOT_DUEL.md).

@@ -3,7 +3,8 @@
 //  Blomix
 //
 //  Thème chrome Sombre / Clair (orthogonal aux skins de couleurs des blox).
-//  Défaut = sombre (= look historique du jeu).
+//  Sans clé, le repli reste sombre. Une installation neuve est semée en clair
+//  par `BlomixLook.seedDefaultIfNeeded` avant la première lecture.
 //
 
 import SpriteKit

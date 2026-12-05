@@ -204,7 +204,7 @@ Fichiers `Puzzle Game 2*.mp3` — un par stage solo (voir § Transitions).
 | **z** | container **18** ; cases **1**, bloc fantôme **2** |
 | **Audio** | — |
 | **Réf.** | `showGhostPreview`, `ghostHoldTimer`, `hideDropGhostVisuals` |
-| **Sortie** | Masqué ☰ / overlay quitter / accueil (`clearAutoDropAim`). Colonne auto-drop conservée pendant pause chrome ; réaffichée si ≤ 2 s. Timeout (Arcade / Défi / Duel) : si l’appui est encore là, drop **dans cette colonne**. |
+| **Sortie** | Masqué maison / overlay sauvegarde / overlay quitter / accueil (`clearAutoDropAim`). Colonne auto-drop conservée pendant pause chrome ; réaffichée si ≤ 2 s. Timeout (Arcade / Défi / Duel) : si l’appui est encore là, drop **dans cette colonne**. |
 
 ### 1.4 Colonne invalide
 
@@ -725,7 +725,7 @@ Stage 1 **conservé** (démarrage) + chaque palier. Copy glyphe, identique au ba
 | Variante | Tailles | Structure |
 |---|---|---|
 | Arcade / Défi | titre **92 pt**, stats **28 pt** | `L1`…`L★` slam + 1 ligne |
-| Zen | préfixe **34 pt**, titre **76 pt**, infos **26 pt** | Header groupé + 0–2 lignes, pop poli |
+| Zen | préfixe **34 pt**, titre **76 pt**, infos **26 pt** | Header groupé + 0–2 lignes, pop poli. Défi Super : titre sur deux lignes ; le corps baisse seulement si une ligne dépasse la largeur |
 | Tutoriel | titre **48 pt**, sous-titre **26 pt** | 2 lignes pop-in (stagger) |
 | PvP prep | titre **72 pt**, phrases **22 pt** | « Duel » + rotation l10n |
 
@@ -815,7 +815,7 @@ Ombre de contact (`BlomixButtonRelief`) : Sombre **0,32** (appui **0,10**). Clai
 | Settle | `releasePhase2Duration` (0,07 s) | scale 1,0 |
 | UIKit | ressort | `CASpringAnimation` sur capsule + titre, pas sur le puits |
 
-**Encre** (`BlomixInkChrome`, style `.new` ou partie Encre en cours). Le Classique ci-dessus ne change pas. Fond papier `#F0E6D2` (grain de la grille, sans crayon). Le tour est une bande de **2,4 pt**, même lavis que les Blox (flaques, plancher 0,58) : le fill shader garde la taille du bouton, le masque est cette bande. Libellé Chelsea Market, gris 0,30. Appui : la surface se colore depuis le point touché, même dégradé et même lavis, disque à plume **2,4 pt**, **0,16 s** pour le rayon entier, vitesse constante. Relâchement : aspiration vers ce point, même vitesse. Pas de scale, rien hors du rectangle. Pas de capsule, pas de biseau, pas d’ombre. Le menu ☰ coupé retire le shader comme en Classique.
+**Encre** (`BlomixInkChrome`, style `.new` ou partie Encre en cours). Le Classique ci-dessus ne change pas. Fond papier `#F0E6D2` (grain de la grille, sans crayon). Le tour est une bande de **2,4 pt**, même lavis que les Blox (flaques, plancher 0,58) : le fill shader garde la taille du bouton, le masque est cette bande. Libellé Chelsea Market, gris 0,30. Appui : la surface se colore depuis le point touché, même dégradé et même lavis, disque à plume **2,4 pt**, **0,16 s** pour le rayon entier, vitesse constante. Relâchement : aspiration vers ce point, même vitesse. Pas de scale, rien hors du rectangle. Pas de capsule, pas de biseau, pas d’ombre. La maison en jeu est un seul bouton rond, même matière.
 
 ### 11.3 Blocs ambiants (`BlomixAmbientBlocksView` + SpriteKit)
 

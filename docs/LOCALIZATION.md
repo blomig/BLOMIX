@@ -125,20 +125,21 @@ Après le splash, une fois par campagne (`BlomixWhatsNew`). **Ce n’est pas** l
 
 À chaque `MARKETING_VERSION` qui a une note joueur :
 
-1. Nouvel `BlomixWhatsNew.campaignID` (ex. `9.4`). L’ancienne clé UserDefaults `blomix_whatsnew_dont_show_<id>` ne se réinitialise pas toute seule.
+1. Nouvel `BlomixWhatsNew.campaignID` (ex. `9.5`). L’ancienne clé UserDefaults `blomix_whatsnew_dont_show_<id>` ne se réinitialise pas toute seule.
 2. Réécrire `factTexts` et les clés des puces en **FR + EN + DE + ES + IT + PT**. Même nombre, même ordre. Seulement ce qui change depuis la version d’avant.
 3. Si des testeurs ont déjà tapé « Ne plus montrer » et que les puces changent encore avant la release : nouvel id (ex. `8.9b`).
 4. Si la version précédente est encore en review et que celle-ci la remplacerait avant son approbation : demander. Les joueurs qui sautent une version ne voient pas son popup.
 
-Campagne de la source **9.4 / 173** : **`9.4`** (bulle Scores, accroche, chiffre Brix en Encre). Ce binaire est en review depuis le 28/11/2026. La review du build 172 a été retirée avant cet envoi. Le binaire en vente **9.3 / 171** embarque **`9.3`**.
+Campagne embarquée par la source **9.5 / 174** : **`9.5`** (maison en partie, score d’un défi en pause). La **9.4 / 173** est en vente au 5 décembre 2026 et embarque **`9.4`**. Le binaire **9.3 / 171** embarque **`9.3`**.
 
 | Clé | Usage |
 |---|---|
 | `whatsnew.title` | Titre |
-| `whatsnew.home_scores` | 9.4 — les pastilles de rang partent, une bulle Scores ouvre les classements |
-| `whatsnew.tagline` | 9.4 — l’accroche sous le logo |
-| `whatsnew.ink_brix_digit` | 9.4 — Encre, le chiffre d’un Brix s’efface puis se retrace |
+| `whatsnew.home_house` | 9.5 — en partie, la maison en haut à droite sauvegarde et ramène à l’accueil |
+| `whatsnew.daily_resume` | 9.5 — un défi en pause affiche le score sauvé, et le nom en gris |
 | `whatsnew.dont_show` | Bouton définitif ; `generic.ok` = cette session seulement |
+
+Les clés `9.4` (`whatsnew.home_scores`, `whatsnew.tagline`, `whatsnew.ink_brix_digit`) restent dans les `lproj`. Elles ne sont plus affichées.
 
 Les clés `9.3` (`whatsnew.super_challenge`, `whatsnew.super_best`) restent dans les `lproj`. Elles ne sont plus affichées.
 
@@ -214,7 +215,7 @@ Citations affichées à la fin de partie. Même structure que les tips.
 | Game Center | Statut connexion GC |
 | Skins | Noms des palettes couleur |
 | Règles / crédits | Titres modals, bouton avis App Store (`credits.review_*`) |
-| Paramètres | Audio, police, langue, apparence en trois boutons (`settings.appearance.dark` / `.light` / `settings.visual_style.new` — FR Sombre, Clair, Encre ; EN Dark, Light, Ink ; DE Dunkel, Hell, Tinte ; ES Oscuro, Claro, Tinta ; IT Scuro, Chiaro, Inchiostro ; PT Escuro, Claro, Tinta) |
+| Paramètres | Audio, police, langue, apparence en trois boutons. Ordre à l’écran : Encre, Sombre, Clair. Clés inchangées (`settings.visual_style.new` / `settings.appearance.dark` / `.light` — FR Encre, Sombre, Clair ; EN Ink, Dark, Light ; DE Tinte, Dunkel, Hell ; ES Tinta, Oscuro, Claro ; IT Inchiostro, Scuro, Chiaro ; PT Tinta, Escuro, Claro) |
 | PvP | Lobby, invitations, résultats, Elo |
 | Partage | Bouton, a11y, messages accueil/GO, badge record (`share.*`) |
 | Tutoriel | Étapes guidées |

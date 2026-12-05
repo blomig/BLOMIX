@@ -1,3 +1,2 @@
-• Las pastillas de puesto dejan el inicio. Una burbuja Puntos, entre Salón y Créditos, abre las clasificaciones.
-• Bajo el logo: «Apunta. Encadena. Sobrevive.»
-• Tinta: la cifra de un Brix se borra, y la nueva se traza con un pincel.
+• En la partida, la casa arriba a la derecha guarda y te devuelve al inicio. En el Duelo sigue pidiendo confirmación.
+• Un desafío en pausa: Continuar muestra tu puntuación, y tu nombre aparece en gris en la lista del día.

@@ -84,6 +84,7 @@
 "menu.rules" = "Règles";
 "menu.settings" = "Réglages";
 "menu.multiplayer" = "Multijoueur";
+"home_save.message" = "Sauvegarde de la partie…";
 
 "game_over.title" = "PARTIE TERMINÉE";
 "game_over.focus_title" = "GAME OVER";
@@ -378,6 +379,8 @@
 "whatsnew.home_scores" = "Les pastilles de rang quittent l’accueil. Une bulle Scores, entre Salon et Crédits, ouvre les classements";
 "whatsnew.tagline" = "Sous le logo : « Vise. Enchaîne. Survis. »";
 "whatsnew.ink_brix_digit" = "Encre : le chiffre d’un Brix s’efface, puis le nouveau se trace au pinceau";
+"whatsnew.home_house" = "En partie, la maison en haut à droite sauvegarde et ramène à l’accueil. En Duel, elle demande encore de confirmer.";
+"whatsnew.daily_resume" = "Un défi en pause : Continuer affiche ton score, et ton nom apparaît en gris dans le classement du jour.";
 "whatsnew.dont_show" = "Ne plus montrer";
 
 /* Apparence */
@@ -503,6 +506,8 @@
 "daily.super.rule" = "Une partie Zen, la même pour tous, sans aucune bombe au départ.";
 "daily.cta_play" = "Défi !";
 "daily.cta_continue" = "Continuer";
+"daily.cta_continue_score" = "Continuer (%@)";
+"daily.hub.in_progress" = "en cours";
 "daily.cta_tomorrow" = "Revenez demain";
 "daily.hub_empty" = "Aucun score pour l’instant.";
 "daily.hub_error" = "Classement du jour indisponible.";

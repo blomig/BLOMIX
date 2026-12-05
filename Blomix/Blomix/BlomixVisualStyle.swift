@@ -3,7 +3,8 @@
 //  Blomix
 //
 //  Style de rendu Classique / Encre (9.0). Orthogonal au thème chrome (`BlomixAppearance`)
-//  et aux skins de couleurs. Défaut = Classique (`.old`).
+//  et aux skins de couleurs. Sans clé, le repli reste Classique (`.old`).
+//  Une installation neuve est semée en Encre une fois (`BlomixLook.seedDefaultIfNeeded`).
 //
 //  `.new` est la piste Encre (Lomig, 15/11/2026) : elle remplace la gelée comme mode New.
 //  Pas de troisième cas. E0 ne change que le libellé. Le rendu de `.new` reste la gelée
@@ -23,7 +24,7 @@ enum BlomixVisualStyle: String {
     private static let defaultsKey = "BlomixVisualStyle"
 
     /// Style courant. Défaut `.old` si la clé est absente ou illisible.
-    /// Un joueur qui ne touche à rien reste en Old.
+    /// Le semis d’une installation neuve écrit la clé avant cette lecture.
     static var current: BlomixVisualStyle {
         get {
             if let raw = UserDefaults.standard.string(forKey: defaultsKey),
@@ -66,6 +67,34 @@ enum BlomixLook {
     static var current: BlomixLook {
         if BlomixVisualStyle.isNew { return .ink }
         return BlomixAppearance.mode == .dark ? .classicDark : .classicLight
+    }
+
+    /// Posé après le premier passage. Une installation déjà là ne change pas de mode.
+    static let seededDefaultsKey = "BlomixLookDefaultSeeded"
+
+    /// Vrai seulement si ce conteneur n’a aucune trace d’un lancement antérieur
+    /// et aucun choix d’apparence. Le repli sans clé reste le Classique sombre.
+    static func shouldSeedInk(defaults: UserDefaults = .standard) -> Bool {
+        if defaults.bool(forKey: seededDefaultsKey) { return false }
+        if defaults.object(forKey: "BlomixVisualStyle") != nil { return false }
+        if defaults.object(forKey: "BlomixAppearanceMode") != nil { return false }
+        if defaults.bool(forKey: "blomix_telemetry_did_note_first_launch") { return false }
+        if defaults.object(forKey: "BlomixScoreVersion") != nil { return false }
+        if !BlomixInstallCensus.isNewInstall(defaults: defaults) { return false }
+        return true
+    }
+
+    /// Une fois, au tout début du lancement (`AppDelegate`), avant ScoreManager
+    /// et la télémétrie. N’écrit le choix que pour une installation neuve.
+    /// Les autres gardent Sombre, Clair ou Encre. L’appel suivant ne refait rien.
+    static func seedDefaultIfNeeded() {
+        let defaults = UserDefaults.standard
+        if shouldSeedInk(defaults: defaults) {
+            apply(.ink)
+        }
+        if !defaults.bool(forKey: seededDefaultsKey) {
+            defaults.set(true, forKey: seededDefaultsKey)
+        }
     }
 
     /// Un ancien « Encre + Sombre » devient l’Encre clair.

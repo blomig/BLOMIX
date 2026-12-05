@@ -67,6 +67,9 @@ enum BlomixL10n {
     static var menuRules: String { tr("menu.rules", comment: "Bottom bar") }
     static var menuSettings: String { tr("menu.settings", comment: "Bottom bar") }
     static var menuMultiplayer: String { tr("menu.multiplayer", comment: "Bottom bar placeholder") }
+    static var homeSaveMessage: String {
+        tr("home_save.message", comment: "Overlay while the in-progress game is saved before returning home")
+    }
 
     static var gameOverTitle: String { tr("game_over.title", comment: "Game over heading") }
     static var gameOverFocusTitle: String { tr("game_over.focus_title", comment: "Animated Game Over title before overlay") }
@@ -590,6 +593,20 @@ enum BlomixL10n {
     static var dailySuperRule: String { tr("daily.super.rule", comment: "Super daily rules, one sentence") }
     static var dailyCTAPlay: String { tr("daily.cta_play", comment: "Hub CTA — start today's run") }
     static var dailyCTAContinue: String { tr("daily.cta_continue", comment: "Hub CTA — resume today's run") }
+    static func dailyCTAContinueScore(_ score: Int) -> String {
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .decimal
+        formatter.locale = .current
+        let safe = max(0, score)
+        let text = formatter.string(from: NSNumber(value: safe)) ?? "\(safe)"
+        return String(
+            format: tr("daily.cta_continue_score", comment: "Hub CTA resume; %@ = saved score, grouped"),
+            text
+        )
+    }
+    static var dailyHubInProgress: String {
+        tr("daily.hub.in_progress", comment: "Accessibility: daily hub row is an unfinished saved run")
+    }
     static var dailyCTATomorrow: String { tr("daily.cta_tomorrow", comment: "Hub CTA after finishing — greyed") }
     static var dailyHubEmpty: String { tr("daily.hub_empty", comment: "No CloudKit scores yet today") }
     static var dailyHubError: String { tr("daily.hub_error", comment: "CloudKit ranking unavailable") }
@@ -852,6 +869,9 @@ enum BlomixL10n {
     static var whatsNewHomeScores: String { tr("whatsnew.home_scores", comment: "9.4 — rank discs leave home, a Scores bubble opens the leaderboards") }
     static var whatsNewTagline: String { tr("whatsnew.tagline", comment: "9.4 — the line under the logo") }
     static var whatsNewInkBrixDigit: String { tr("whatsnew.ink_brix_digit", comment: "9.4 — Ink Brix digit erases, then the new one is brushed") }
+    /// Campagne 9.5. Écart depuis la 9.4 seulement.
+    static var whatsNewHomeHouse: String { tr("whatsnew.home_house", comment: "9.5 — in-game house saves and returns home; Duel still confirms") }
+    static var whatsNewDailyResume: String { tr("whatsnew.daily_resume", comment: "9.5 — paused daily shows the saved score and a gray row") }
     /// Campagne 9.0, plus affichées.
     static var whatsNewInk: String { tr("whatsnew.ink", comment: "9.0 — Ink look, watercolor on paper, beside Dark and Light") }
     static var whatsNewHomeDoors: String { tr("whatsnew.home_doors", comment: "9.0 — home has Play, Challenges, and Duel, mode chosen underneath") }

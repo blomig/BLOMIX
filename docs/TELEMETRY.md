@@ -51,7 +51,7 @@ La lecture ne crée pas ces clés.
 
 `mode` : `arcade`, `zen`, `five`, `daily_arcade`, `daily_five`, `daily_super`, `duel`, `tutorial`.
 
-`durationSec` est un entier : **temps de jeu actif**, pas l’horloge murale. Le chrono n’avance que si une partie est ouverte, l’app est au premier plan, et le jeu n’est pas en pause (menu ☰, modal ouvert depuis la partie, confirmation pour quitter). Il s’arrête en arrière-plan, en pause, et au retour au menu. Une partie neuve remet le compteur à zéro (`noteGameBegan`).
+`durationSec` est un entier : **temps de jeu actif**, pas l’horloge murale. Le chrono n’avance que si une partie est ouverte, l’app est au premier plan, et le jeu n’est pas en pause (maison, overlay de sauvegarde, modal ouvert depuis la partie, confirmation pour quitter un Duel). Il s’arrête en arrière-plan, en pause, et au retour au menu. Une partie neuve remet le compteur à zéro (`noteGameBegan`).
 
 La reprise (`noteGameResumed(mode:activePlaySeconds:)`) restaure ce compteur. Elle n’émet ni début de partie ni `daily_played`. `resumed` vaut `true` si cette reprise a eu lieu au moins une fois. Les secondes vivent dans la sauvegarde de la partie, champ optionnel `activePlaySeconds` de `BlomixSoloGameSave` (défaut 0, pas de bump de version : les saves d’avant se relisent). Le Défi embarque la même struct. Le Duel n’a pas de reprise : le chrono reste en mémoire, `resumed` reste faux.
 

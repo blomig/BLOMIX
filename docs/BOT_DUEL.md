@@ -62,7 +62,7 @@ Identique à un Duel humain **côté joueur** :
 - HUD Duel : palier 0…50, pile d’attaque, nom de l’adversaire = BABYBOT / … / BOT1, profondeur de remplissage adverse.
 - File **sans Magix**, 3 bombes **3×3**, ligne des 10, attaques à chaque palier 50.
 - L’adversaire n’est **pas** animé. Le bot est un moteur en mémoire.
-- **Quitter** (☰ Accueil) : overlay de confirmation, comme un Duel humain. Confirmer = défaite + Elo (`elotype` + `BotEloEvent`). Annuler reprend (timer gelé pendant ☰ / overlay).
+- **Quitter** (maison, en haut à droite) : overlay de confirmation, comme un Duel humain. Confirmer = défaite + Elo (`elotype` + `BotEloEvent`). Annuler reprend (timer gelé pendant l’overlay).
 
 Revanche / série : compteur **local session** comme aujourd’hui (HUD série). Pas de H2H CloudKit humain.
 
@@ -243,7 +243,7 @@ Les 2–3 premières semaines à 800, les victoires rapportent (K haut). Documen
 | Juge accueil / Elo | ignore `bot:…` | inchangé |
 | Série HUD | compteur session local OK | inchangé |
 | Déco / Reconnexion | N/A (pas de transport) | inchangé |
-| Quitter ☰ | overlay « tu perds ce match Duel » ; confirmer = défaite + Elo joueur/bot | **même overlay** (humain aussi) |
+| Quitter (maison) | overlay « tu perds ce match Duel » ; confirmer = défaite + Elo joueur/bot | **même overlay** (humain aussi) |
 
 ---
 
@@ -298,7 +298,7 @@ l10n : FR+EN min. (idéalement 6 langues) — titres section Bots, badge, access
 - [ ] Bombes bot : stock **3**, jamais plus (comme le joueur Duel ; pas de BOMBX)
 - [ ] Fin de manche : ± Elo joueur sur `elotype` ; event CloudKit best-effort
 - [ ] CloudKit KO : manche OK, Elo joueur OK, pas de ligne bot ou ligne périmée cache
-- [ ] ☰ Accueil / abandon : overlay confirmation ; confirmer = défaite + Elo ; Annuler reprend ; pas de coordinateur GK coincé (`isInActiveMatch`)
+- [ ] Maison / abandon : overlay confirmation ; confirmer = défaite + Elo ; Annuler reprend ; pas de coordinateur GK coincé (`isInActiveMatch`)
 
 ---
 

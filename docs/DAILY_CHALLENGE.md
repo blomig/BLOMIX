@@ -1,9 +1,9 @@
 # BLOMIX — Défi du jour (graine)
 
-> **Statut** : source **9.6 / 175**. **9.5 / 174** est en vente (envoyée le 5 décembre 2026, publication automatique). **9.4 / 173** est en vente (la review du 172 a été retirée avant l’envoi du 173).  
+> **Statut** : source **9.6 / 175**, en review depuis le 10 décembre 2026 (`c82f67b6-961e-47c6-a620-ba390102b252`, publication automatique). **9.5 / 174** est en vente (envoyée le 5 décembre 2026, publication automatique). **9.4 / 173** est en vente (la review du 172 a été retirée avant l’envoi du 173).  
 > **CloudKit** : `DailyScore`, `FiveDailyScore` et `SuperDailyScore` en **Production**.  
 > **Game Center** : `dailywins_arc`, `dailywin_five`, `dailywin_super`, et `SuperMode` (record de run, en vente avec la 9.3).  
-> **Version de référence** : 9.5  
+> **Version de référence** : 9.6  
 > Voir aussi [MODE_PISTES.md](MODE_PISTES.md) § Graine du jour, [MAGIX.md](MAGIX.md), [RULES.md](RULES.md).
 
 Objectif : **tout le monde joue la même partie** ce jour-là (file, Magix, lignes). **Trois défis indépendants** : Arcade (ligne /10), Five (ligne /5, sans timer), Super (Zen, 0 bombe au départ). UX simple. Classement du **jour** à l’écran Game Over + un classement Game Center des **points podium** cumulés **par défi**.

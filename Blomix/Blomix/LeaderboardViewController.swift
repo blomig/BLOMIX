@@ -8,9 +8,319 @@
 @preconcurrency import GameKit
 import UIKit
 
-/// Présenté depuis `GameScene.showLeaderboard()` : écran in-app (fond noir) listant les meilleurs scores.
+// MARK: - Filtres de l'écran Scores
+
+private enum ScoreDoor: String, CaseIterable, Sendable {
+    case normal
+    case daily
+    case duel
+
+    var title: String {
+        switch self {
+        case .normal: return BlomixL10n.leaderboardDoorNormal
+        case .daily: return BlomixL10n.leaderboardDoorDaily
+        case .duel: return BlomixL10n.leaderboardDoorDuel
+        }
+    }
+
+    var modes: [ScoreMode] {
+        switch self {
+        case .normal: return [.arcade, .five, .zen]
+        case .daily: return [.arcade, .five, .superMode]
+        case .duel: return []
+        }
+    }
+
+    func metrics(for mode: ScoreMode) -> [ScoreMetric] {
+        switch self {
+        case .normal:
+            return mode == .arcade ? [.record, .total] : [.record]
+        case .daily:
+            return mode == .superMode ? [.podium, .record] : [.podium]
+        case .duel:
+            return [.elo]
+        }
+    }
+}
+
+private enum ScoreMode: String, Sendable {
+    case arcade, five, zen, superMode
+
+    var title: String {
+        switch self {
+        case .arcade: return BlomixL10n.leaderboardModeArcade
+        case .five: return BlomixL10n.leaderboardFiveTab
+        case .zen: return BlomixL10n.leaderboardZenTab
+        case .superMode: return BlomixL10n.leaderboardSuperTab
+        }
+    }
+}
+
+private enum ScoreMetric: String, Sendable {
+    case record, total, podium, elo
+
+    var title: String {
+        switch self {
+        case .record: return BlomixL10n.leaderboardMetricRecord
+        case .total: return BlomixL10n.leaderboardMetricTotal
+        case .podium: return BlomixL10n.leaderboardMetricPodium
+        case .elo: return BlomixL10n.leaderboardMetricElo
+        }
+    }
+
+    var allowsZone: Bool { self == .record || self == .total }
+    var allowsPeriod: Bool { self == .record }
+}
+
+private enum ScorePeriod: String, CaseIterable, Sendable {
+    case allTime, week, today
+
+    var title: String {
+        switch self {
+        case .allTime: return BlomixL10n.leaderboardPeriodAll
+        case .week: return BlomixL10n.leaderboardPeriodWeek
+        case .today: return BlomixL10n.leaderboardPeriodToday
+        }
+    }
+
+    var timeScope: GKLeaderboard.TimeScope {
+        switch self {
+        case .allTime: return .allTime
+        case .week: return .week
+        case .today: return .today
+        }
+    }
+}
+
+private struct ScoreBrowse: Equatable, Sendable {
+    var door: ScoreDoor
+    var mode: ScoreMode
+    var metric: ScoreMetric
+    var zone: BlomixScoreZone
+    var period: ScorePeriod
+
+    static func from(initialTab: LeaderboardViewController.InitialTab) -> ScoreBrowse {
+        var browse = ScoreBrowse(
+            door: .normal,
+            mode: .arcade,
+            metric: .record,
+            zone: .world,
+            period: .allTime
+        )
+        switch initialTab {
+        case .mainScore:
+            break
+        case .averageScore:
+            browse.metric = .total
+        case .zenScore:
+            browse.mode = .zen
+        case .fiveScore:
+            browse.mode = .five
+        case .superScore:
+            browse.door = .daily
+            browse.mode = .superMode
+            browse.metric = .record
+        case .elo:
+            browse.door = .duel
+            browse.metric = .elo
+        case .dailyWins:
+            browse.door = .daily
+            browse.mode = .arcade
+            browse.metric = .podium
+        case .fiveDailyWins:
+            browse.door = .daily
+            browse.mode = .five
+            browse.metric = .podium
+        case .superDailyWins:
+            browse.door = .daily
+            browse.mode = .superMode
+            browse.metric = .podium
+        }
+        browse.clamp()
+        return browse
+    }
+
+    mutating func clamp() {
+        if door == .duel {
+            metric = .elo
+            return
+        }
+        let availableModes = door.modes
+        if !availableModes.contains(mode), let first = availableModes.first {
+            mode = first
+        }
+        let availableMetrics = door.metrics(for: mode)
+        if !availableMetrics.contains(metric), let first = availableMetrics.first {
+            metric = first
+        }
+    }
+
+    var showsZone: Bool { metric.allowsZone }
+    var showsPeriod: Bool { metric.allowsPeriod }
+    var effectiveZone: BlomixScoreZone { showsZone ? zone : .world }
+    var effectivePeriod: ScorePeriod { showsPeriod ? period : .allTime }
+
+    var viewTitle: String {
+        if metric == .elo { return metric.title }
+        let zoneTitle = BlomixL10n.leaderboardZoneTitle(effectiveZone)
+        if showsZone {
+            return "\(metric.title) \(mode.title) · \(zoneTitle)"
+        }
+        return "\(metric.title) \(mode.title)"
+    }
+
+    var emptyStatus: String {
+        if showsZone, zone != .world { return BlomixL10n.leaderboardZoneEmpty }
+        return BlomixL10n.leaderboardEmpty
+    }
+
+    var boardID: String? {
+        switch metric {
+        case .record:
+            let world: String
+            switch mode {
+            case .arcade: world = ScoreManager.mainLeaderboardID
+            case .five: world = ScoreManager.fiveLeaderboardID
+            case .zen: world = ScoreManager.zenLeaderboardID
+            case .superMode: world = ScoreManager.superLeaderboardID
+            }
+            return BlomixRecordBoards.browseBoardID(
+                worldID: world,
+                zone: effectiveZone,
+                allTime: effectivePeriod == .allTime
+            )
+        case .total:
+            return effectiveZone.boardID(worldID: ScoreManager.arcadeTotalLeaderboardID)
+        case .elo:
+            return "elotype"
+        case .podium:
+            return nil
+        }
+    }
+
+    var dailyKind: BlomixDailyKind? {
+        guard metric == .podium else { return nil }
+        switch mode {
+        case .arcade: return .arcade
+        case .five: return .five
+        case .superMode: return .superDaily
+        case .zen: return nil
+        }
+    }
+
+    var podiumFallbackID: String? {
+        guard metric == .podium else { return nil }
+        switch mode {
+        case .arcade: return ScoreManager.dailyLeaderboardID
+        case .five: return ScoreManager.fiveDailyLeaderboardID
+        case .superMode: return ScoreManager.superDailyLeaderboardID
+        case .zen: return nil
+        }
+    }
+
+    func secondaryText(for score: Int) -> String {
+        switch metric {
+        case .record, .total:
+            return BlomixL10n.leaderboardPoints(score)
+        case .elo:
+            return BlomixL10n.leaderboardElo(score)
+        case .podium:
+            return BlomixL10n.dailyCareerPoints(score)
+        }
+    }
+}
+
+/// Fenêtre de rangs demandée à Game Center. 100 entrées maximum par appel.
+struct LeaderboardEntryWindow: Equatable, Sendable {
+    static let pageSize = 100
+
+    /// Rang du premier joueur affiché. Les rangs Game Center commencent à 1.
+    let startRank: Int
+    let length: Int
+
+    var range: NSRange { NSRange(location: startRank, length: length) }
+
+    /// Sans rang (`nil` ou ≤ 0) : départ au 1er. Avec un rang : fenêtre d'au plus
+    /// `pageSize` centrée dessus, calée dans 1…`total`. `nil` si le classement est vide.
+    static func centered(rank: Int?, total: Int, pageSize: Int = pageSize) -> LeaderboardEntryWindow? {
+        guard total > 0, pageSize > 0 else { return nil }
+        let length = min(pageSize, total)
+        let maxStart = max(total - length + 1, 1)
+        let start: Int
+        if let rank, rank > 0 {
+            start = min(max(rank - length / 2, 1), maxStart)
+        } else {
+            start = 1
+        }
+        return LeaderboardEntryWindow(startRank: start, length: length)
+    }
+}
+
+/// Snapshot Sendable d'une entrée Game Center. Jamais de `GKLeaderboard.Entry` hors du callback.
+private struct LeaderboardEntrySnap: Sendable {
+    let rank: Int
+    let playerName: String
+    let gamePlayerID: String
+    let teamPlayerID: String
+    let teamOrGameID: String
+    let score: Int
+    let gameCount: Int
+}
+
+private enum LeaderboardEntrySnaps {
+    static func make(from entries: [GKLeaderboard.Entry], showsGameCount: Bool) -> [LeaderboardEntrySnap] {
+        entries.map { make($0, showsGameCount: showsGameCount) }
+    }
+
+    static func make(_ entry: GKLeaderboard.Entry, showsGameCount: Bool) -> LeaderboardEntrySnap {
+        let gid = entry.player.gamePlayerID
+        let tid = entry.player.teamPlayerID
+        let ctx = Int(entry.context)
+        return LeaderboardEntrySnap(
+            rank: entry.rank,
+            playerName: entry.player.displayName,
+            gamePlayerID: gid,
+            teamPlayerID: tid,
+            teamOrGameID: tid.isEmpty ? gid : tid,
+            score: Int(entry.score),
+            gameCount: showsGameCount && ctx > 0 ? ctx : 0
+        )
+    }
+
+    /// Ajoute le joueur local s'il a un score et qu'il manque à la page, à sa place de rang.
+    static func merging(_ local: LeaderboardEntrySnap?, into page: [LeaderboardEntrySnap]) -> [LeaderboardEntrySnap] {
+        guard let local, local.score > 0 else { return page }
+        let listed = page.contains { snap in
+            if !local.teamOrGameID.isEmpty, snap.teamOrGameID == local.teamOrGameID { return true }
+            return !local.gamePlayerID.isEmpty && snap.gamePlayerID == local.gamePlayerID
+        }
+        guard !listed else { return page }
+        var merged = page
+        merged.append(local)
+        guard local.rank > 0 else { return merged }
+        merged.sort { lhs, rhs in
+            let left = lhs.rank > 0 ? lhs.rank : Int.max
+            let right = rhs.rank > 0 ? rhs.rank : Int.max
+            if left != right { return left < right }
+            return lhs.score > rhs.score
+        }
+        return merged
+    }
+}
+
+/// Évite « captured var self » dans les callbacks GameKit `@Sendable`.
+private struct WeakLeaderboardVC: @unchecked Sendable {
+    weak var value: LeaderboardViewController?
+    init(_ value: LeaderboardViewController?) { self.value = value }
+}
+
+private struct HeldLeaderboard: @unchecked Sendable {
+    let board: GKLeaderboard
+}
+
+/// Présenté depuis `GameScene.showLeaderboard()` : écran in-app listant les scores.
 @MainActor
-final class LeaderboardViewController: UIViewController, UITableViewDataSource {
+final class LeaderboardViewController: UIViewController, UITableViewDataSource, UITableViewDelegate {
     /// Onglet affiché à l'ouverture (disques de rang sur l'accueil, etc.).
     /// Même grille 4+4 que les pastilles accueil.
     enum InitialTab {
@@ -43,7 +353,7 @@ final class LeaderboardViewController: UIViewController, UITableViewDataSource {
         let teamPlayerID: String
         let score: Int
         let isLocalPlayer: Bool
-        /// Nombre de parties ayant servi au calcul (uniquement renseigné pour `.averageScore`, via `entry.context`).
+        /// Nombre de parties (total Arcade, ou contexte Elo).
         let gameCount: Int
         /// Non-nil = ligne bot (tap ≠ `GKInvite`).
         var botKind: BlomixPvPBotKind? = nil
@@ -54,83 +364,6 @@ final class LeaderboardViewController: UIViewController, UITableViewDataSource {
             return [gamePlayerID, teamPlayerID]
                 .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
                 .filter { !$0.isEmpty && $0 != "GKPlayerIDUnknown" }
-        }
-    }
-
-    /// Grille 5+4 = pastilles accueil (Arc. Moy. Zen Five Super / Duel Défi 5 Défi S Défi).
-    private enum LeaderboardKind: CaseIterable, Sendable {
-        case mainScore
-        case averageScore
-        case zenScore
-        case fiveScore
-        case superScore
-        case elo
-        case dailyWins
-        case fiveDailyWins
-        case superDailyWins
-
-        var title: String {
-            switch self {
-            case .mainScore:      return BlomixL10n.leaderboardMainTab
-            case .elo:            return BlomixL10n.leaderboardEloTab
-            case .averageScore:   return BlomixL10n.leaderboardAvgTab
-            case .zenScore:       return BlomixL10n.leaderboardZenTab
-            case .fiveScore:      return BlomixL10n.leaderboardFiveTab
-            case .superScore:     return BlomixL10n.leaderboardSuperTab
-            case .dailyWins:      return BlomixL10n.leaderboardDailyTab
-            case .fiveDailyWins:  return BlomixL10n.leaderboardFiveDailyTab
-            case .superDailyWins: return BlomixL10n.leaderboardSuperDailyTab
-            }
-        }
-
-        var subtitle: String {
-            switch self {
-            case .mainScore:      return ScoreManager.mainLeaderboardID
-            case .elo:            return "elotype"
-            case .averageScore:   return ScoreManager.averageLeaderboardID
-            case .zenScore:       return ScoreManager.zenLeaderboardID
-            case .fiveScore:      return ScoreManager.fiveLeaderboardID
-            case .superScore:     return ScoreManager.superLeaderboardID
-            case .dailyWins:      return ScoreManager.dailyLeaderboardID
-            case .fiveDailyWins:  return ScoreManager.fiveDailyLeaderboardID
-            case .superDailyWins: return ScoreManager.superDailyLeaderboardID
-            }
-        }
-
-        var leaderboardID: String {
-            switch self {
-            case .mainScore:      return ScoreManager.mainLeaderboardID
-            case .elo:            return "elotype"
-            case .averageScore:   return ScoreManager.averageLeaderboardID
-            case .zenScore:       return ScoreManager.zenLeaderboardID
-            case .fiveScore:      return ScoreManager.fiveLeaderboardID
-            case .superScore:     return ScoreManager.superLeaderboardID
-            case .dailyWins:      return ScoreManager.dailyLeaderboardID
-            case .fiveDailyWins:  return ScoreManager.fiveDailyLeaderboardID
-            case .superDailyWins: return ScoreManager.superDailyLeaderboardID
-            }
-        }
-
-        var dailyKind: BlomixDailyKind? {
-            switch self {
-            case .dailyWins:      return .arcade
-            case .fiveDailyWins:  return .five
-            case .superDailyWins: return .superDaily
-            default:              return nil
-            }
-        }
-
-        func secondaryText(for score: Int) -> String {
-            switch self {
-            case .mainScore, .zenScore, .fiveScore, .superScore:
-                return BlomixL10n.leaderboardPoints(score)
-            case .elo:
-                return BlomixL10n.leaderboardElo(score)
-            case .averageScore:
-                return BlomixL10n.leaderboardAverage(score)
-            case .dailyWins, .fiveDailyWins, .superDailyWins:
-                return BlomixL10n.dailyCareerPoints(score)
-            }
         }
     }
 
@@ -145,25 +378,31 @@ final class LeaderboardViewController: UIViewController, UITableViewDataSource {
     private let subtitleLabel = UILabel()
     private let closeButton = BlomixUIButton()
     private let tabsStack = UIStackView()
-    private let tabsRow1 = UIStackView()
-    private let tabsRow2 = UIStackView()
-    private let mainTabButton = BlomixUIButton()
-    private let eloTabButton  = BlomixUIButton()
-    private let avgTabButton  = BlomixUIButton()
-    private let zenTabButton  = BlomixUIButton()
-    private let fiveTabButton = BlomixUIButton()
-    private let superTabButton = BlomixUIButton()
-    private let dailyTabButton = BlomixUIButton()
-    private let fiveDailyTabButton = BlomixUIButton()
-    private let superDailyTabButton = BlomixUIButton()
+    private let groupRow = UIStackView()
+    private let modeRow = UIStackView()
+    private let metricRow = UIStackView()
+    private let zoneScroll = UIScrollView()
+    private let zoneRow = UIStackView()
+    private let periodRow = UIStackView()
+    private let storefrontCaption = UILabel()
     private let statusLabel = UILabel()
     private let tableView = UITableView(frame: .zero, style: .plain)
     private let spinner = BlomixPvPSearchBlocksView()
-    private var selectedLeaderboardKind: LeaderboardKind = .mainScore
+    private var browse = ScoreBrowse(
+        door: .normal,
+        mode: .arcade,
+        metric: .record,
+        zone: .world,
+        period: .allTime
+    )
 
     private var rows: [LeaderboardRow] = [] {
         didSet { tableView.reloadData() }
     }
+    /// Recale la liste sur le joueur dès que le tableau a une hauteur.
+    private var focusLocalPlayerOnNextLayout = false
+    /// Le joueur a fait défiler : on ne le ramène plus au milieu après l'arrivée des bots.
+    private var userAdjustedLeaderboardScroll = false
     /// Cache des GKPlayer de l'onglet Elo, indexés par gamePlayerID.
     /// Évite tout appel à `GKPlayer.loadPlayers(forIdentifiers:)` (source de l'erreur 5005).
     private var eloGKPlayers: [String: GKPlayer] = [:]
@@ -189,7 +428,7 @@ final class LeaderboardViewController: UIViewController, UITableViewDataSource {
         view.backgroundColor = BlomixAppearance.sceneBackground
         addAmbientBlocksBackground(density: .low)
 
-        selectedLeaderboardKind = leaderboardKind(for: initialTab)
+        browse = ScoreBrowse.from(initialTab: initialTab)
         setupUI()
         NotificationCenter.default.addObserver(
             self,
@@ -200,83 +439,71 @@ final class LeaderboardViewController: UIViewController, UITableViewDataSource {
         loadLeaderboard()
     }
 
-    @objc private func handleH2HCacheDidChange() {
-        guard selectedLeaderboardKind == .elo, !rows.isEmpty else { return }
-        applyLocalH2HCacheToEloRows(rows, scheduleCloudJudge: false)
-        tableView.reloadData()
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        focusLocalPlayerRowIfReady(forceLayout: false)
     }
 
-    private func leaderboardKind(for tab: InitialTab) -> LeaderboardKind {
-        switch tab {
-        case .mainScore:      return .mainScore
-        case .averageScore:   return .averageScore
-        case .zenScore:       return .zenScore
-        case .fiveScore:      return .fiveScore
-        case .superScore:     return .superScore
-        case .elo:            return .elo
-        case .dailyWins:      return .dailyWins
-        case .fiveDailyWins:  return .fiveDailyWins
-        case .superDailyWins: return .superDailyWins
-        }
+    @objc private func handleH2HCacheDidChange() {
+        guard browse.metric == .elo, !rows.isEmpty else { return }
+        applyLocalH2HCacheToEloRows(rows, scheduleCloudJudge: false)
+        tableView.reloadData()
     }
 
     private func setupUI() {
         view.addSubview(titleView)
 
-        subtitleLabel.text = BlomixL10n.leaderboardSubtitle
+        subtitleLabel.text = browse.viewTitle
         subtitleLabel.textColor = BlomixAppearance.secondaryText
         subtitleLabel.font = FontTheme.gameFont(size: 13, fallbackWeight: .medium)
+        subtitleLabel.numberOfLines = 2
         subtitleLabel.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(subtitleLabel)
 
         tabsStack.axis = .vertical
         tabsStack.spacing = 6
-        tabsStack.distribution = .fillEqually
+        tabsStack.distribution = .fill
+        tabsStack.alignment = .fill
         tabsStack.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(tabsStack)
 
-        [tabsRow1, tabsRow2].forEach { row in
+        [groupRow, modeRow, metricRow, periodRow].forEach { row in
             row.axis = .horizontal
             row.spacing = 6
             row.distribution = .fillEqually
             row.translatesAutoresizingMaskIntoConstraints = false
-            tabsStack.addArrangedSubview(row)
         }
-
-        mainTabButton.setTitle(BlomixL10n.leaderboardMainTab, for: .normal)
-        avgTabButton.setTitle(BlomixL10n.leaderboardAvgTab,  for: .normal)
-        zenTabButton.setTitle(BlomixL10n.leaderboardZenTab,  for: .normal)
-        fiveTabButton.setTitle(BlomixL10n.leaderboardFiveTab, for: .normal)
-        superTabButton.setTitle(BlomixL10n.leaderboardSuperTab, for: .normal)
-        eloTabButton.setTitle(BlomixL10n.leaderboardEloTab,  for: .normal)
-        dailyTabButton.setTitle(BlomixL10n.leaderboardDailyTab, for: .normal)
-        fiveDailyTabButton.setTitle(BlomixL10n.leaderboardFiveDailyTab, for: .normal)
-        superDailyTabButton.setTitle(BlomixL10n.leaderboardSuperDailyTab, for: .normal)
-        [mainTabButton, avgTabButton, zenTabButton, fiveTabButton, superTabButton, eloTabButton, dailyTabButton, fiveDailyTabButton, superDailyTabButton].forEach {
-            BlomixUIDestinationButtonStyle.applyNavigationButtonStyle(to: $0)
-            BlomixUIDestinationButtonStyle.applyContentInsets(UIEdgeInsets(top: 10, left: 4, bottom: 10, right: 4), to: $0)
-            $0.titleLabel?.adjustsFontSizeToFitWidth = true
-            $0.titleLabel?.minimumScaleFactor = 0.6
-            $0.titleLabel?.lineBreakMode = .byClipping
-        }
-        mainTabButton.addTarget(self, action: #selector(mainTabTapped), for: .touchUpInside)
-        avgTabButton.addTarget(self,  action: #selector(avgTabTapped),  for: .touchUpInside)
-        zenTabButton.addTarget(self,  action: #selector(zenTabTapped),  for: .touchUpInside)
-        fiveTabButton.addTarget(self, action: #selector(fiveTabTapped), for: .touchUpInside)
-        superTabButton.addTarget(self, action: #selector(superTabTapped), for: .touchUpInside)
-        eloTabButton.addTarget(self,  action: #selector(eloTabTapped),  for: .touchUpInside)
-        dailyTabButton.addTarget(self, action: #selector(dailyTabTapped), for: .touchUpInside)
-        fiveDailyTabButton.addTarget(self, action: #selector(fiveDailyTabTapped), for: .touchUpInside)
-        superDailyTabButton.addTarget(self, action: #selector(superDailyTabTapped), for: .touchUpInside)
-        tabsRow1.addArrangedSubview(mainTabButton)
-        tabsRow1.addArrangedSubview(avgTabButton)
-        tabsRow1.addArrangedSubview(zenTabButton)
-        tabsRow1.addArrangedSubview(fiveTabButton)
-        tabsRow1.addArrangedSubview(superTabButton)
-        tabsRow2.addArrangedSubview(eloTabButton)
-        tabsRow2.addArrangedSubview(dailyTabButton)
-        tabsRow2.addArrangedSubview(fiveDailyTabButton)
-        tabsRow2.addArrangedSubview(superDailyTabButton)
+        zoneScroll.showsHorizontalScrollIndicator = false
+        zoneScroll.translatesAutoresizingMaskIntoConstraints = false
+        zoneRow.axis = .horizontal
+        zoneRow.spacing = 6
+        zoneRow.alignment = .fill
+        zoneRow.translatesAutoresizingMaskIntoConstraints = false
+        zoneScroll.addSubview(zoneRow)
+        storefrontCaption.text = BlomixL10n.leaderboardStorefrontCaption
+        storefrontCaption.textColor = BlomixAppearance.tertiaryText
+        storefrontCaption.font = FontTheme.gameFont(size: 11, fallbackWeight: .regular)
+        storefrontCaption.textAlignment = .center
+        storefrontCaption.numberOfLines = 1
+        tabsStack.addArrangedSubview(groupRow)
+        tabsStack.addArrangedSubview(modeRow)
+        tabsStack.addArrangedSubview(metricRow)
+        tabsStack.addArrangedSubview(zoneScroll)
+        tabsStack.addArrangedSubview(storefrontCaption)
+        tabsStack.addArrangedSubview(periodRow)
+        NSLayoutConstraint.activate([
+            groupRow.heightAnchor.constraint(equalToConstant: 34),
+            modeRow.heightAnchor.constraint(equalToConstant: 34),
+            metricRow.heightAnchor.constraint(equalToConstant: 34),
+            periodRow.heightAnchor.constraint(equalToConstant: 32),
+            zoneScroll.heightAnchor.constraint(equalToConstant: 36),
+            zoneRow.topAnchor.constraint(equalTo: zoneScroll.contentLayoutGuide.topAnchor),
+            zoneRow.bottomAnchor.constraint(equalTo: zoneScroll.contentLayoutGuide.bottomAnchor),
+            zoneRow.leadingAnchor.constraint(equalTo: zoneScroll.contentLayoutGuide.leadingAnchor),
+            zoneRow.trailingAnchor.constraint(equalTo: zoneScroll.contentLayoutGuide.trailingAnchor),
+            zoneRow.heightAnchor.constraint(equalTo: zoneScroll.frameLayoutGuide.heightAnchor),
+        ])
+        rebuildFilterChips()
 
         closeButton.setTitle(BlomixL10n.close, for: .normal)
         BlomixUIDestinationButtonStyle.applyNavigationButtonStyle(to: closeButton)
@@ -295,6 +522,7 @@ final class LeaderboardViewController: UIViewController, UITableViewDataSource {
         tableView.backgroundColor = .clear
         tableView.separatorColor = UIColor(white: 0.2, alpha: 1)
         tableView.dataSource = self
+        tableView.delegate = self
         tableView.register(UITableViewCell.self, forCellReuseIdentifier: "LeaderboardCell")
         tableView.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(tableView)
@@ -373,8 +601,6 @@ final class LeaderboardViewController: UIViewController, UITableViewDataSource {
             cancelInviteBtn.trailingAnchor.constraint(equalTo: inviteOverlay.safeAreaLayoutGuide.trailingAnchor, constant: -16),
         ])
 
-        updateSelectedLeaderboardUI()
-
         NSLayoutConstraint.activate([
             closeButton.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 8),
             closeButton.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -16),
@@ -385,6 +611,7 @@ final class LeaderboardViewController: UIViewController, UITableViewDataSource {
 
             subtitleLabel.topAnchor.constraint(equalTo: titleView.bottomAnchor, constant: 4),
             subtitleLabel.leadingAnchor.constraint(equalTo: titleView.leadingAnchor),
+            subtitleLabel.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
 
             tabsStack.topAnchor.constraint(equalTo: subtitleLabel.bottomAnchor, constant: 14),
             tabsStack.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
@@ -411,70 +638,99 @@ final class LeaderboardViewController: UIViewController, UITableViewDataSource {
         }
     }
 
-    @objc private func mainTabTapped() {
-        switchToLeaderboard(.mainScore)
+    private func rebuildFilterChips() {
+        fill(groupRow, with: ScoreDoor.allCases.map { door in
+            makeTextChip(title: door.title, identifier: "door.\(door.rawValue)", selected: browse.door == door)
+        })
+        let modes = browse.door.modes
+        modeRow.isHidden = modes.isEmpty
+        fill(modeRow, with: modes.map { mode in
+            makeTextChip(title: mode.title, identifier: "mode.\(mode.rawValue)", selected: browse.mode == mode)
+        })
+        let metrics = browse.door.metrics(for: browse.mode)
+        metricRow.isHidden = metrics.isEmpty
+        fill(metricRow, with: metrics.map { metric in
+            makeTextChip(title: metric.title, identifier: "metric.\(metric.rawValue)", selected: browse.metric == metric)
+        })
+        zoneScroll.isHidden = !browse.showsZone
+        storefrontCaption.isHidden = !browse.showsZone
+        fill(zoneRow, with: BlomixScoreZone.allCases.map { zone in
+            makeZoneChip(zone, selected: browse.zone == zone)
+        })
+        periodRow.isHidden = !browse.showsPeriod
+        fill(periodRow, with: ScorePeriod.allCases.map { period in
+            makeTextChip(title: period.title, identifier: "period.\(period.rawValue)", selected: browse.period == period)
+        })
+        subtitleLabel.text = browse.viewTitle
     }
 
-    @objc private func eloTabTapped() {
-        switchToLeaderboard(.elo)
+    private func fill(_ stack: UIStackView, with views: [UIView]) {
+        stack.arrangedSubviews.forEach { view in
+            stack.removeArrangedSubview(view)
+            view.removeFromSuperview()
+        }
+        views.forEach { stack.addArrangedSubview($0) }
     }
 
-    @objc private func avgTabTapped() {
-        switchToLeaderboard(.averageScore)
-    }
-
-    @objc private func zenTabTapped() {
-        switchToLeaderboard(.zenScore)
-    }
-
-    @objc private func fiveTabTapped() {
-        switchToLeaderboard(.fiveScore)
-    }
-
-    @objc private func superTabTapped() {
-        switchToLeaderboard(.superScore)
-    }
-
-    @objc private func dailyTabTapped() {
-        switchToLeaderboard(.dailyWins)
-    }
-
-    @objc private func fiveDailyTabTapped() {
-        switchToLeaderboard(.fiveDailyWins)
-    }
-
-    @objc private func superDailyTabTapped() {
-        switchToLeaderboard(.superDailyWins)
-    }
-
-    private func switchToLeaderboard(_ kind: LeaderboardKind) {
-        guard selectedLeaderboardKind != kind else { return }
-        selectedLeaderboardKind = kind
-        rows = []
-        eloGKPlayers = [:]
-        updateSelectedLeaderboardUI()
-        loadLeaderboard()
-    }
-
-    private func updateSelectedLeaderboardUI() {
-        subtitleLabel.text = selectedLeaderboardKind.subtitle
-        applyTabSelectionStyle(button: mainTabButton, selected: selectedLeaderboardKind == .mainScore)
-        applyTabSelectionStyle(button: avgTabButton,  selected: selectedLeaderboardKind == .averageScore)
-        applyTabSelectionStyle(button: zenTabButton,  selected: selectedLeaderboardKind == .zenScore)
-        applyTabSelectionStyle(button: fiveTabButton, selected: selectedLeaderboardKind == .fiveScore)
-        applyTabSelectionStyle(button: superTabButton, selected: selectedLeaderboardKind == .superScore)
-        applyTabSelectionStyle(button: eloTabButton,  selected: selectedLeaderboardKind == .elo)
-        applyTabSelectionStyle(button: dailyTabButton, selected: selectedLeaderboardKind == .dailyWins)
-        applyTabSelectionStyle(button: fiveDailyTabButton, selected: selectedLeaderboardKind == .fiveDailyWins)
-        applyTabSelectionStyle(button: superDailyTabButton, selected: selectedLeaderboardKind == .superDailyWins)
-    }
-
-    private func applyTabSelectionStyle(button: UIButton, selected: Bool) {
-        BlomixUIDestinationButtonStyle.applyNavigationButtonStyle(to: button)
+    private func makeTextChip(title: String, identifier: String, selected: Bool) -> BlomixUIButton {
+        let button = BlomixUIButton(type: .system)
+        button.setTitle(title, for: .normal)
+        button.accessibilityIdentifier = identifier
+        BlomixUIDestinationButtonStyle.apply(to: button, fontSize: 14, weight: .semibold)
+        BlomixUIDestinationButtonStyle.applyContentInsets(UIEdgeInsets(top: 4, left: 6, bottom: 4, right: 6), to: button)
         BlomixUIDestinationButtonStyle.applySelectionChrome(to: button, selected: selected)
         button.titleLabel?.adjustsFontSizeToFitWidth = true
-        button.titleLabel?.minimumScaleFactor = 0.6
+        button.titleLabel?.minimumScaleFactor = 0.65
         button.titleLabel?.lineBreakMode = .byClipping
+        button.addTarget(self, action: #selector(filterChipTapped(_:)), for: .touchUpInside)
+        return button
+    }
+
+    private func makeZoneChip(_ zone: BlomixScoreZone, selected: Bool) -> BlomixUIButton {
+        let button = BlomixUIButton(type: .system)
+        button.setImage(zone.templateIcon(), for: .normal)
+        button.accessibilityLabel = BlomixL10n.leaderboardZoneTitle(zone)
+        button.accessibilityIdentifier = "zone.\(zone.rawValue)"
+        BlomixUIDestinationButtonStyle.apply(to: button, fontSize: 13, weight: .semibold, cornerRadius: 8)
+        BlomixUIDestinationButtonStyle.applySelectionChrome(to: button, selected: selected)
+        button.widthAnchor.constraint(equalToConstant: 40).isActive = true
+        button.addTarget(self, action: #selector(filterChipTapped(_:)), for: .touchUpInside)
+        return button
+    }
+
+    @objc private func filterChipTapped(_ sender: UIButton) {
+        guard let id = sender.accessibilityIdentifier else { return }
+        let parts = id.split(separator: ".", maxSplits: 1).map(String.init)
+        guard parts.count == 2 else { return }
+        var next = browse
+        switch parts[0] {
+        case "door":
+            guard let door = ScoreDoor(rawValue: parts[1]) else { return }
+            next.door = door
+            next.clamp()
+        case "mode":
+            guard let mode = ScoreMode(rawValue: parts[1]) else { return }
+            next.mode = mode
+            next.clamp()
+        case "metric":
+            guard let metric = ScoreMetric(rawValue: parts[1]) else { return }
+            next.metric = metric
+            next.clamp()
+        case "zone":
+            guard let zone = BlomixScoreZone(rawValue: parts[1]) else { return }
+            next.zone = zone
+        case "period":
+            guard let period = ScorePeriod(rawValue: parts[1]) else { return }
+            next.period = period
+        default:
+            return
+        }
+        guard next != browse else { return }
+        browse = next
+        rows = []
+        eloGKPlayers = [:]
+        rebuildFilterChips()
+        loadLeaderboard()
     }
 
     private func setLoading(_ loading: Bool) {
@@ -490,6 +746,8 @@ final class LeaderboardViewController: UIViewController, UITableViewDataSource {
     }
 
     private func loadLeaderboard() {
+        focusLocalPlayerOnNextLayout = false
+        userAdjustedLeaderboardScroll = false
         guard GKLocalPlayer.local.isAuthenticated else {
             statusLabel.text = BlomixL10n.leaderboardGcSignIn
             rows = []
@@ -497,41 +755,48 @@ final class LeaderboardViewController: UIViewController, UITableViewDataSource {
         }
 
         setLoading(true)
-        let selectedKind = selectedLeaderboardKind
+        let token = browse
 
         // Elo : multi-pages (le top 100 est saturé de 800/0 qui poussent les Elo < 800 hors fenêtre).
-        if selectedKind == .elo {
+        if token.metric == .elo {
             Task { @MainActor [weak self] in
-                await self?.loadEloLeaderboardMultiPage()
+                await self?.loadEloLeaderboardMultiPage(token: token)
             }
             return
         }
 
         // Défi Arcade / Five / Super : carrière podium CloudKit (2e/3e visibles sans ouvrir l’app le lendemain).
-        if let dailyKind = selectedKind.dailyKind {
+        if let dailyKind = token.dailyKind {
             Task { @MainActor [weak self] in
-                await self?.loadDailyCareerLeaderboard(kind: dailyKind)
+                await self?.loadDailyCareerLeaderboard(kind: dailyKind, token: token)
             }
             return
         }
 
-        loadLeaderboardEntries(for: selectedKind)
+        guard let boardID = token.boardID else {
+            setLoading(false)
+            statusLabel.text = BlomixL10n.leaderboardNotFound
+            rows = []
+            return
+        }
+        loadLeaderboardEntries(boardID: boardID, token: token)
     }
 
     /// Podiums clos agrégés (`DailyScore` / `FiveDailyScore` / `SuperDailyScore`) — lecture seule.
-    private func loadDailyCareerLeaderboard(kind: BlomixDailyKind) async {
-        let expected: LeaderboardKind
-        switch kind {
-        case .arcade: expected = .dailyWins
-        case .five: expected = .fiveDailyWins
-        case .superDaily: expected = .superDailyWins
-        }
+    private func loadDailyCareerLeaderboard(kind: BlomixDailyKind, token: ScoreBrowse) async {
         let localID = GKLocalPlayer.local.gamePlayerID
         switch await BlomixDailyChallenge.service(kind).fetchCareerStandings() {
         case .unavailable:
-            loadLeaderboardEntries(for: expected)
+            if let fallback = token.podiumFallbackID {
+                loadLeaderboardEntries(boardID: fallback, token: token)
+            } else {
+                guard browse == token else { return }
+                setLoading(false)
+                statusLabel.text = BlomixL10n.leaderboardNotFound
+                rows = []
+            }
         case .loaded(let entries):
-            guard selectedLeaderboardKind == expected else { return }
+            guard browse == token else { return }
             let rows: [LeaderboardRow] = entries.map { e in
                 LeaderboardRow(
                     rank: BlomixDailyChallenge.denseCareerRank(of: e.gamePlayerID, in: entries) ?? 0,
@@ -546,9 +811,8 @@ final class LeaderboardViewController: UIViewController, UITableViewDataSource {
             }
             setLoading(false)
             self.rows = rows
-            statusLabel.text = rows.isEmpty
-                ? BlomixL10n.leaderboardEmpty
-                : BlomixL10n.leaderboardTopCount(rows.count)
+            statusLabel.text = loadedStatus(for: rows, token: token)
+            applyLeaderboardFocus(to: rows)
         }
     }
 
@@ -558,8 +822,10 @@ final class LeaderboardViewController: UIViewController, UITableViewDataSource {
     private static let eloPageSize = 100
     private static let eloMaxPages = 5
 
-    private func loadEloLeaderboardMultiPage() async {
-        let boardID = LeaderboardKind.elo.leaderboardID
+    private func loadEloLeaderboardMultiPage(token: ScoreBrowse) async {
+        let boardID = token.boardID ?? "elotype"
+        let playerScope: GKLeaderboard.PlayerScope = .global
+        let pageLimit = Self.eloMaxPages
         let eloStartRating = BlomixEloManager.shared.defaultRating
         let localPlayer = GKLocalPlayer.local
         let localStableID = localPlayer.teamPlayerID.isEmpty ? localPlayer.gamePlayerID : localPlayer.teamPlayerID
@@ -605,12 +871,12 @@ final class LeaderboardViewController: UIViewController, UITableViewDataSource {
             var playerMap: [String: GKPlayer] = [:]
             var seenIDs = Set<String>()
 
-            for page in 0..<Self.eloMaxPages {
+            for page in 0..<pageLimit {
                 let startRank = 1 + page * Self.eloPageSize
                 // Conversion Entry → snapshot **dans** le callback GK (évite data race Sendable).
                 let pageBundle: PageBundle = await withCheckedContinuation { cont in
                     boardBox.board.loadEntries(
-                        for: .global,
+                        for: playerScope,
                         timeScope: .allTime,
                         range: NSRange(location: startRank, length: Self.eloPageSize)
                     ) { _, rankedEntries, _, _ in
@@ -757,17 +1023,18 @@ final class LeaderboardViewController: UIViewController, UITableViewDataSource {
 
             print("[Elo LB] final UI rows=\(rows.count) scores=\(rows.map(\.score))")
 
-            guard selectedLeaderboardKind == .elo else { return }
+            guard browse == token else { return }
             eloGKPlayers = playerMap
             applyLocalH2HCacheToEloRows(rows, scheduleCloudJudge: true)
             setLoading(false)
             self.rows = rows
-            statusLabel.text = rows.isEmpty
-                ? BlomixL10n.leaderboardEmpty
-                : BlomixL10n.leaderboardTopCount(rows.count)
-            await mergeBotRowsIntoEloIfPossible()
+            statusLabel.text = loadedStatus(for: rows, token: token)
+            applyLeaderboardFocus(to: rows)
+            await mergeBotRowsIntoEloIfPossible(token: token)
+            guard browse == token, !userAdjustedLeaderboardScroll else { return }
+            applyLeaderboardFocus(to: self.rows)
         } catch {
-            guard selectedLeaderboardKind == .elo else { return }
+            guard browse == token else { return }
             setLoading(false)
             statusLabel.text = BlomixL10n.leaderboardLoadError(error.localizedDescription)
             rows = []
@@ -776,14 +1043,14 @@ final class LeaderboardViewController: UIViewController, UITableViewDataSource {
     }
 
     /// Fusionne tous les bots par rating. Échec CloudKit sans cache → liste humaine inchangée.
-    private func mergeBotRowsIntoEloIfPossible() async {
-        guard selectedLeaderboardKind == .elo else { return }
+    private func mergeBotRowsIntoEloIfPossible(token: ScoreBrowse) async {
+        guard browse == token, token.metric == .elo else { return }
         var profiles = BlomixPvPBotEloStore.shared.cachedProfilesIfAny()
         if let fresh = await BlomixPvPBotEloStore.shared.refreshFromCloudBestEffort() {
             profiles = fresh
         }
         guard !profiles.isEmpty else { return }
-        guard selectedLeaderboardKind == .elo else { return }
+        guard browse == token, token.metric == .elo else { return }
 
         var merged = rows.filter { $0.botKind == nil }
         for kind in BlomixPvPBotKind.allCases {
@@ -817,136 +1084,247 @@ final class LeaderboardViewController: UIViewController, UITableViewDataSource {
         }
         applyLocalH2HCacheToEloRows(merged, scheduleCloudJudge: false)
         rows = merged
-        statusLabel.text = BlomixL10n.leaderboardTopCount(merged.count)
+        statusLabel.text = loadedStatus(for: merged, token: token)
     }
 
-    private func loadLeaderboardEntries(for selectedKind: LeaderboardKind) {
-        // Valeurs MainActor lues *avant* les callbacks non-isolés GameKit.
-        let boardID = selectedKind.leaderboardID
-        let localAvgGameCount = selectedKind == .averageScore ? ScoreManager.shared.localGameCount() : 0
-        let localPlayer = GKLocalPlayer.local
-        let localStableID = localPlayer.teamPlayerID.isEmpty ? localPlayer.gamePlayerID : localPlayer.teamPlayerID
-
-        // ObjectIdentifier stable pour éviter « captured var self » dans les callbacks GK @Sendable.
-        struct WeakVC: @unchecked Sendable {
-            weak var value: LeaderboardViewController?
-            init(_ value: LeaderboardViewController?) { self.value = value }
+    /// « Top N » quand la page part du 1er. Sinon la plage de rangs réellement affichée.
+    private func loadedStatus(for rows: [LeaderboardRow], token: ScoreBrowse) -> String {
+        if rows.isEmpty { return token.emptyStatus }
+        let others = rows.filter { !$0.isLocalPlayer }
+        if others.isEmpty, token.showsZone, token.zone != .world {
+            return BlomixL10n.leaderboardZoneEmpty
         }
-        let weakVC = WeakVC(self)
+        let ranks = rows.map(\.rank).filter { $0 > 0 }
+        if let first = ranks.min(), let last = ranks.max(), first > 1 {
+            return BlomixL10n.leaderboardRankWindow(from: first, to: last)
+        }
+        return BlomixL10n.leaderboardTopCount(rows.count)
+    }
+
+    /// Centre le joueur s'il a un score. Sinon la liste reste en haut.
+    private func applyLeaderboardFocus(to rows: [LeaderboardRow]) {
+        let focus = rows.contains { $0.isLocalPlayer && $0.score > 0 }
+        focusLocalPlayerOnNextLayout = focus
+        if focus {
+            focusLocalPlayerRowIfReady(forceLayout: true)
+        } else if tableView.contentOffset.y != 0 {
+            tableView.setContentOffset(.zero, animated: false)
+        }
+    }
+
+    private func focusLocalPlayerRowIfReady(forceLayout: Bool) {
+        guard focusLocalPlayerOnNextLayout, !rows.isEmpty else { return }
+        guard let index = rows.firstIndex(where: { $0.isLocalPlayer && $0.score > 0 }) else {
+            focusLocalPlayerOnNextLayout = false
+            return
+        }
+        if forceLayout {
+            tableView.layoutIfNeeded()
+        }
+        guard tableView.bounds.height > 1, tableView.numberOfRows(inSection: 0) > index else { return }
+        focusLocalPlayerOnNextLayout = false
+        tableView.scrollToRow(at: IndexPath(row: index, section: 0), at: .middle, animated: false)
+    }
+
+    private func showLeaderboardFailure(_ status: String) {
+        focusLocalPlayerOnNextLayout = false
+        setLoading(false)
+        statusLabel.text = status
+        rows = []
+    }
+
+    private func makeRows(
+        from snaps: [LeaderboardEntrySnap],
+        showsGameCount: Bool,
+        localAvgGameCount: Int,
+        localGameID: String,
+        localStableID: String
+    ) -> [LeaderboardRow] {
+        snaps.map { snap in
+            let isLocal = snap.teamOrGameID == localStableID
+                || (!snap.gamePlayerID.isEmpty && snap.gamePlayerID == localGameID)
+            let count: Int
+            if showsGameCount, snap.gameCount == 0, isLocal {
+                count = localAvgGameCount
+            } else {
+                count = snap.gameCount
+            }
+            return LeaderboardRow(
+                rank: snap.rank,
+                playerName: snap.playerName,
+                gamePlayerID: snap.gamePlayerID,
+                teamPlayerID: snap.teamPlayerID,
+                score: snap.score,
+                isLocalPlayer: isLocal,
+                gameCount: count
+            )
+        }
+    }
+
+    private func publishEntrySnaps(
+        _ snaps: [LeaderboardEntrySnap],
+        token: ScoreBrowse,
+        showsGameCount: Bool,
+        localAvgGameCount: Int,
+        localGameID: String,
+        localStableID: String
+    ) {
+        guard browse == token else { return }
+        let mapped = makeRows(
+            from: snaps,
+            showsGameCount: showsGameCount,
+            localAvgGameCount: localAvgGameCount,
+            localGameID: localGameID,
+            localStableID: localStableID
+        )
+        setLoading(false)
+        statusLabel.text = loadedStatus(for: mapped, token: token)
+        rows = mapped
+        applyLeaderboardFocus(to: mapped)
+    }
+
+    private func loadLeaderboardEntries(boardID: String, token: ScoreBrowse) {
+        // Valeurs MainActor lues *avant* les callbacks non-isolés GameKit.
+        let showsGameCount = token.metric == .total
+        let playerScope: GKLeaderboard.PlayerScope = .global
+        let timeScope = token.effectivePeriod.timeScope
+        let localAvgGameCount = showsGameCount ? ScoreManager.shared.localGameCount() : 0
+        let localPlayer = GKLocalPlayer.local
+        let localGameID = localPlayer.gamePlayerID
+        let localStableID = localPlayer.teamPlayerID.isEmpty ? localGameID : localPlayer.teamPlayerID
+
+        let weakVC = WeakLeaderboardVC(self)
 
         GKLeaderboard.loadLeaderboards(IDs: [boardID]) { leaderboards, error in
             if let error {
                 let message = error.localizedDescription
                 Task { @MainActor in
-                    guard let vc = weakVC.value else { return }
-                    guard vc.selectedLeaderboardKind == selectedKind else { return }
-                    vc.setLoading(false)
-                    vc.statusLabel.text = BlomixL10n.leaderboardGcError(message)
-                    vc.rows = []
+                    guard let vc = weakVC.value, vc.browse == token else { return }
+                    vc.showLeaderboardFailure(BlomixL10n.leaderboardGcError(message))
                 }
                 return
             }
 
             guard let leaderboard = leaderboards?.first else {
                 Task { @MainActor in
-                    guard let vc = weakVC.value else { return }
-                    guard vc.selectedLeaderboardKind == selectedKind else { return }
-                    vc.setLoading(false)
-                    vc.statusLabel.text = BlomixL10n.leaderboardNotFound
-                    vc.rows = []
+                    guard let vc = weakVC.value, vc.browse == token else { return }
+                    vc.showLeaderboardFailure(BlomixL10n.leaderboardNotFound)
                 }
                 return
             }
 
-            struct LeaderboardBox: @unchecked Sendable { let board: GKLeaderboard }
-            let boardBox = LeaderboardBox(board: leaderboard)
-
+            let boardBox = HeldLeaderboard(board: leaderboard)
+            // Le premier appel donne le rang local même s'il est hors du top 100.
             boardBox.board.loadEntries(
-                for: .global,
-                timeScope: .allTime,
-                range: NSRange(location: 1, length: 100)
-            ) { _, rankedEntries, _, loadError in
+                for: playerScope,
+                timeScope: timeScope,
+                range: NSRange(location: 1, length: LeaderboardEntryWindow.pageSize)
+            ) { localEntry, rankedEntries, totalPlayerCount, loadError in
                 if let loadError {
                     let message = loadError.localizedDescription
                     Task { @MainActor in
-                        guard let vc = weakVC.value else { return }
-                        guard vc.selectedLeaderboardKind == selectedKind else { return }
-                        vc.setLoading(false)
-                        vc.statusLabel.text = BlomixL10n.leaderboardLoadError(message)
-                        vc.rows = []
+                        guard let vc = weakVC.value, vc.browse == token else { return }
+                        vc.showLeaderboardFailure(BlomixL10n.leaderboardLoadError(message))
                     }
                     return
                 }
 
-                // Snapshot Sendable dans le callback (pas de [GKLeaderboard.Entry] hors du callback).
-                struct RowSnap: Sendable {
-                    let rank: Int
-                    let playerName: String
-                    let gamePlayerID: String
-                    let teamPlayerID: String
-                    let teamOrGameID: String
-                    let score: Int
-                    let gameCount: Int
-                }
-                let raw = rankedEntries ?? []
-                let snaps: [RowSnap] = raw.map { entry in
-                    let gid = entry.player.gamePlayerID
-                    let tid = entry.player.teamPlayerID
-                    let teamOrGame = tid.isEmpty ? gid : tid
-                    let ctx = Int(entry.context)
-                    let gameCount: Int
-                    if selectedKind == .averageScore {
-                        gameCount = ctx > 0 ? ctx : 0
-                    } else {
-                        gameCount = 0
-                    }
-                    return RowSnap(
-                        rank: entry.rank,
-                        playerName: entry.player.displayName,
-                        gamePlayerID: gid,
-                        teamPlayerID: tid,
-                        teamOrGameID: teamOrGame,
-                        score: Int(entry.score),
-                        gameCount: gameCount
-                    )
-                }
-
+                let page = LeaderboardEntrySnaps.make(from: rankedEntries ?? [], showsGameCount: showsGameCount)
+                let local = localEntry.map { LeaderboardEntrySnaps.make($0, showsGameCount: showsGameCount) }
                 Task { @MainActor in
                     guard let vc = weakVC.value else { return }
-                    guard vc.selectedLeaderboardKind == selectedKind else { return }
-                    let mapped: [LeaderboardRow] = snaps.map { snap in
-                        let isLocal = snap.teamOrGameID == localStableID
-                        let count: Int
-                        if selectedKind == .averageScore {
-                            if snap.gameCount > 0 {
-                                count = snap.gameCount
-                            } else if isLocal {
-                                count = localAvgGameCount
-                            } else {
-                                count = 0
-                            }
-                        } else {
-                            count = snap.gameCount
-                        }
-                        return LeaderboardRow(
-                            rank: snap.rank,
-                            playerName: snap.playerName,
-                            gamePlayerID: snap.gamePlayerID,
-                            teamPlayerID: snap.teamPlayerID,
-                            score: snap.score,
-                            isLocalPlayer: isLocal,
-                            gameCount: count
-                        )
-                    }
-                    if selectedKind == .elo {
-                        vc.applyLocalH2HCacheToEloRows(mapped, scheduleCloudJudge: true)
-                    }
-                    vc.setLoading(false)
-                    vc.rows = mapped
-                    vc.statusLabel.text = mapped.isEmpty
-                        ? BlomixL10n.leaderboardEmpty
-                        : BlomixL10n.leaderboardTopCount(mapped.count)
+                    vc.presentCenteredEntries(
+                        board: boardBox,
+                        playerScope: playerScope,
+                        timeScope: timeScope,
+                        firstPage: page,
+                        local: local,
+                        totalPlayerCount: totalPlayerCount,
+                        token: token,
+                        showsGameCount: showsGameCount,
+                        localAvgGameCount: localAvgGameCount,
+                        localGameID: localGameID,
+                        localStableID: localStableID,
+                        weakVC: weakVC
+                    )
                 }
+            }
+        }
+    }
+
+    /// Affiche la page 1 si elle contient déjà le joueur au milieu, sinon recharge la fenêtre centrée.
+    private func presentCenteredEntries(
+        board: HeldLeaderboard,
+        playerScope: GKLeaderboard.PlayerScope,
+        timeScope: GKLeaderboard.TimeScope,
+        firstPage: [LeaderboardEntrySnap],
+        local: LeaderboardEntrySnap?,
+        totalPlayerCount: Int,
+        token: ScoreBrowse,
+        showsGameCount: Bool,
+        localAvgGameCount: Int,
+        localGameID: String,
+        localStableID: String,
+        weakVC: WeakLeaderboardVC
+    ) {
+        guard browse == token else { return }
+        let localRank = (local?.score ?? 0) > 0 ? local?.rank : nil
+        let total = max(totalPlayerCount, firstPage.count, (local?.score ?? 0) > 0 ? 1 : 0)
+        guard let window = LeaderboardEntryWindow.centered(
+            rank: localRank,
+            total: total,
+            pageSize: LeaderboardEntryWindow.pageSize
+        ) else {
+            publishEntrySnaps(
+                [],
+                token: token,
+                showsGameCount: showsGameCount,
+                localAvgGameCount: localAvgGameCount,
+                localGameID: localGameID,
+                localStableID: localStableID
+            )
+            return
+        }
+
+        let publishFirstPage = {
+            self.publishEntrySnaps(
+                LeaderboardEntrySnaps.merging(local, into: firstPage),
+                token: token,
+                showsGameCount: showsGameCount,
+                localAvgGameCount: localAvgGameCount,
+                localGameID: localGameID,
+                localStableID: localStableID
+            )
+        }
+        guard window.startRank > 1 else {
+            publishFirstPage()
+            return
+        }
+
+        board.board.loadEntries(
+            for: playerScope,
+            timeScope: timeScope,
+            range: window.range
+        ) { localEntry, rankedEntries, _, loadError in
+            let fallback = LeaderboardEntrySnaps.merging(local, into: firstPage)
+            let page: [LeaderboardEntrySnap]
+            if loadError != nil {
+                page = fallback
+            } else {
+                let loaded = LeaderboardEntrySnaps.make(from: rankedEntries ?? [], showsGameCount: showsGameCount)
+                let kept = localEntry.map { LeaderboardEntrySnaps.make($0, showsGameCount: showsGameCount) } ?? local
+                page = loaded.isEmpty ? fallback : LeaderboardEntrySnaps.merging(kept, into: loaded)
+            }
+            Task { @MainActor in
+                guard let vc = weakVC.value else { return }
+                vc.publishEntrySnaps(
+                    page,
+                    token: token,
+                    showsGameCount: showsGameCount,
+                    localAvgGameCount: localAvgGameCount,
+                    localGameID: localGameID,
+                    localStableID: localStableID
+                )
             }
         }
     }
@@ -968,6 +1346,16 @@ final class LeaderboardViewController: UIViewController, UITableViewDataSource {
 
     // MARK: - UITableViewDataSource
 
+    func scrollViewWillBeginDragging(_ scrollView: UIScrollView) {
+        userAdjustedLeaderboardScroll = true
+        focusLocalPlayerOnNextLayout = false
+    }
+
+    func scrollViewDidScrollToTop(_ scrollView: UIScrollView) {
+        userAdjustedLeaderboardScroll = true
+        focusLocalPlayerOnNextLayout = false
+    }
+
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
         rows.count
     }
@@ -980,7 +1368,7 @@ final class LeaderboardViewController: UIViewController, UITableViewDataSource {
         cell.accessoryView = nil
 
         let h2hForRow: BlomixPvPH2HTotals? = {
-            guard selectedLeaderboardKind == .elo, !row.isLocalPlayer else { return nil }
+            guard browse.metric == .elo, !row.isLocalPlayer else { return nil }
             let key = BlomixPvPH2HManager.lightLookupKey(forRemoteIDs: row.h2hLookupIDs)
             return eloH2HByLookupKey[key]
         }()
@@ -994,7 +1382,7 @@ final class LeaderboardViewController: UIViewController, UITableViewDataSource {
             cell.accessibilityLabel = nil
         }
         // 2ᵉ ligne : score Elo uniquement — le H2H `X - Y` est à côté de « Défier ».
-        content.secondaryText = selectedLeaderboardKind.secondaryText(for: row.score)
+        content.secondaryText = browse.secondaryText(for: row.score)
         content.textProperties.color = BlomixAppearance.primaryText
         content.secondaryTextProperties.color = row.isLocalPlayer
             ? BlomixAppearance.primaryText
@@ -1010,8 +1398,8 @@ final class LeaderboardViewController: UIViewController, UITableViewDataSource {
         content.secondaryTextProperties.font = FontTheme.gameFont(size: 13, fallbackWeight: .medium)
         cell.contentConfiguration = content
 
-        // Nombre de parties (onglet Moyenne uniquement) — affiché à droite de la ligne.
-        if selectedLeaderboardKind == .averageScore && row.gameCount > 0 {
+        // Nombre de parties du total Arcade — affiché à droite de la ligne.
+        if browse.metric == .total && row.gameCount > 0 {
             let countLabel = UILabel()
             countLabel.text = BlomixL10n.leaderboardAvgGameCount(row.gameCount)
             countLabel.font = FontTheme.gameFont(size: 12, fallbackWeight: .regular)
@@ -1023,7 +1411,7 @@ final class LeaderboardViewController: UIViewController, UITableViewDataSource {
         }
 
         // Bouton "Défier" (+ score H2H ou « - » à gauche) sur l'onglet Elo.
-        if selectedLeaderboardKind == .elo && !row.isLocalPlayer {
+        if browse.metric == .elo && !row.isLocalPlayer {
             if row.botKind != nil {
                 cell.accessoryView = makeEloBotPlayAccessory(rowIndex: indexPath.row)
             } else if onMatch != nil {

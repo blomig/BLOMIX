@@ -1,2 +1,3 @@
-• In a game, the house at the top right saves and brings you home. In a Duel, it still asks you to confirm.
-• A paused challenge: Continue shows your score, and your name shows in gray on today’s board.
+• Scores are grouped into Normal, Challenge, and Duel. Arcade also shows your point total.
+• World and six continents, from your App Store. Today and Week have their own lists.
+• The list opens on your score.

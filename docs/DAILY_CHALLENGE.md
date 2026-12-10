@@ -1,6 +1,6 @@
 # BLOMIX — Défi du jour (graine)
 
-> **Statut** : source **9.5 / 174**, envoyée en review le 5 décembre 2026 (publication automatique). **9.4 / 173** est en vente (la review du 172 a été retirée avant l’envoi du 173). **9.3 / 171** est la version précédente (envoyée le 27/11/2026, publication automatique).  
+> **Statut** : source **9.6 / 175**. **9.5 / 174** est en vente (envoyée le 5 décembre 2026, publication automatique). **9.4 / 173** est en vente (la review du 172 a été retirée avant l’envoi du 173).  
 > **CloudKit** : `DailyScore`, `FiveDailyScore` et `SuperDailyScore` en **Production**.  
 > **Game Center** : `dailywins_arc`, `dailywin_five`, `dailywin_super`, et `SuperMode` (record de run, en vente avec la 9.3).  
 > **Version de référence** : 9.5  
@@ -10,7 +10,7 @@ Objectif : **tout le monde joue la même partie** ce jour-là (file, Magix, lign
 
 ### Défi Super (9.2)
 
-Même pipeline que les deux autres (`BlomixDailyKind.superDaily`, raw value `super`) : hub, save du jour, fantôme, podium +5/+3/+1 après minuit UTC + 2 h. La partie est un **Zen** (pas de timer, bombe 3×3, score ×1, ligne /10) avec `bombCount = 0` au départ. Les bombes gagnées en jeu restent. La file suit `blomix-super-v1` ; les effets Magix suivent `blomix-super-fx-v1`. Le score de la run **n’écrit pas** `ZenMode` ni `BlomixLocalZenHighScore`. Il va sur le classement `SuperMode` (`BlomixLocalSuperHighScore`, file `BlomixPendingSuperGCScore`). La pastille accueil **SUPER** et l’onglet Score **Super** lisent ce classement. **S DÉFI** reste le podium.
+Même pipeline que les deux autres (`BlomixDailyKind.superDaily`, raw value `super`) : hub, save du jour, fantôme, podium +5/+3/+1 après minuit UTC + 2 h. La partie est un **Zen** (pas de timer, bombe 3×3, score ×1, ligne /10) avec `bombCount = 0` au départ. Les bombes gagnées en jeu restent. La file suit `blomix-super-v1` ; les effets Magix suivent `blomix-super-fx-v1`. Le score de la run **n’écrit pas** `ZenMode` ni `BlomixLocalZenHighScore`. Il va sur le classement `SuperMode` (`BlomixLocalSuperHighScore`, file `BlomixPendingSuperGCScore`). La pastille accueil **SUPER** et l’écran Scores (Défi → Super → Record) lisent ce classement. **S DÉFI** reste le podium (Défi → Super → Podium).
 
 | | Défi Super |
 |---|---|
@@ -202,7 +202,7 @@ Accueil ──Défi du jour──► GameScene (flag daily, RNG seedé)
                               │
                          Game Over daily
                               ├─ score local
-                              ├─ Arcade : submitScore + moyenne (comme une partie Arcade)
+                              ├─ Arcade : submitScore + moyenne + total (comme une partie Arcade)
                               ├─ CloudKit upsert score du jour (best-effort)
                               ├─ fetch rang (query date = jour verrouillé)
                               └─ (points 5/3/1 : au passage du jour UTC, voir §5)

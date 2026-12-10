@@ -7,9 +7,26 @@ Versions alignées sur `MARKETING_VERSION` dans Xcode.
 
 ---
 
-## [9.5] — en review (branche `super`, `MARKETING_VERSION` 9.5, build 174, envoyé le 05/12/2026)
+## [9.6] — branche `super`, `MARKETING_VERSION` 9.6, build 175
 
-iPhone et Watch compagnon sont en 9.5, build 174. La review `f33c19b2-f346-4c3f-91e6-2a2daf21e22f` a été envoyée le 5 décembre 2026 (`submittedDate` 2026-12-05T08:52:58Z, `WAITING_FOR_REVIEW`), publication automatique à l’approbation (`AFTER_APPROVAL`). La 9.4 (build 173) reste en vente jusqu’à l’approbation. Le popup de cette source est la campagne `9.5`.
+iPhone et Watch compagnon sont en 9.6, build 175. La 9.5 (build 174) est en vente. Le popup de cette source est la campagne `9.6`. Les notes App Store disent l’écart depuis la 9.5.
+
+### Modifié
+
+- **Défi Super, lancement** : la phrase de règle tient dans la même marge que les autres lancements (`largeur − 48`). Elle passe sur deux lignes, et le corps baisse s’il le faut. Le titre reste « Défi » / « Super » (et les cinq autres langues). Le hub et le sous-titre en partie restent sur une ligne. Zen, Five et le slam Arcade ne changent pas : leurs lignes tenaient déjà.
+- **Conseils du jour** : onze conseils en plus, les phrases validées, dans les six langues. Même index partout.
+- **Pastilles de zone** : silhouettes des côtes (monde et six continents) à la place des taches. Raster 72×72, teinté par le bouton.
+- **Classements** : à l’ouverture, la liste se cale sur le score du joueur. Sans score, elle part du 1er. Tout près du haut ou du bas, le nom reste collé au bord.
+- **Écran Scores** : les boutons Tous / Amis disparaissent. Les listes restent sur tous les joueurs.
+- **Nouveautés 9.6** : la popup (campagne `9.6`) et les notes App Store (6 langues) disent ce qui change depuis la 9.5 : l’écran Scores (Normal, Défi, Duel, total Arcade), les zones et les périodes, et la liste qui s’ouvre sur le score du joueur. Les conseils réécrits, les pastilles de côtes et la marge du Défi Super ne sont pas des puces. Les puces 9.5 restent dans les langues et ne s’affichent plus.
+- **Conseils du jour et citations de fin de partie** : réécriture EN, DE, ES, IT, PT, dans le même ordre que le français. Le conseil Duel nomme le bouton de disponibilité (« OK pour être défié » et l’équivalent dans chaque langue). Les noms de jeu restent ceux de l’écran : blox, CHROMAX, SLASHX, Duel, Défi du jour.
+- **Écran Scores** : trois portes, comme l’accueil. **Normal** (Arcade, Five, Zen) affiche le record, et Arcade a aussi le **total** des points. **Défi** (Arcade, Five, Super) affiche le podium ; Super a en plus son record. **Duel** reste l’Elo. La moyenne n’est plus affichée ; elle continue d’être envoyée. Le total est un nouveau classement `BlomixArcadeTotal_v1` (somme des parties Arcade, y compris le Défi Arcade). Le record a aussi Toujours / Semaine / Aujourd’hui. Record et total ont Monde et six zones, selon le pays de l’App Store (pas le GPS). Une zone vide le dit, sans retomber sur le monde. Les podiums et l’Elo ne sont pas découpés par zone. Les classements régionaux et le total existent dans App Store Connect, encore en préparation : les joueurs de la version en vente les voient après la prochaine version approuvée. Avant ça, l’écran dit « classement introuvable » pour ces plaques. Les boards monde déjà en vente continuent. Aujourd’hui et Semaine lisent des classements à part (`_period`, monde et six zones). Ils ne reçoivent que le score d’une partie terminée. À l’ouverture, le record de toujours est copié une fois vers la zone de l’App Store, sans repasser par le classement monde ni par `_period`.
+
+---
+
+## [9.5] — en vente (branche `super`, `MARKETING_VERSION` 9.5, build 174, envoyé le 05/12/2026)
+
+iPhone et Watch compagnon sont en 9.5, build 174, en vente. La review `f33c19b2-f346-4c3f-91e6-2a2daf21e22f` a été envoyée le 5 décembre 2026 (`submittedDate` 2026-12-05T08:52:58Z), publication automatique à l’approbation (`AFTER_APPROVAL`). Le popup de cette source est la campagne `9.5`.
 
 ### Modifié
 

@@ -142,6 +142,7 @@
 "leaderboard.load_error_format" = "Ladefehler: %@";
 "leaderboard.empty" = "Noch keine Scores.";
 "leaderboard.top_count_format" = "Top %lld";
+"leaderboard.rank_window_format" = "Plätze %lld – %lld";
 "leaderboard.points_format" = "%lld Pkt.";
 "leaderboard.elo_format" = "Elo %lld";
 "leaderboard.main_tab" = "Arc.";
@@ -154,6 +155,26 @@
 "leaderboard.super_daily_tab" = "S Tag";
 "leaderboard.avg_format" = "Ø %lld Pkt.";
 "leaderboard.avg_game_count" = "%lld Partien";
+"leaderboard.door.normal" = "Normal";
+"leaderboard.door.daily" = "Challenge";
+"leaderboard.door.duel" = "Duell";
+"leaderboard.mode.arcade" = "Arcade";
+"leaderboard.metric.record" = "Rekord";
+"leaderboard.metric.total" = "Summe";
+"leaderboard.metric.podium" = "Podium";
+"leaderboard.metric.elo" = "Elo";
+"leaderboard.zone.world" = "Welt";
+"leaderboard.zone.europe" = "Europa";
+"leaderboard.zone.north_america" = "Nordamerika";
+"leaderboard.zone.south_america" = "Südamerika";
+"leaderboard.zone.africa" = "Afrika";
+"leaderboard.zone.asia" = "Asien";
+"leaderboard.zone.oceania" = "Ozeanien";
+"leaderboard.period.all" = "Immer";
+"leaderboard.period.week" = "Woche";
+"leaderboard.period.today" = "Heute";
+"leaderboard.storefront_caption" = "nach deinem App Store";
+"leaderboard.zone_empty" = "In dieser Region noch niemand.";
 
 /* Settings */
 "settings.title" = "Einstellungen";
@@ -381,6 +402,9 @@
 "whatsnew.ink_brix_digit" = "Tinte: die Ziffer eines Brix wird wegradiert, dann die neue mit dem Pinsel gezogen";
 "whatsnew.home_house" = "In der Partie speichert das Haus oben rechts und bringt dich zum Start. Im Duell fragt es weiter nach einer Bestätigung.";
 "whatsnew.daily_resume" = "Eine pausierte Challenge: Weiter zeigt deine Punkte, und dein Name steht grau in der Tagesliste.";
+"whatsnew.scores_doors" = "Die Scores stehen unter Normal, Challenge und Duell. Arcade zeigt auch die Summe deiner Punkte.";
+"whatsnew.scores_places" = "Welt und sechs Kontinente, nach deinem App Store. Heute und Woche haben eine eigene Liste.";
+"whatsnew.scores_focus" = "Die Liste öffnet sich auf deinen Score.";
 "whatsnew.dont_show" = "Nicht mehr anzeigen";
 
 /* Erscheinungsbild */

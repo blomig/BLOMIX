@@ -59,6 +59,8 @@
 		100000000000000000000188 /* color_skins.json in Resources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000187 /* color_skins.json */; };
 		100000000000000000000189 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 10000000000000000000018A /* Localizable.strings */; };
 		10000000000000000000018E /* BlomixL10n.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10000000000000000000018D /* BlomixL10n.swift */; };
+		1000000000000000000000A8 /* BlomixScoreZones.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1000000000000000000000A7 /* BlomixScoreZones.swift */; };
+		T10000000000000000000013 /* ScoreZoneReferenceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = T10000000000000000000012 /* ScoreZoneReferenceTests.swift */; };
 		1000000000000000000001A3 /* UserDefaults+BlomixGameTutorial.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1000000000000000000001A1 /* UserDefaults+BlomixGameTutorial.swift */; };
 		1000000000000000000001A4 /* GameTutorialOverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1000000000000000000001A2 /* GameTutorialOverlayView.swift */; };
 		1000000000000000000001B2 /* BlomixPvPNetworking.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1000000000000000000001B0 /* BlomixPvPNetworking.swift */; };
@@ -170,6 +172,7 @@
 		1000000000000000000000A4 /* Blomix.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Blomix.entitlements; sourceTree = "<group>"; };
 		1000000000000000000000A6 /* BlomixRelease.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = BlomixRelease.entitlements; sourceTree = "<group>"; };
 		1000000000000000000000A5 /* LeaderboardViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeaderboardViewController.swift; sourceTree = "<group>"; };
+		1000000000000000000000A7 /* BlomixScoreZones.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlomixScoreZones.swift; sourceTree = "<group>"; };
 		100000000000000000000170 /* GameCenterManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameCenterManager.swift; sourceTree = "<group>"; };
 		100000000000000000000172 /* GameKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = GameKit.framework; path = System/Library/Frameworks/GameKit.framework; sourceTree = SDKROOT; };
 		100000000000000000000187 /* color_skins.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = color_skins.json; sourceTree = "<group>"; };
@@ -209,6 +212,7 @@
 		10000000000000000000032A /* BlomixTelemetry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlomixTelemetry.swift; sourceTree = "<group>"; };
 		T10000000000000000000001 /* BlomixReferenceTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = BlomixReferenceTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		T10000000000000000000002 /* AnalyzerReferenceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalyzerReferenceTests.swift; sourceTree = "<group>"; };
+		T10000000000000000000012 /* ScoreZoneReferenceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScoreZoneReferenceTests.swift; sourceTree = "<group>"; };
 		T10000000000000000000010 /* ActivePlayClockTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivePlayClockTests.swift; sourceTree = "<group>"; };
 		100000000000000000000328 /* BlomixPlayerSurveyViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlomixPlayerSurveyViewController.swift; sourceTree = "<group>"; };
 		1000000000000000000001D0 /* BlomixPvPH2HManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlomixPvPH2HManager.swift; sourceTree = "<group>"; };
@@ -418,6 +422,7 @@
 				100000000000000000000192 /* rules.txt */,
 				100000000000000000000170 /* GameCenterManager.swift */,
 				1000000000000000000000A2 /* ScoreManager.swift */,
+				1000000000000000000000A7 /* BlomixScoreZones.swift */,
 				1000000000000000000002F0 /* BlomixWatchScoreInbox.swift */,
 				1000000000000000000000A5 /* LeaderboardViewController.swift */,
 				100000000000000000000187 /* color_skins.json */,
@@ -457,6 +462,7 @@
 			children = (
 				T10000000000000000000010 /* ActivePlayClockTests.swift */,
 				T10000000000000000000002 /* AnalyzerReferenceTests.swift */,
+				T10000000000000000000012 /* ScoreZoneReferenceTests.swift */,
 			);
 			path = BlomixReferenceTests;
 			sourceTree = "<group>";
@@ -811,6 +817,7 @@
 				10000000000000000000018E /* BlomixL10n.swift in Sources */,
 				100000000000000000000171 /* GameCenterManager.swift in Sources */,
 				100000000000000000000179 /* ScoreManager.swift in Sources */,
+				1000000000000000000000A8 /* BlomixScoreZones.swift in Sources */,
 				1000000000000000000002F1 /* BlomixWatchScoreInbox.swift in Sources */,
 				10000000000000000000017A /* LeaderboardViewController.swift in Sources */,
 				1000000000000000000001B2 /* BlomixPvPNetworking.swift in Sources */,
@@ -883,6 +890,7 @@
 			files = (
 				T10000000000000000000011 /* ActivePlayClockTests.swift in Sources */,
 				T10000000000000000000003 /* AnalyzerReferenceTests.swift in Sources */,
+				T10000000000000000000013 /* ScoreZoneReferenceTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1121,7 +1129,7 @@
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_ENTITLEMENTS = Blomix/Blomix.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 174;
+				CURRENT_PROJECT_VERSION = 175;
 				DEVELOPMENT_TEAM = 337CZP5VR7;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Blomix/Info.plist;
@@ -1131,7 +1139,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 9.5;
+				MARKETING_VERSION = 9.6;
 				PRODUCT_BUNDLE_IDENTIFIER = blomig.BLOMIX;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -1152,7 +1160,7 @@
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_ENTITLEMENTS = Blomix/BlomixRelease.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 174;
+				CURRENT_PROJECT_VERSION = 175;
 				DEVELOPMENT_TEAM = 337CZP5VR7;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Blomix/Info.plist;
@@ -1162,7 +1170,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 9.5;
+				MARKETING_VERSION = 9.6;
 				PRODUCT_BUNDLE_IDENTIFIER = blomig.BLOMIX;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -1182,7 +1190,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = ../Watch/BLOMIXWatch.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 174;
+				CURRENT_PROJECT_VERSION = 175;
 				DEVELOPMENT_TEAM = 337CZP5VR7;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = ../Watch/Info.plist;
@@ -1190,7 +1198,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 9.5;
+				MARKETING_VERSION = 9.6;
 				PRODUCT_BUNDLE_IDENTIFIER = blomig.BLOMIX.watchkitapp;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
@@ -1208,7 +1216,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = ../Watch/BLOMIXWatch.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 174;
+				CURRENT_PROJECT_VERSION = 175;
 				DEVELOPMENT_TEAM = 337CZP5VR7;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = ../Watch/Info.plist;
@@ -1216,7 +1224,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 9.5;
+				MARKETING_VERSION = 9.6;
 				PRODUCT_BUNDLE_IDENTIFIER = blomig.BLOMIX.watchkitapp;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;

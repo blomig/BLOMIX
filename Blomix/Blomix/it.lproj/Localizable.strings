@@ -140,6 +140,7 @@
 "leaderboard.load_error_format" = "Errore di caricamento: %@";
 "leaderboard.empty" = "Nessun punteggio per ora.";
 "leaderboard.top_count_format" = "Top %lld";
+"leaderboard.rank_window_format" = "Posizioni %lld – %lld";
 "leaderboard.points_format" = "%lld pt";
 "leaderboard.elo_format" = "Elo %lld";
 "leaderboard.main_tab" = "Arc.";
@@ -152,6 +153,26 @@
 "leaderboard.super_daily_tab" = "S Sfida";
 "leaderboard.avg_format" = "med. %lld pt";
 "leaderboard.avg_game_count" = "%lld partite";
+"leaderboard.door.normal" = "Normale";
+"leaderboard.door.daily" = "Sfida";
+"leaderboard.door.duel" = "Duello";
+"leaderboard.mode.arcade" = "Arcade";
+"leaderboard.metric.record" = "Record";
+"leaderboard.metric.total" = "Totale";
+"leaderboard.metric.podium" = "Podio";
+"leaderboard.metric.elo" = "Elo";
+"leaderboard.zone.world" = "Mondo";
+"leaderboard.zone.europe" = "Europa";
+"leaderboard.zone.north_america" = "America del Nord";
+"leaderboard.zone.south_america" = "America del Sud";
+"leaderboard.zone.africa" = "Africa";
+"leaderboard.zone.asia" = "Asia";
+"leaderboard.zone.oceania" = "Oceania";
+"leaderboard.period.all" = "Sempre";
+"leaderboard.period.week" = "Settimana";
+"leaderboard.period.today" = "Oggi";
+"leaderboard.storefront_caption" = "in base al tuo App Store";
+"leaderboard.zone_empty" = "Nessuno in questa zona per ora.";
 
 "settings.title" = "Impostazioni";
 "settings.section_sound" = "Suono";
@@ -368,6 +389,9 @@
 "whatsnew.ink_brix_digit" = "Inchiostro: la cifra di un Brix si cancella, poi la nuova si traccia col pennello";
 "whatsnew.home_house" = "In partita, la casa in alto a destra salva e ti riporta all’inizio. Nel Duello chiede ancora di confermare.";
 "whatsnew.daily_resume" = "Una sfida in pausa: Continua mostra il punteggio, e il tuo nome compare in grigio nella classifica del giorno.";
+"whatsnew.scores_doors" = "La schermata Score si ordina in Normale, Sfida e Duello. In Arcade vedi anche il totale dei tuoi punti.";
+"whatsnew.scores_places" = "Mondo e sei continenti, secondo il tuo App Store. Oggi e Settimana hanno una classifica propria.";
+"whatsnew.scores_focus" = "La lista si apre sul tuo punteggio.";
 "whatsnew.dont_show" = "Non mostrare più";
 
 /* Aspetto */

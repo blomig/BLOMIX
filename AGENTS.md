@@ -10,7 +10,7 @@ Instructions pour les agents (et humains) qui travaillent sur ce dépôt.
 
 | | |
 |---|---|
-| Version courante | **9.5** (build 174, envoyée en review le 5 décembre 2026) — **9.4** (build 173) en vente |
+| Version courante | **9.6** (build 175) — **9.5** (build 174) en vente — **9.4** (build 173) en vente |
 | Plateforme | iOS 18+, portrait |
 | Stack | Swift 6, UIKit + SpriteKit, Game Center, CloudKit |
 | Bundle ID | `blomig.BLOMIX` |

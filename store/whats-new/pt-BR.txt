@@ -1,2 +1,3 @@
-• Na partida, a casa no alto à direita salva e te leva de volta ao início. No Duelo, ela ainda pede confirmação.
-• Um desafio em pausa: Continuar mostra sua pontuação, e seu nome aparece em cinza na lista do dia.
+• A tela Score fica em Normal, Desafio e Duelo. No Arcade você também vê o total dos seus pontos.
+• Mundo e seis continentes, segundo a sua App Store. Hoje e Semana têm a sua própria classificação.
+• A lista abre na sua pontuação.

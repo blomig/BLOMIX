@@ -1,2 +1,3 @@
-• In der Partie speichert das Haus oben rechts und bringt dich zum Start. Im Duell fragt es weiter nach einer Bestätigung.
-• Eine pausierte Challenge: Weiter zeigt deine Punkte, und dein Name steht grau in der Tagesliste.
+• Die Scores stehen unter Normal, Challenge und Duell. Arcade zeigt auch die Summe deiner Punkte.
+• Welt und sechs Kontinente, nach deinem App Store. Heute und Woche haben eine eigene Liste.
+• Die Liste öffnet sich auf deinen Score.

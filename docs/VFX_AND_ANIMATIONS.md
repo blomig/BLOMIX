@@ -725,7 +725,7 @@ Stage 1 **conservé** (démarrage) + chaque palier. Copy glyphe, identique au ba
 | Variante | Tailles | Structure |
 |---|---|---|
 | Arcade / Défi | titre **92 pt**, stats **28 pt** | `L1`…`L★` slam + 1 ligne |
-| Zen | préfixe **34 pt**, titre **76 pt**, infos **26 pt** | Header groupé + 0–2 lignes, pop poli. Défi Super : titre sur deux lignes ; le corps baisse seulement si une ligne dépasse la largeur |
+| Zen | préfixe **34 pt**, titre **76 pt**, infos **26 pt** | Header groupé + 0–2 lignes, pop poli. Défi Super : titre sur deux lignes. La règle tient dans la même marge que les autres lancements (largeur − 48) : deux lignes, corps plus petit s’il le faut. Zen, Five et le slam ne bougent pas |
 | Tutoriel | titre **48 pt**, sous-titre **26 pt** | 2 lignes pop-in (stagger) |
 | PvP prep | titre **72 pt**, phrases **22 pt** | « Duel » + rotation l10n |
 

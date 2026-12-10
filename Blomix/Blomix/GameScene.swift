@@ -8294,9 +8294,9 @@ final class GameScene: SKScene {
             ]
         } else {
             fallback = [
-                .init(text: "Courage is starting over again.", author: "Romain Rolland"),
+                .init(text: "Courage is starting again.", author: "Romain Rolland"),
                 .init(text: "What matters is keeping the game alive.", author: "Albert Camus"),
-                .init(text: "Every mistake sketches the next progress.", author: "Confucius"),
+                .init(text: "Every mistake sketches the next step forward.", author: "Confucius"),
             ]
         }
         return fallback.randomElement() ?? fallback[0]
@@ -8345,14 +8345,14 @@ final class GameScene: SKScene {
         }
         return [
             TipOfDay(text: "Don’t forget the diagonals."),
-            TipOfDay(text: "Use the bomb at the right moment."),
-            TipOfDay(text: "The longer the chains, the more points you score."),
-            TipOfDay(text: "Think ahead."),
-            TipOfDay(text: "Mind your stacking."),
-            TipOfDay(text: "Keep an eye on the upcoming blocks."),
-            TipOfDay(text: "Breathe, slowly."),
-            TipOfDay(text: "You can customise everything in the settings."),
-            TipOfDay(text: "No more than 5 games a day."),
+            TipOfDay(text: "Play the bomb at the right moment."),
+            TipOfDay(text: "The longer the chains, the more you score."),
+            TipOfDay(text: "Think about the moves ahead."),
+            TipOfDay(text: "Be careful how you stack."),
+            TipOfDay(text: "Keep an eye on the next blox."),
+            TipOfDay(text: "Breathe. Slowly."),
+            TipOfDay(text: "Settings lets you shape the game your way."),
+            TipOfDay(text: "No more than five games a day."),
         ]
     }
 
@@ -20225,10 +20225,78 @@ final class GameScene: SKScene {
         return size
     }
 
+    /// Largeur d’une ligne d’intro, contour compris, sans tenir compte du retour à la ligne.
+    private static func transitionSingleLineWidth(text: String, fontSize: CGFloat) -> CGFloat {
+        let outline = transitionOutlineWidth(forFontSize: fontSize)
+        return measureTransitionLabelBounds(
+            text: text,
+            fontSize: fontSize,
+            maxWidth: 4000,
+            numberOfLines: 1,
+            outlineWidth: outline
+        ).width
+    }
+
+    /// Découpe `text` en au plus `maxLines` lignes qui tiennent dans `fitWidth`.
+    /// `nil` si un mot, ou le nombre de lignes, ne tient pas à cette taille.
+    private static func wrapTransitionLine(
+        text: String,
+        fontSize: CGFloat,
+        fitWidth: CGFloat,
+        maxLines: Int
+    ) -> [String]? {
+        let words = text.split(whereSeparator: { $0 == " " || $0 == "\n" }).map(String.init)
+        guard !words.isEmpty, maxLines >= 1 else { return nil }
+        var lines: [String] = []
+        var current = ""
+        for word in words {
+            let candidate = current.isEmpty ? word : current + " " + word
+            if transitionSingleLineWidth(text: candidate, fontSize: fontSize) <= fitWidth {
+                current = candidate
+                continue
+            }
+            if current.isEmpty || lines.count + 1 >= maxLines { return nil }
+            if transitionSingleLineWidth(text: word, fontSize: fontSize) > fitWidth { return nil }
+            lines.append(current)
+            current = word
+        }
+        if !current.isEmpty { lines.append(current) }
+        return lines.count <= maxLines ? lines : nil
+    }
+
+    /// Ligne d’info d’intro. Une ligne courte (Zen, Five, stats) reste à `startingSize`.
+    /// Une phrase trop large (règle du Défi Super) passe sur deux lignes, puis le corps
+    /// baisse, pour rester dans la même marge que les autres lancements (`maxWidth`).
+    private static func transitionFittedInfoLine(
+        text: String,
+        startingSize: CGFloat,
+        maxWidth: CGFloat
+    ) -> (text: String, fontSize: CGFloat, lineCount: Int) {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return (text, startingSize, 1) }
+        let fitWidth = max(1, maxWidth - 4)
+        var size = startingSize
+        let floorSize: CGFloat = 16
+        for _ in 0..<8 {
+            if let lines = wrapTransitionLine(text: trimmed, fontSize: size, fitWidth: fitWidth, maxLines: 2) {
+                return (lines.joined(separator: "\n"), size, lines.count)
+            }
+            let next = max(floorSize, floor(size * 0.9))
+            if next == size { break }
+            size = next
+        }
+        if let lines = wrapTransitionLine(text: trimmed, fontSize: size, fitWidth: fitWidth, maxLines: 3) {
+            return (lines.joined(separator: "\n"), size, lines.count)
+        }
+        return (trimmed, size, 1)
+    }
+
     /// Affiche un overlay de transition cinématique (sans voile).
     /// - Arcade / Défi (`isInStagedSoloMode`) : glyphe `L1`…`L★` en slam + une ligne stats.
     /// - Zen (`stageLevelText` non-nil hors staged) : préfixe + gros titre + 0–2 lignes, pop poli.
     ///   Un titre qui contient `\n` (Défi Super) s’empile ; le corps baisse s’il le faut.
+    ///   Une ligne d’info plus large que l’écran (règle Super) se coupe comme le titre,
+    ///   dans la même marge que Zen, Five et le slam Arcade.
     /// - Tutoriel (`stageLevelText` nil) : titre + sous-titre, pop poli.
     /// Après la pause l'overlay disparaît en fondu, puis `completion` est appelé.
     private func showTransitionOverlay(levelPrefix: String = BlomixL10n.transitionLevelPrefix,
@@ -20321,12 +20389,26 @@ final class GameScene: SKScene {
             }()
 
             // Layout vertical centré légèrement au-dessus du milieu.
-            // Une deuxième ligne de titre descend la règle d’autant, pour garder le même air.
+            // Une deuxième ligne de titre, ou une règle coupée en deux, descend le bloc
+            // d’autant, pour garder le même air sous le titre.
+            let fitted1 = Self.transitionFittedInfoLine(text: line1, startingSize: infoFontSize, maxWidth: maxW)
+            let fitted2 = Self.transitionFittedInfoLine(text: line2, startingSize: infoFontSize, maxWidth: maxW)
             let blockCenterY = size.height / 2 + 18
             let levelLabelY  = blockCenterY + singleTitleHalf + levelFontSize * 0.45
             let numberY      = blockCenterY + 8
-            let line1Y       = blockCenterY - singleTitleHalf - infoFontSize * 0.8 - (stackedTitleHalf - singleTitleHalf)
-            let line2Y       = line1Y - infoFontSize * 1.6
+            let singleInfoHalf = infoFontSize * 0.55
+            let info1Half: CGFloat = {
+                guard fitted1.lineCount > 1 else { return singleInfoHalf }
+                let outline = Self.transitionOutlineWidth(forFontSize: fitted1.fontSize)
+                let height = Self.measureTransitionLabelBounds(
+                    text: fitted1.text, fontSize: fitted1.fontSize, maxWidth: maxW,
+                    numberOfLines: fitted1.lineCount, outlineWidth: outline
+                ).height
+                return max(singleInfoHalf, height / 2)
+            }()
+            let infoExtra = info1Half - singleInfoHalf
+            let line1Y       = blockCenterY - singleTitleHalf - infoFontSize * 0.8 - (stackedTitleHalf - singleTitleHalf) - infoExtra
+            let line2Y       = line1Y - infoFontSize * 1.6 - infoExtra
 
             // Groupe préfixe + titre dans un SKNode pour animer ensemble.
             let headerNode = SKNode()
@@ -20350,16 +20432,16 @@ final class GameScene: SKScene {
             overlayNode.addChild(headerNode)
 
             let infoLabel1 = Self.makeTransitionPopInOutlinedLabel(
-                text: line1, fontSize: infoFontSize, maxWidth: maxW,
-                fillColor: fillUIColor)
+                text: fitted1.text, fontSize: fitted1.fontSize, maxWidth: maxW,
+                fillColor: fillUIColor, numberOfLines: fitted1.lineCount)
             infoLabel1.position = CGPoint(x: centerX, y: line1Y)
             infoLabel1.setScale(0)
             infoLabel1.alpha = 0
             overlayNode.addChild(infoLabel1)
 
             let infoLabel2 = Self.makeTransitionPopInOutlinedLabel(
-                text: line2, fontSize: infoFontSize, maxWidth: maxW,
-                fillColor: fillUIColor)
+                text: fitted2.text, fontSize: fitted2.fontSize, maxWidth: maxW,
+                fillColor: fillUIColor, numberOfLines: fitted2.lineCount)
             infoLabel2.position = CGPoint(x: centerX, y: line2Y)
             infoLabel2.setScale(0)
             infoLabel2.alpha = 0

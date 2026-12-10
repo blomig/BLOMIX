@@ -142,6 +142,7 @@
 "leaderboard.load_error_format" = "Erreur de chargement : %@";
 "leaderboard.empty" = "Aucun score pour le moment.";
 "leaderboard.top_count_format" = "Top %lld";
+"leaderboard.rank_window_format" = "Rangs %lld – %lld";
 "leaderboard.points_format" = "%lld pts";
 "leaderboard.elo_format" = "Elo %lld";
 "leaderboard.main_tab" = "Arc.";
@@ -154,6 +155,26 @@
 "leaderboard.super_daily_tab" = "S Défi";
 "leaderboard.avg_format" = "moy. %lld pts";
 "leaderboard.avg_game_count" = "%lld parties";
+"leaderboard.door.normal" = "Normal";
+"leaderboard.door.daily" = "Défi";
+"leaderboard.door.duel" = "Duel";
+"leaderboard.mode.arcade" = "Arcade";
+"leaderboard.metric.record" = "Record";
+"leaderboard.metric.total" = "Total";
+"leaderboard.metric.podium" = "Podium";
+"leaderboard.metric.elo" = "Elo";
+"leaderboard.zone.world" = "Monde";
+"leaderboard.zone.europe" = "Europe";
+"leaderboard.zone.north_america" = "Amérique du Nord";
+"leaderboard.zone.south_america" = "Amérique du Sud";
+"leaderboard.zone.africa" = "Afrique";
+"leaderboard.zone.asia" = "Asie";
+"leaderboard.zone.oceania" = "Océanie";
+"leaderboard.period.all" = "Toujours";
+"leaderboard.period.week" = "Semaine";
+"leaderboard.period.today" = "Aujourd'hui";
+"leaderboard.storefront_caption" = "selon ton App Store";
+"leaderboard.zone_empty" = "Personne dans cette zone pour le moment.";
 
 /* Réglages */
 "settings.title" = "Réglages";
@@ -381,6 +402,9 @@
 "whatsnew.ink_brix_digit" = "Encre : le chiffre d’un Brix s’efface, puis le nouveau se trace au pinceau";
 "whatsnew.home_house" = "En partie, la maison en haut à droite sauvegarde et ramène à l’accueil. En Duel, elle demande encore de confirmer.";
 "whatsnew.daily_resume" = "Un défi en pause : Continuer affiche ton score, et ton nom apparaît en gris dans le classement du jour.";
+"whatsnew.scores_doors" = "L’écran Scores se range en Normal, Défi et Duel. En Arcade, tu vois aussi le total de tes points.";
+"whatsnew.scores_places" = "Monde et six continents, selon ton App Store. Aujourd’hui et Semaine ont leur propre classement.";
+"whatsnew.scores_focus" = "La liste s’ouvre sur ton score.";
 "whatsnew.dont_show" = "Ne plus montrer";
 
 /* Apparence */

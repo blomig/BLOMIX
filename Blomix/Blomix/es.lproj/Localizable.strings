@@ -140,6 +140,7 @@
 "leaderboard.load_error_format" = "Error de carga: %@";
 "leaderboard.empty" = "Aún no hay puntuaciones.";
 "leaderboard.top_count_format" = "Top %lld";
+"leaderboard.rank_window_format" = "Puestos %lld – %lld";
 "leaderboard.points_format" = "%lld pts";
 "leaderboard.elo_format" = "Elo %lld";
 "leaderboard.main_tab" = "Arc.";
@@ -152,6 +153,26 @@
 "leaderboard.super_daily_tab" = "S Reto";
 "leaderboard.avg_format" = "med. %lld pts";
 "leaderboard.avg_game_count" = "%lld partidas";
+"leaderboard.door.normal" = "Normal";
+"leaderboard.door.daily" = "Desafío";
+"leaderboard.door.duel" = "Duelo";
+"leaderboard.mode.arcade" = "Arcade";
+"leaderboard.metric.record" = "Récord";
+"leaderboard.metric.total" = "Total";
+"leaderboard.metric.podium" = "Podio";
+"leaderboard.metric.elo" = "Elo";
+"leaderboard.zone.world" = "Mundo";
+"leaderboard.zone.europe" = "Europa";
+"leaderboard.zone.north_america" = "América del Norte";
+"leaderboard.zone.south_america" = "América del Sur";
+"leaderboard.zone.africa" = "África";
+"leaderboard.zone.asia" = "Asia";
+"leaderboard.zone.oceania" = "Oceanía";
+"leaderboard.period.all" = "Siempre";
+"leaderboard.period.week" = "Semana";
+"leaderboard.period.today" = "Hoy";
+"leaderboard.storefront_caption" = "según tu App Store";
+"leaderboard.zone_empty" = "Todavía no hay nadie en esta zona.";
 
 "settings.title" = "Ajustes";
 "settings.section_sound" = "Sonido";
@@ -368,6 +389,9 @@
 "whatsnew.ink_brix_digit" = "Tinta: la cifra de un Brix se borra, y la nueva se traza con un pincel";
 "whatsnew.home_house" = "En la partida, la casa arriba a la derecha guarda y te devuelve al inicio. En el Duelo sigue pidiendo confirmación.";
 "whatsnew.daily_resume" = "Un desafío en pausa: Continuar muestra tu puntuación, y tu nombre aparece en gris en la lista del día.";
+"whatsnew.scores_doors" = "La pantalla Score se ordena en Normal, Desafío y Duelo. En Arcade también ves el total de tus puntos.";
+"whatsnew.scores_places" = "Mundo y seis continentes, según tu App Store. Hoy y Semana tienen su propia clasificación.";
+"whatsnew.scores_focus" = "La lista se abre en tu puntuación.";
 "whatsnew.dont_show" = "No volver a mostrar";
 
 /* Apariencia */

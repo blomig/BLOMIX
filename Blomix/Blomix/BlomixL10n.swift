@@ -238,6 +238,13 @@ enum BlomixL10n {
     static func leaderboardTopCount(_ n: Int) -> String {
         String(format: tr("leaderboard.top_count_format", comment: "e.g. Top 12; %lld = count"), n)
     }
+    static func leaderboardRankWindow(from first: Int, to last: Int) -> String {
+        String(
+            format: tr("leaderboard.rank_window_format", comment: "Visible ranks when the list does not start at 1; first %lld, last %lld"),
+            first,
+            last
+        )
+    }
     static func leaderboardPoints(_ score: Int) -> String {
         String(format: tr("leaderboard.points_format", comment: "Row secondary; %lld = score"), score)
     }
@@ -258,6 +265,38 @@ enum BlomixL10n {
     }
     static func leaderboardAvgGameCount(_ count: Int) -> String {
         String(format: tr("leaderboard.avg_game_count", comment: "Game count shown on avg leaderboard row; %lld = count"), count)
+    }
+    static var leaderboardDoorNormal: String { tr("leaderboard.door.normal", comment: "Scores group — free play") }
+    static var leaderboardDoorDaily: String { tr("leaderboard.door.daily", comment: "Scores group — daily challenges") }
+    static var leaderboardDoorDuel: String { tr("leaderboard.door.duel", comment: "Scores group — duel") }
+    static var leaderboardModeArcade: String { tr("leaderboard.mode.arcade", comment: "Scores mode chip") }
+    static var leaderboardMetricRecord: String { tr("leaderboard.metric.record", comment: "Best score metric") }
+    static var leaderboardMetricTotal: String { tr("leaderboard.metric.total", comment: "Lifetime Arcade point sum") }
+    static var leaderboardMetricPodium: String { tr("leaderboard.metric.podium", comment: "Daily career podium points") }
+    static var leaderboardMetricElo: String { tr("leaderboard.metric.elo", comment: "Duel rating metric") }
+    static var leaderboardZoneWorld: String { tr("leaderboard.zone.world", comment: "World leaderboard zone") }
+    static var leaderboardZoneEurope: String { tr("leaderboard.zone.europe", comment: "Europe zone") }
+    static var leaderboardZoneNorthAmerica: String { tr("leaderboard.zone.north_america", comment: "North America zone, includes Mexico, Central America and the Caribbean") }
+    static var leaderboardZoneSouthAmerica: String { tr("leaderboard.zone.south_america", comment: "South America zone") }
+    static var leaderboardZoneAfrica: String { tr("leaderboard.zone.africa", comment: "Africa zone") }
+    static var leaderboardZoneAsia: String { tr("leaderboard.zone.asia", comment: "Asia zone, includes Turkey and Russia") }
+    static var leaderboardZoneOceania: String { tr("leaderboard.zone.oceania", comment: "Oceania zone") }
+    static var leaderboardPeriodAll: String { tr("leaderboard.period.all", comment: "All-time record period") }
+    static var leaderboardPeriodWeek: String { tr("leaderboard.period.week", comment: "This week record period") }
+    static var leaderboardPeriodToday: String { tr("leaderboard.period.today", comment: "Today record period") }
+    static var leaderboardStorefrontCaption: String { tr("leaderboard.storefront_caption", comment: "Zone follows the App Store country, not GPS") }
+    static var leaderboardZoneEmpty: String { tr("leaderboard.zone_empty", comment: "Regional board has no scores yet") }
+
+    static func leaderboardZoneTitle(_ zone: BlomixScoreZone) -> String {
+        switch zone {
+        case .world: return leaderboardZoneWorld
+        case .europe: return leaderboardZoneEurope
+        case .northAmerica: return leaderboardZoneNorthAmerica
+        case .southAmerica: return leaderboardZoneSouthAmerica
+        case .africa: return leaderboardZoneAfrica
+        case .asia: return leaderboardZoneAsia
+        case .oceania: return leaderboardZoneOceania
+        }
     }
 
     // MARK: - Réglages (UIKit)
@@ -872,6 +911,9 @@ enum BlomixL10n {
     /// Campagne 9.5. Écart depuis la 9.4 seulement.
     static var whatsNewHomeHouse: String { tr("whatsnew.home_house", comment: "9.5 — in-game house saves and returns home; Duel still confirms") }
     static var whatsNewDailyResume: String { tr("whatsnew.daily_resume", comment: "9.5 — paused daily shows the saved score and a gray row") }
+    static var whatsNewScoresDoors: String { tr("whatsnew.scores_doors", comment: "9.6 — Scores grouped into Normal, Challenge, and Duel; Arcade point total") }
+    static var whatsNewScoresPlaces: String { tr("whatsnew.scores_places", comment: "9.6 — world, six continents, Today and Week lists") }
+    static var whatsNewScoresFocus: String { tr("whatsnew.scores_focus", comment: "9.6 — the list opens on the player score") }
     /// Campagne 9.0, plus affichées.
     static var whatsNewInk: String { tr("whatsnew.ink", comment: "9.0 — Ink look, watercolor on paper, beside Dark and Light") }
     static var whatsNewHomeDoors: String { tr("whatsnew.home_doors", comment: "9.0 — home has Play, Challenges, and Duel, mode chosen underneath") }

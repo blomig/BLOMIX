@@ -1,2 +1,3 @@
-• En partie, la maison en haut à droite sauvegarde et ramène à l’accueil. En Duel, elle demande encore de confirmer.
-• Un défi en pause : Continuer affiche ton score, et ton nom apparaît en gris dans le classement du jour.
+• L’écran Scores se range en Normal, Défi et Duel. En Arcade, tu vois aussi le total de tes points.
+• Monde et six continents, selon ton App Store. Aujourd’hui et Semaine ont leur propre classement.
+• La liste s’ouvre sur ton score.

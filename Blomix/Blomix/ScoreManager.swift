@@ -8,18 +8,19 @@
 
 import Foundation
 @preconcurrency import GameKit
+import StoreKit
 import UIKit
 
 /// Gestion Game Center pour les classements Solo / Zen / moyenne.
 ///
 /// - Appelez **`authenticateOnLaunch(from:)`** une seule fois au démarrage (ex. `SceneDelegate` / `AppDelegate`).
 /// - **`submitScore`** met toujours à jour le **backup UserDefaults** (Solo ou Zen), puis tente Game Center ;
-///   hors ligne ou échec réseau → file d’attente **par leaderboard** (meilleur score Solo et Zen séparés).
+///   hors ligne ou échec réseau → file d’attente **par leaderboard** (le score de la partie, pas le record déjà en ligne).
 /// - **`recordGameScore`** met à jour la moyenne locale ; hors ligne la moyenne est resynchronisée à l’auth GC.
-/// - Au succès d’auth / retour foreground : flush `max(local, pending)` Solo + Zen, puis moyenne ;
-///   réconciliation **local → GC** si le hiscore appareil dépasse le best GC (sans jamais baisser le local).
-/// - **`fetchLocalPlayerBestScore`** alimente la comparaison pour **`isNewPersonalBest`** (max local + GC si déjà chargé)
-///   et déclenche un upload local si `local > GC` (throttle).
+/// - Au succès d’auth / retour foreground : on n’envoie un record que s’il manque sur Game Center,
+///   ou une partie en attente sous ce record. Rouvrir l’app ne recopie pas le record dans Aujourd’hui / Semaine.
+/// - **`fetchLocalPlayerBestScore`** alimente la comparaison pour **`isNewPersonalBest`** (max local + GC si déjà chargé).
+///   L’envoi de rattrapage est décidé ensuite par `BlomixRecordFlush` (pas à chaque ouverture).
 /// - **`fetchLeaderboardTopScore`** / **`fetchLeaderboardField`** : n°1 + liste (top 100) pour la jauge HUD ; cache mémoire, **pas d’appel en partie**.
 @MainActor
 final class ScoreManager {
@@ -30,7 +31,25 @@ final class ScoreManager {
     /// Identifiant du leaderboard configuré dans App Store Connect (doit correspondre exactement).
     nonisolated static let mainLeaderboardID    = "BlomixMainScore_v3"
     /// Leaderboard « score moyen » (Most Recent Score dans App Store Connect).
+    /// Toujours soumis, plus affiché : le total le remplace à l’écran.
     nonisolated static let averageLeaderboardID = "BlomixAverageScore_v1"
+    /// Somme des parties Arcade terminées (y compris Défi Arcade). Game Center garde le max.
+    nonisolated static let arcadeTotalLeaderboardID = "BlomixArcadeTotal_v1"
+
+    /// Identifiants Toujours : le board monde, plus la zone du storefront si elle existe.
+    /// L’Elo, la moyenne et les podiums ne sont pas régionalisés.
+    /// Aujourd’hui et Semaine sont d’autres boards (`BlomixRecordBoards`), pas ces identifiants.
+    nonisolated static func submissionIDs(worldID: String, zone: BlomixScoreZone) -> [String] {
+        let regionalBoards: Set<String> = [
+            mainLeaderboardID,
+            fiveLeaderboardID,
+            zenLeaderboardID,
+            superLeaderboardID,
+            arcadeTotalLeaderboardID
+        ]
+        guard zone != .world, regionalBoards.contains(worldID) else { return [worldID] }
+        return [worldID, zone.boardID(worldID: worldID)]
+    }
     /// Leaderboard dédié au mode Zen.
     nonisolated static let zenLeaderboardID     = "ZenMode"
     /// Cumul des points podium du Défi Arcade (`DailyWin_arc` / `dailywins_arc`).
@@ -46,6 +65,7 @@ final class ScoreManager {
 
     private init() {
         migrateScoreVersionIfNeeded()
+        refreshStorefrontZone()
         NotificationCenter.default.addObserver(
             forName: UIApplication.didBecomeActiveNotification,
             object: nil,
@@ -82,6 +102,21 @@ final class ScoreManager {
     private let fullSyncMinInterval: TimeInterval = 12
     private let forcedUploadMinInterval: TimeInterval = 45
     private var isSyncingBestScores = false
+
+    /// Zone du storefront déjà lue. `.world` tant qu’on ne l’a pas, ou si le pays est hors carte.
+    private var regionalSubmitZone: BlomixScoreZone = .world
+    private var storefrontSettled = false
+    private var storefrontFetchRunning = false
+    /// Parties envoyées au monde avant que le pays App Store soit connu. On les renvoie
+    /// telles quelles vers la zone, sans y recopier le record de toujours.
+    private var scoresAwaitingZone: [String: Int] = [:]
+
+    /// Le total local peut être plus petit que Game Center (réinstall, second appareil).
+    /// Tant que la réconciliation n’a pas fini, on n’envoie pas une somme qui figerait le board.
+    private var arcadeTotalBaselineReady = false
+    private var arcadeTotalReconcileInFlight = false
+    private var arcadeTotalAddedDuringReconcile = 0
+    private var arcadeTotalCountAddedDuringReconcile = 0
 
     // MARK: - High-score local (backup UserDefaults)
 
@@ -372,11 +407,6 @@ final class ScoreManager {
         return max(0, UserDefaults.standard.integer(forKey: key))
     }
 
-    /// Score à pousser vers GC : max(hiscore local, pending). Source de vérité appareil = local.
-    private func bestScoreToUpload(forLeaderboardID leaderboardID: String) -> Int {
-        max(localHighScore(forLeaderboardID: leaderboardID), pendingScore(forLeaderboardID: leaderboardID))
-    }
-
     /// Mémorise `score` pour le leaderboard donné. Ne conserve que le **meilleur** score par file (Solo / Zen séparés).
     private func savePendingGCScore(_ score: Int, leaderboardID: String) {
         guard score > 0, let key = pendingKey(forLeaderboardID: leaderboardID) else { return }
@@ -404,7 +434,8 @@ final class ScoreManager {
     }
 
     /// Point d’entrée public : auth, foreground, ou appel manuel.
-    /// Flush `max(local, pending)` Solo/Zen + moyenne, puis réconciliation fetch si besoin.
+    /// Une partie en attente sous le record part tout de suite. Le record lui-même
+    /// n’est renvoyé qu’après lecture, s’il manque sur Game Center.
     func syncScoresWithGameCenterIfPossible(reason: String) {
         // Aligne l’état app sur GameKit (ex. réseau revenu sans rejouer le handler).
         let gkOK = GKLocalPlayer.local.isAuthenticated
@@ -419,85 +450,84 @@ final class ScoreManager {
         }
         guard isAuthenticated else { return }
 
+        refreshStorefrontZone()
         if let last = lastFullSyncAt, Date().timeIntervalSince(last) < fullSyncMinInterval {
             // Toujours tenter un flush « best local » léger (pas de fetch) même sous throttle court.
-            flushBestLocalScoresToGCIfNeeded(reason: "\(reason)_throttled_flush")
+            flushUnsentScoreBelowRecord(reason: "\(reason)_throttled_flush")
+            submitArcadeTotalIfBaselineReady()
             return
         }
         lastFullSyncAt = Date()
-        flushBestLocalScoresToGCIfNeeded(reason: reason)
+        flushUnsentScoreBelowRecord(reason: reason)
         flushLocalAverageToGCIfNeeded()
+        reconcileArcadeTotalIfNeeded()
         reconcileLocalHighScoresWithGameCenter(reason: reason)
         prefetchScoreRaceFields()
     }
 
-    /// Pousse Solo / Zen : `max(hiscore local, pending)` — **sans** clear pending avant succès réseau.
-    private func flushBestLocalScoresToGCIfNeeded(reason: String) {
-        guard isAuthenticated else { return }
-        for leaderboardID in [ScoreManager.mainLeaderboardID, ScoreManager.zenLeaderboardID, ScoreManager.fiveLeaderboardID, ScoreManager.superLeaderboardID] {
-            let toUpload = bestScoreToUpload(forLeaderboardID: leaderboardID)
-            guard toUpload > 0 else { continue }
-            // Si GC cache déjà ≥ local et pas de pending, inutile de re-soumettre en boucle.
-            let pending = pendingScore(forLeaderboardID: leaderboardID)
-            let local = localHighScore(forLeaderboardID: leaderboardID)
-            if pending == 0,
-               leaderboardID == ScoreManager.zenLeaderboardID,
-               hasFetchedGameCenterZenPersonalBest,
-               cachedGameCenterZenPersonalBest >= local {
-                continue
+    /// Relit le pays de l’App Store. Les scores déjà envoyés ne changent pas de zone.
+    private func refreshStorefrontZone() {
+        guard !storefrontFetchRunning else { return }
+        storefrontFetchRunning = true
+        Task { @MainActor in
+            let code = await BlomixStorefrontCountry.currentCode()
+            self.storefrontFetchRunning = false
+            guard let code else { return }
+            let zone = BlomixScoreZone.zone(forStorefrontCode: code) ?? .world
+            let changed = !self.storefrontSettled || zone != self.regionalSubmitZone
+            self.regionalSubmitZone = zone
+            self.storefrontSettled = true
+            print("[ScoreManager] Storefront \(code) → \(zone.rawValue).")
+            guard self.isAuthenticated else { return }
+            if changed, zone != .world {
+                let replay = self.scoresAwaitingZone
+                self.scoresAwaitingZone.removeAll()
+                for (leaderboardID, score) in replay where score > 0 {
+                    let ids = BlomixRecordBoards.zoneReplayIDs(worldID: leaderboardID, zone: zone)
+                    self.transmit(score: score, leaderboardIDs: ids, completion: nil)
+                }
+            } else if changed {
+                self.scoresAwaitingZone.removeAll()
             }
-            if pending == 0,
-               leaderboardID == ScoreManager.mainLeaderboardID,
-               hasFetchedGameCenterPersonalBest,
-               cachedGameCenterPersonalBest >= local {
-                continue
+            self.migrateZoneRecordsIfNeeded()
+            if changed {
+                self.submitArcadeTotalIfBaselineReady()
             }
-            if pending == 0,
-               leaderboardID == ScoreManager.fiveLeaderboardID,
-               hasFetchedGameCenterFivePersonalBest,
-               cachedGameCenterFivePersonalBest >= local {
-                continue
-            }
-            if pending == 0,
-               leaderboardID == ScoreManager.superLeaderboardID,
-               hasFetchedGameCenterSuperPersonalBest,
-               cachedGameCenterSuperPersonalBest >= local {
-                continue
-            }
-            print("[ScoreManager] Sync GC (\(reason)) — upload \(toUpload) → « \(leaderboardID) » (local=\(local), pending=\(pending)).")
-            submitScore(toUpload, leaderboardID: leaderboardID, completion: nil)
         }
     }
 
-    /// Si hiscore local > best GC connu / fetché, re-soumet le local (leaderboards Best Score : GC garde le max).
+    /// Pousse une partie en attente **sous** le record local. Le record lui-même attend
+    /// la lecture Game Center : le renvoyer remplirait Aujourd’hui et Semaine avec Toujours.
+    private func flushUnsentScoreBelowRecord(reason: String) {
+        guard isAuthenticated else { return }
+        for leaderboardID in [ScoreManager.mainLeaderboardID, ScoreManager.zenLeaderboardID, ScoreManager.fiveLeaderboardID, ScoreManager.superLeaderboardID] {
+            let pending = pendingScore(forLeaderboardID: leaderboardID)
+            let local = localHighScore(forLeaderboardID: leaderboardID)
+            guard pending > 0, pending < local else { continue }
+            print("[ScoreManager] Sync GC (\(reason)) — partie en attente \(pending) → « \(leaderboardID) » (record local \(local)).")
+            submitScore(pending, leaderboardID: leaderboardID, completion: nil)
+        }
+    }
+
+    /// Lit le record Game Center, puis envoie seulement ce qui manque vraiment.
     private func reconcileLocalHighScoresWithGameCenter(reason: String) {
         guard isAuthenticated, !isSyncingBestScores else { return }
         isSyncingBestScores = true
         let group = DispatchGroup()
         for leaderboardID in [ScoreManager.mainLeaderboardID, ScoreManager.zenLeaderboardID, ScoreManager.fiveLeaderboardID, ScoreManager.superLeaderboardID] {
             let local = localHighScore(forLeaderboardID: leaderboardID)
-            guard local > 0 else { continue }
+            let pending = pendingScore(forLeaderboardID: leaderboardID)
+            guard local > 0 || pending > 0 else { continue }
             group.enter()
             fetchLocalPlayerBestScore(leaderboardID: leaderboardID) { [weak self] result in
                 defer { group.leave() }
                 guard let self else { return }
-                let remote: Int
-                switch result {
-                case .success(let best): remote = best ?? 0
-                case .failure: return
-                }
-                if local > remote {
-                    self.uploadLocalBestIfAhead(
-                        leaderboardID: leaderboardID,
-                        local: local,
-                        remoteBest: remote,
-                        reason: reason
-                    )
-                } else if remote >= self.pendingScore(forLeaderboardID: leaderboardID),
-                          remote >= local {
-                    // GC déjà ≥ local : plus de dette d’upload.
-                    self.clearPendingGCScore(leaderboardID: leaderboardID)
-                }
+                guard case .success(let best) = result else { return }
+                self.applyRecordFlush(
+                    leaderboardID: leaderboardID,
+                    remote: best ?? 0,
+                    reason: reason
+                )
             }
         }
         group.notify(queue: .main) { [weak self] in
@@ -505,23 +535,24 @@ final class ScoreManager {
         }
     }
 
-    private func uploadLocalBestIfAhead(
-        leaderboardID: String,
-        local: Int,
-        remoteBest: Int,
-        reason: String
-    ) {
-        guard local > remoteBest, local > 0 else { return }
+    /// Envoie le score décidé par `BlomixRecordFlush`, ou efface un pending qui est déjà le record en ligne.
+    private func applyRecordFlush(leaderboardID: String, remote: Int, reason: String) {
+        let local = localHighScore(forLeaderboardID: leaderboardID)
+        let pending = pendingScore(forLeaderboardID: leaderboardID)
+        guard let score = BlomixRecordFlush.scoreToSubmit(local: local, pending: pending, remote: remote) else {
+            if pending > 0 {
+                clearPendingGCScore(leaderboardID: leaderboardID)
+                print("[ScoreManager] Pending « \(leaderboardID) » effacé : Game Center a déjà \(remote).")
+            }
+            return
+        }
         if let last = lastForcedUploadAtByLeaderboard[leaderboardID],
            Date().timeIntervalSince(last) < forcedUploadMinInterval {
-            // Sous throttle : s’assurer au moins que le pending porte le local.
-            savePendingGCScore(local, leaderboardID: leaderboardID)
             return
         }
         lastForcedUploadAtByLeaderboard[leaderboardID] = Date()
-        savePendingGCScore(local, leaderboardID: leaderboardID)
-        print("[ScoreManager] Réconciliation (\(reason)) local \(local) > GC \(remoteBest) sur « \(leaderboardID) » — upload.")
-        submitScore(local, leaderboardID: leaderboardID, completion: nil)
+        print("[ScoreManager] Réconciliation (\(reason)) envoie \(score) sur « \(leaderboardID) » (local \(local), pending \(pending), GC \(remote)).")
+        submitScore(score, leaderboardID: leaderboardID, completion: nil)
     }
 
     /// Resynchronise le leaderboard moyenne depuis les stats locales (toujours exactes hors ligne).
@@ -556,6 +587,152 @@ final class ScoreManager {
         // Le nombre de parties est stocké dans le champ `context` (Int64) pour être
         // visible sur le classement par tous les joueurs.
         submitAverageScoreToGC(average, gameCount: count)
+        if arcadeTotalReconcileInFlight {
+            arcadeTotalAddedDuringReconcile += score
+            arcadeTotalCountAddedDuringReconcile += 1
+        }
+        submitArcadeTotalIfBaselineReady()
+    }
+
+    private func submitArcadeTotalIfBaselineReady() {
+        guard arcadeTotalBaselineReady, !arcadeTotalReconcileInFlight else { return }
+        let total = max(0, UserDefaults.standard.integer(forKey: LocalPersistence.avgTotalScoreKey))
+        let count = localGameCount()
+        guard total > 0, count > 0 else { return }
+        submitArcadeTotalToGC(total, gameCount: count)
+    }
+
+    private func submitArcadeTotalToGC(_ total: Int, gameCount: Int) {
+        guard total > 0, gameCount > 0, isAuthenticated else { return }
+        let ids = ScoreManager.submissionIDs(worldID: ScoreManager.arcadeTotalLeaderboardID, zone: regionalSubmitZone)
+        GKLeaderboard.submitScore(
+            total,
+            context: gameCount,
+            player: GKLocalPlayer.local,
+            leaderboardIDs: ids
+        ) { error in
+            DispatchQueue.main.async {
+                if let error {
+                    print("[ScoreManager] Erreur soumission total Arcade : \(error.localizedDescription) — retry au prochain auth.")
+                } else {
+                    print("[ScoreManager] Total Arcade \(total) soumis sur \(ids.joined(separator: ", ")) (context=\(gameCount)).")
+                }
+            }
+        }
+    }
+
+    /// Adopte un total Game Center plus haut avant d’ajouter les parties jouées pendant la lecture.
+    private func reconcileArcadeTotalIfNeeded() {
+        guard isAuthenticated, !arcadeTotalReconcileInFlight else { return }
+        arcadeTotalReconcileInFlight = true
+        arcadeTotalAddedDuringReconcile = 0
+        arcadeTotalCountAddedDuringReconcile = 0
+        Task { @MainActor in
+            let average = await self.fetchLocalScoreContext(leaderboardID: ScoreManager.averageLeaderboardID)
+            let remote = await self.fetchLocalScoreContext(leaderboardID: ScoreManager.arcadeTotalLeaderboardID)
+            self.finishArcadeTotalReconcile(average: average, remote: remote)
+        }
+    }
+
+    private enum LocalEntryRead: Sendable, Equatable {
+        case entry(score: Int, context: Int)
+        case empty
+        case failed
+    }
+
+    private func fetchLocalScoreContext(leaderboardID: String) async -> LocalEntryRead {
+        await withCheckedContinuation { continuation in
+            GKLeaderboard.loadLeaderboards(IDs: [leaderboardID]) { boards, error in
+                if error != nil {
+                    continuation.resume(returning: .failed)
+                    return
+                }
+                guard let board = boards?.first else {
+                    continuation.resume(returning: .empty)
+                    return
+                }
+                board.loadEntries(
+                    for: .global,
+                    timeScope: .allTime,
+                    range: NSRange(location: 1, length: 1)
+                ) { local, _, _, entryError in
+                    if entryError != nil {
+                        continuation.resume(returning: .failed)
+                        return
+                    }
+                    if let local {
+                        continuation.resume(returning: .entry(score: Int(local.score), context: Int(local.context)))
+                    } else {
+                        continuation.resume(returning: .empty)
+                    }
+                }
+            }
+        }
+    }
+
+    private func finishArcadeTotalReconcile(average: LocalEntryRead, remote: LocalEntryRead) {
+        let addedScore = arcadeTotalAddedDuringReconcile
+        let addedCount = arcadeTotalCountAddedDuringReconcile
+        arcadeTotalAddedDuringReconcile = 0
+        arcadeTotalCountAddedDuringReconcile = 0
+        arcadeTotalReconcileInFlight = false
+
+        if remote == LocalEntryRead.failed {
+            if arcadeTotalBaselineReady {
+                submitArcadeTotalIfBaselineReady()
+            }
+            return
+        }
+
+        let liveTotal = max(0, UserDefaults.standard.integer(forKey: LocalPersistence.avgTotalScoreKey))
+        let liveCount = localGameCount()
+        let baseTotal = max(0, liveTotal - addedScore)
+        let baseCount = max(0, liveCount - addedCount)
+        if baseTotal == 0, baseCount == 0, average == LocalEntryRead.failed, remote == LocalEntryRead.empty {
+            return
+        }
+
+        let averageScore: Int?
+        let averageContext: Int?
+        if case .entry(let score, let context) = average, context > 0 {
+            averageScore = score
+            averageContext = context
+        } else {
+            averageScore = nil
+            averageContext = nil
+        }
+        let remoteTotal: Int?
+        let remoteContext: Int?
+        if case .entry(let score, let context) = remote {
+            remoteTotal = score
+            remoteContext = context > 0 ? context : nil
+        } else {
+            remoteTotal = nil
+            remoteContext = nil
+        }
+
+        let merged = BlomixArcadeTotalMerge.merging(
+            liveTotal: liveTotal,
+            liveCount: liveCount,
+            addedScore: addedScore,
+            addedCount: addedCount,
+            averageScore: averageScore,
+            averageContext: averageContext,
+            remoteTotal: remoteTotal,
+            remoteContext: remoteContext
+        )
+        let ud = UserDefaults.standard
+        if merged.total != liveTotal {
+            ud.set(merged.total, forKey: LocalPersistence.avgTotalScoreKey)
+        }
+        if merged.count != liveCount {
+            ud.set(merged.count, forKey: LocalPersistence.avgGameCountKey)
+        }
+        if merged.total != liveTotal || merged.count != liveCount, merged.count > 0 {
+            submitAverageScoreToGC(merged.total / merged.count, gameCount: merged.count)
+        }
+        arcadeTotalBaselineReady = true
+        submitArcadeTotalIfBaselineReady()
     }
 
     private func submitAverageScoreToGC(_ average: Int, gameCount: Int) {
@@ -633,8 +810,7 @@ final class ScoreManager {
         guard isAuthenticated else {
             // Hors ligne : dette = max(score de la partie, hiscore local) pour ne jamais perdre un PB local.
             if isBestScoreBoard {
-                let localBackup = localHighScore(forLeaderboardID: leaderboardID)
-                savePendingGCScore(max(score, localBackup), leaderboardID: leaderboardID)
+                savePendingGCScore(score, leaderboardID: leaderboardID)
             }
             let localBackup = localHighScore(forLeaderboardID: leaderboardID)
             let error = NSError(
@@ -647,35 +823,97 @@ final class ScoreManager {
             return
         }
 
-        print("[ScoreManager] Soumission du score \(score) vers « \(leaderboardID) »…")
+        if isBestScoreBoard, !storefrontSettled {
+            let previous = scoresAwaitingZone[leaderboardID] ?? 0
+            if score > previous {
+                scoresAwaitingZone[leaderboardID] = score
+            }
+        }
 
+        let zoneForSubmit = storefrontSettled ? regionalSubmitZone : .world
+        let allTimeIDs = ScoreManager.submissionIDs(worldID: leaderboardID, zone: zoneForSubmit)
+        let periodIDs = BlomixRecordBoards.periodIDs(worldID: leaderboardID, zone: zoneForSubmit)
+        print("[ScoreManager] Soumission du score \(score) vers \(allTimeIDs.joined(separator: ", "))…")
+
+        transmit(score: score, leaderboardIDs: allTimeIDs, context: context) { [weak self] result in
+            guard let self else { return }
+            switch result {
+            case .failure(let error):
+                if isBestScoreBoard {
+                    self.savePendingGCScore(score, leaderboardID: leaderboardID)
+                }
+                let localBackup = self.localHighScore(forLeaderboardID: leaderboardID)
+                print("[ScoreManager] Erreur submitScore \(leaderboardID): \(error.localizedDescription) — backup local = \(localBackup).")
+                completion?(.failure(error))
+            case .success:
+                print("[ScoreManager] Score \(score) soumis avec succès sur « \(leaderboardID) ».")
+                if isBestScoreBoard {
+                    self.clearPendingAfterSuccessfulSubmit(score: score, leaderboardID: leaderboardID)
+                    let prev = self.cachedPersonalBest(forLeaderboardID: leaderboardID)
+                    self.recordGameCenterPersonalBestFromFetch(max(prev, score), leaderboardID: leaderboardID)
+                    if !periodIDs.isEmpty {
+                        self.transmit(score: score, leaderboardIDs: periodIDs, context: context, completion: nil)
+                    }
+                }
+                completion?(.success(()))
+            }
+        }
+    }
+
+    /// Envoie un score vers des boards précis. Ne touche ni au record local, ni au pending.
+    private func transmit(
+        score: Int,
+        leaderboardIDs: [String],
+        context: Int = 0,
+        completion: (@Sendable @MainActor (Result<Void, Error>) -> Void)? = nil
+    ) {
+        guard score > 0, !leaderboardIDs.isEmpty else {
+            completion?(.success(()))
+            return
+        }
+        guard isAuthenticated else {
+            let error = NSError(
+                domain: "ScoreManager",
+                code: 1,
+                userInfo: [NSLocalizedDescriptionKey: "Joueur non authentifié : impossible d’envoyer le score."]
+            )
+            completion?(.failure(error))
+            return
+        }
         GKLeaderboard.submitScore(
             score,
             context: context,
             player: GKLocalPlayer.local,
-            leaderboardIDs: [leaderboardID]
-        ) { [weak self] error in
-            Task { @MainActor [weak self] in
-                guard let self else { return }
+            leaderboardIDs: leaderboardIDs
+        ) { error in
+            Task { @MainActor in
                 if let error {
-                    // Échec réseau : pending = max(score tenté, hiscore local) pour le prochain sync.
-                    if isBestScoreBoard {
-                        let localBackup = self.localHighScore(forLeaderboardID: leaderboardID)
-                        self.savePendingGCScore(max(score, localBackup), leaderboardID: leaderboardID)
-                    }
-                    let localBackup = self.localHighScore(forLeaderboardID: leaderboardID)
-                    print("[ScoreManager] Erreur submitScore \(leaderboardID): \(error.localizedDescription) — backup local = \(localBackup).")
+                    print("[ScoreManager] Échec envoi \(score) vers \(leaderboardIDs.joined(separator: ", ")): \(error.localizedDescription)")
                     completion?(.failure(error))
                 } else {
-                    print("[ScoreManager] Score \(score) soumis avec succès sur « \(leaderboardID) ».")
-                    if isBestScoreBoard {
-                        self.clearPendingAfterSuccessfulSubmit(score: score, leaderboardID: leaderboardID)
-                        // Cache GC : au moins ce score (Best Score GC ne descend pas).
-                        let prev = self.cachedPersonalBest(forLeaderboardID: leaderboardID)
-                        self.recordGameCenterPersonalBestFromFetch(max(prev, score), leaderboardID: leaderboardID)
-                    }
+                    print("[ScoreManager] Envoi \(score) ok vers \(leaderboardIDs.joined(separator: ", ")).")
                     completion?(.success(()))
                 }
+            }
+        }
+    }
+
+    /// Copie le record de toujours vers la zone lue, une fois par zone. Pas vers Aujourd’hui / Semaine,
+    /// et pas une seconde fois vers le board monde (déjà rempli).
+    private func migrateZoneRecordsIfNeeded() {
+        guard isAuthenticated, storefrontSettled, regionalSubmitZone != .world else { return }
+        let zone = regionalSubmitZone
+        for leaderboardID in [ScoreManager.mainLeaderboardID, ScoreManager.zenLeaderboardID, ScoreManager.fiveLeaderboardID, ScoreManager.superLeaderboardID] {
+            let local = localHighScore(forLeaderboardID: leaderboardID)
+            guard local > 0 else { continue }
+            let key = "BlomixZoneRecordMigrated_v1.\(leaderboardID).\(zone.rawValue)"
+            guard !UserDefaults.standard.bool(forKey: key) else { continue }
+            let ids = BlomixRecordBoards.zoneHistoryIDs(worldID: leaderboardID, zone: zone)
+            guard !ids.isEmpty else { continue }
+            transmit(score: local, leaderboardIDs: ids) { result in
+                guard case .success = result else { return }
+                UserDefaults.standard.set(true, forKey: key)
+                print("[ScoreManager] Record \(local) copié vers \(ids.joined(separator: ", ")).")
             }
         }
     }
@@ -744,28 +982,10 @@ final class ScoreManager {
                         self.recordGameCenterPersonalBestFromFetch(value, leaderboardID: leaderboardID)
                         print("[ScoreManager] Meilleur score local sur « \(leaderboardID) » : \(value).")
                         completion(.success(value))
-                        let local = self.localHighScore(forLeaderboardID: leaderboardID)
-                        if local > value {
-                            self.uploadLocalBestIfAhead(
-                                leaderboardID: leaderboardID,
-                                local: local,
-                                remoteBest: value,
-                                reason: "fetch_best"
-                            )
-                        }
                     } else {
                         self.recordGameCenterPersonalBestFromFetch(nil, leaderboardID: leaderboardID)
                         print("[ScoreManager] Aucune entrée locale encore enregistrée sur « \(leaderboardID) ».")
                         completion(.success(nil))
-                        let local = self.localHighScore(forLeaderboardID: leaderboardID)
-                        if local > 0 {
-                            self.uploadLocalBestIfAhead(
-                                leaderboardID: leaderboardID,
-                                local: local,
-                                remoteBest: 0,
-                                reason: "fetch_best_empty"
-                            )
-                        }
                     }
                 }
             }
@@ -1060,5 +1280,83 @@ final class ScoreManager {
                 Task { @MainActor in completion(rank) }
             }
         }
+    }
+}
+
+/// Pays du storefront App Store. `nil` si StoreKit ne répond pas : on n’invente pas une zone.
+/// Le file d’achat (Médias et achats) prime sur `Storefront.current`, qui peut répondre
+/// un autre pays sur une installation Xcode.
+@MainActor
+enum BlomixStorefrontCountry {
+    static func currentCode() async -> String? {
+        func normalized(_ raw: String?) -> String? {
+            let trimmed = raw?.trimmingCharacters(in: .whitespacesAndNewlines).uppercased() ?? ""
+            return trimmed.isEmpty ? nil : trimmed
+        }
+        let account = normalized(SKPaymentQueue.default().storefront?.countryCode)
+        if let account { return account }
+        let modern = await Storefront.current?.countryCode
+        return normalized(modern)
+    }
+}
+
+/// Boards Game Center des records. Toujours et les périodes ne partagent pas les mêmes identifiants.
+enum BlomixRecordBoards {
+    static func periodWorldID(for worldID: String) -> String? {
+        switch worldID {
+        case ScoreManager.mainLeaderboardID,
+             ScoreManager.fiveLeaderboardID,
+             ScoreManager.zenLeaderboardID,
+             ScoreManager.superLeaderboardID:
+            return worldID + "_period"
+        default:
+            return nil
+        }
+    }
+
+    /// Aujourd’hui et Semaine : le board période, plus sa zone.
+    static func periodIDs(worldID: String, zone: BlomixScoreZone) -> [String] {
+        guard let periodWorldID = periodWorldID(for: worldID) else { return [] }
+        guard zone != .world else { return [periodWorldID] }
+        return [periodWorldID, zone.boardID(worldID: periodWorldID)]
+    }
+
+    /// Copie unique du record historique vers la zone. Pas le monde, pas la période.
+    static func zoneHistoryIDs(worldID: String, zone: BlomixScoreZone) -> [String] {
+        guard zone != .world, periodWorldID(for: worldID) != nil else { return [] }
+        return [zone.boardID(worldID: worldID)]
+    }
+
+    /// Partie déjà envoyée au monde, rejouée vers la zone seulement (Toujours + période).
+    static func zoneReplayIDs(worldID: String, zone: BlomixScoreZone) -> [String] {
+        guard zone != .world, periodWorldID(for: worldID) != nil else { return [] }
+        let periodWorldID = worldID + "_period"
+        return [zone.boardID(worldID: worldID), zone.boardID(worldID: periodWorldID)]
+    }
+
+    /// Board affiché. Toujours lit l’historique. Aujourd’hui et Semaine lisent la période.
+    static func browseBoardID(worldID: String, zone: BlomixScoreZone, allTime: Bool) -> String {
+        let base = allTime ? worldID : (periodWorldID(for: worldID) ?? worldID)
+        return zone.boardID(worldID: base)
+    }
+}
+
+/// Décide quel score de record renvoyer à Game Center une fois le record en ligne connu.
+///
+/// On ne renvoie le record de toujours que s’il manque vraiment sur le board monde.
+/// Cet envoi passe par `submitScore`, donc il atteint aussi les boards période.
+/// Une partie en attente sous ce record part telle quelle, vers Toujours et vers la période.
+enum BlomixRecordFlush {
+    static func scoreToSubmit(local: Int, pending: Int, remote: Int) -> Int? {
+        let local = max(0, local)
+        let pending = max(0, pending)
+        let remote = max(0, remote)
+        if max(local, pending) > remote {
+            return max(local, pending)
+        }
+        if pending > 0, pending < local {
+            return pending
+        }
+        return nil
     }
 }

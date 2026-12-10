@@ -251,7 +251,7 @@ Trois défis **indépendants** (graines distinctes). Le Défi Super se débloque
 |---|---|---|---|
 | Règles | Même accélération qu’Arcade (timer, stages, bombe, Magix, ligne /10) | Même règles que Five (sans timer, ligne /5) | Même règles que Zen (sans timer, ligne /10, bombe 3×3), **0 bombe** au départ |
 | Graine | `blomix-daily-v1` | `blomix-five-v1` | `blomix-super-v1` |
-| Score de la run | Arcade + moyenne | `FiveMode` seulement | `SuperMode` seulement (pas Zen) |
+| Score de la run | Arcade + moyenne + total Arcade | `FiveMode` seulement | `SuperMode` seulement (pas Zen) |
 | Carrière podium | `dailywins_arc` | `dailywin_five` | `dailywin_super` |
 | CloudKit | `DailyScore` | `FiveDailyScore` (Production) | `SuperDailyScore` (Production) |
 

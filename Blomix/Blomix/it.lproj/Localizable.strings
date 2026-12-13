@@ -172,6 +172,7 @@
 "leaderboard.period.week" = "Settimana";
 "leaderboard.period.today" = "Oggi";
 "leaderboard.storefront_caption" = "in base al tuo App Store";
+"leaderboard.card_rank" = "#%lld";
 "leaderboard.zone_empty" = "Nessuno in questa zona per ora.";
 
 "settings.title" = "Impostazioni";
@@ -393,6 +394,7 @@
 "whatsnew.scores_places" = "Mondo e sei continenti, secondo il tuo App Store. Oggi e Settimana hanno una classifica propria.";
 "whatsnew.scores_focus" = "La lista si apre sul tuo punteggio.";
 "whatsnew.daily_live" = "Le partite di Sfida ancora in corso degli altri compaiono nella classifica del giorno, in grigio, con «In corso».";
+"whatsnew.scores_cards" = "In Score, i luoghi sono carte grandi da sfogliare. Mondo si apre per primo, e il tuo posto compare sulla carta.";
 "whatsnew.dont_show" = "Non mostrare più";
 
 /* Aspetto */

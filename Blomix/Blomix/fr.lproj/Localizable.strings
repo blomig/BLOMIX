@@ -174,6 +174,7 @@
 "leaderboard.period.week" = "Semaine";
 "leaderboard.period.today" = "Aujourd'hui";
 "leaderboard.storefront_caption" = "selon ton App Store";
+"leaderboard.card_rank" = "#%lld";
 "leaderboard.zone_empty" = "Personne dans cette zone pour le moment.";
 
 /* Réglages */
@@ -406,6 +407,7 @@
 "whatsnew.scores_places" = "Monde et six continents, selon ton App Store. Aujourd’hui et Semaine ont leur propre classement.";
 "whatsnew.scores_focus" = "La liste s’ouvre sur ton score.";
 "whatsnew.daily_live" = "Les parties de Défi encore en cours des autres joueurs apparaissent dans le classement du jour, en gris, avec « En cours ».";
+"whatsnew.scores_cards" = "Dans Scores, les lieux sont de grandes cartes à feuilleter, Monde en premier. Ton rang apparaît sur la carte.";
 "whatsnew.dont_show" = "Ne plus montrer";
 
 /* Apparence */

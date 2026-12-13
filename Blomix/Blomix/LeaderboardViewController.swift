@@ -160,15 +160,6 @@ private struct ScoreBrowse: Equatable, Sendable {
     var effectiveZone: BlomixScoreZone { showsZone ? zone : .world }
     var effectivePeriod: ScorePeriod { showsPeriod ? period : .allTime }
 
-    var viewTitle: String {
-        if metric == .elo { return metric.title }
-        let zoneTitle = BlomixL10n.leaderboardZoneTitle(effectiveZone)
-        if showsZone {
-            return "\(metric.title) \(mode.title) · \(zoneTitle)"
-        }
-        return "\(metric.title) \(mode.title)"
-    }
-
     var emptyStatus: String {
         if showsZone, zone != .world { return BlomixL10n.leaderboardZoneEmpty }
         return BlomixL10n.leaderboardEmpty
@@ -318,6 +309,217 @@ private struct HeldLeaderboard: @unchecked Sendable {
     let board: GKLeaderboard
 }
 
+/// Petit chevron dessiné, pour ne pas poser un SF Symbol sur l’onglet de période.
+private final class ScorePeriodChevronView: UIView {
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        backgroundColor = .clear
+        isAccessibilityElement = false
+        contentMode = .redraw
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    override var intrinsicContentSize: CGSize { CGSize(width: 9, height: 6) }
+
+    override func draw(_ rect: CGRect) {
+        let path = UIBezierPath()
+        path.move(to: CGPoint(x: 1, y: 1))
+        path.addLine(to: CGPoint(x: bounds.midX, y: bounds.maxY - 1))
+        path.addLine(to: CGPoint(x: bounds.maxX - 1, y: 1))
+        path.lineWidth = 1.5
+        path.lineCapStyle = .round
+        path.lineJoinStyle = .round
+        BlomixAppearance.primaryText.setStroke()
+        path.stroke()
+    }
+}
+
+/// Bouton « Toujours ▾ ». La largeur vient du mot, pas d’un menu système.
+private final class ScorePeriodMenuButton: UIControl {
+    private let titleLabel = UILabel()
+
+    init(title: String) {
+        super.init(frame: .zero)
+        titleLabel.text = title
+        titleLabel.font = BlomixTypography.uiFont(size: 14, weight: .semibold)
+        titleLabel.textColor = BlomixAppearance.primaryText
+        titleLabel.isAccessibilityElement = false
+        let chevron = ScorePeriodChevronView()
+        let row = UIStackView(arrangedSubviews: [titleLabel, chevron])
+        row.axis = .horizontal
+        row.alignment = .center
+        row.spacing = 5
+        row.isUserInteractionEnabled = false
+        row.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(row)
+        let bar = UIView()
+        bar.backgroundColor = BlomixAppearance.primaryText
+        bar.isUserInteractionEnabled = false
+        bar.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(bar)
+        NSLayoutConstraint.activate([
+            row.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 2),
+            row.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -2),
+            row.centerYAnchor.constraint(equalTo: centerYAnchor, constant: -1),
+            bar.heightAnchor.constraint(equalToConstant: 2),
+            bar.bottomAnchor.constraint(equalTo: bottomAnchor),
+            bar.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 2),
+            bar.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -2),
+        ])
+        isAccessibilityElement = true
+        accessibilityTraits = .button
+        accessibilityLabel = title
+        setContentHuggingPriority(.required, for: .horizontal)
+        setContentCompressionResistancePriority(.required, for: .horizontal)
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    override var intrinsicContentSize: CGSize {
+        let title = titleLabel.intrinsicContentSize
+        return CGSize(width: ceil(2 + title.width + 5 + 9 + 2), height: 30)
+    }
+
+    override var isHighlighted: Bool {
+        didSet { alpha = isHighlighted ? 0.55 : 1 }
+    }
+}
+
+/// Panneau de période : même fond, même bord et même police que les dialogues du jeu.
+@MainActor
+private final class ScorePeriodMenuOverlay: UIView {
+    private let panel = UIView()
+    private let onPick: (ScorePeriod) -> Void
+    private let onDismiss: () -> Void
+
+    init(
+        anchor: UIView,
+        host: UIView,
+        selected: ScorePeriod,
+        onPick: @escaping (ScorePeriod) -> Void,
+        onDismiss: @escaping () -> Void
+    ) {
+        self.onPick = onPick
+        self.onDismiss = onDismiss
+        super.init(frame: .zero)
+        accessibilityViewIsModal = true
+
+        let dim = UIControl()
+        dim.translatesAutoresizingMaskIntoConstraints = false
+        dim.backgroundColor = .clear
+        dim.isAccessibilityElement = false
+        dim.addTarget(self, action: #selector(outsideTapped), for: .touchUpInside)
+        addSubview(dim)
+
+        panel.backgroundColor = BlomixAppearance.panelFill
+        panel.layer.cornerRadius = 14
+        panel.layer.borderWidth = 1
+        panel.layer.borderColor = BlomixAppearance.panelStroke.cgColor
+        panel.layer.shadowColor = BlomixAppearance.chipShadowColor.cgColor
+        panel.layer.shadowOpacity = BlomixAppearance.chipShadowOpacity
+        panel.layer.shadowRadius = 10
+        panel.layer.shadowOffset = CGSize(width: 0, height: 4)
+        panel.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(panel)
+
+        let stack = UIStackView()
+        stack.axis = .vertical
+        stack.spacing = 2
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        panel.addSubview(stack)
+        for period in ScorePeriod.allCases {
+            stack.addArrangedSubview(makeRow(period, selected: period == selected))
+        }
+
+        let font = BlomixTypography.uiFont(size: 15, weight: .semibold)
+        let widest = ScorePeriod.allCases.map { period in
+            (period.title as NSString).size(withAttributes: [.font: font]).width
+        }.max() ?? 0
+        let panelWidth = max(148, ceil(widest) + 36)
+        let anchorFrame = anchor.convert(anchor.bounds, to: host)
+        let opensDown = host.bounds.height - anchorFrame.maxY > 150
+        let vertical: NSLayoutConstraint = opensDown
+            ? panel.topAnchor.constraint(equalTo: topAnchor, constant: anchorFrame.maxY + 6)
+            : panel.bottomAnchor.constraint(equalTo: topAnchor, constant: anchorFrame.minY - 6)
+        let alignedTrailing = panel.trailingAnchor.constraint(equalTo: leadingAnchor, constant: anchorFrame.maxX)
+        alignedTrailing.priority = UILayoutPriority(999)
+
+        NSLayoutConstraint.activate([
+            dim.topAnchor.constraint(equalTo: topAnchor),
+            dim.bottomAnchor.constraint(equalTo: bottomAnchor),
+            dim.leadingAnchor.constraint(equalTo: leadingAnchor),
+            dim.trailingAnchor.constraint(equalTo: trailingAnchor),
+            vertical,
+            alignedTrailing,
+            panel.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -12),
+            panel.leadingAnchor.constraint(greaterThanOrEqualTo: leadingAnchor, constant: 12),
+            panel.widthAnchor.constraint(equalToConstant: panelWidth),
+            stack.topAnchor.constraint(equalTo: panel.topAnchor, constant: 6),
+            stack.bottomAnchor.constraint(equalTo: panel.bottomAnchor, constant: -6),
+            stack.leadingAnchor.constraint(equalTo: panel.leadingAnchor, constant: 6),
+            stack.trailingAnchor.constraint(equalTo: panel.trailingAnchor, constant: -6),
+        ])
+        alpha = 0
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    override func didMoveToSuperview() {
+        super.didMoveToSuperview()
+        guard superview != nil else { return }
+        UIView.animate(withDuration: 0.16, delay: 0, options: .curveEaseOut) {
+            self.alpha = 1
+        }
+    }
+
+    func hide(animated: Bool) {
+        let remove = { self.removeFromSuperview() }
+        guard animated else {
+            remove()
+            return
+        }
+        UIView.animate(withDuration: 0.12, animations: { self.alpha = 0 }, completion: { _ in remove() })
+    }
+
+    override func accessibilityPerformEscape() -> Bool {
+        outsideTapped()
+        return true
+    }
+
+    private func makeRow(_ period: ScorePeriod, selected: Bool) -> UIControl {
+        let row = UIControl()
+        row.backgroundColor = selected ? BlomixAppearance.tableRowHighlight : .clear
+        row.layer.cornerRadius = 10
+        row.accessibilityIdentifier = "period.\(period.rawValue)"
+        row.accessibilityLabel = period.title
+        var traits: UIAccessibilityTraits = .button
+        if selected { traits.insert(.selected) }
+        row.accessibilityTraits = traits
+        row.isAccessibilityElement = true
+        let label = UILabel()
+        label.text = period.title
+        label.font = BlomixTypography.uiFont(size: 15, weight: selected ? .semibold : .medium)
+        label.textColor = selected ? BlomixAppearance.primaryText : BlomixAppearance.secondaryText
+        label.textAlignment = .center
+        label.isAccessibilityElement = false
+        label.translatesAutoresizingMaskIntoConstraints = false
+        row.addSubview(label)
+        NSLayoutConstraint.activate([
+            label.leadingAnchor.constraint(equalTo: row.leadingAnchor, constant: 12),
+            label.trailingAnchor.constraint(equalTo: row.trailingAnchor, constant: -12),
+            label.topAnchor.constraint(equalTo: row.topAnchor, constant: 8),
+            label.bottomAnchor.constraint(equalTo: row.bottomAnchor, constant: -8),
+        ])
+        row.addAction(UIAction { [weak self] _ in self?.onPick(period) }, for: .touchUpInside)
+        return row
+    }
+
+    @objc private func outsideTapped() {
+        onDismiss()
+    }
+}
+
 /// Présenté depuis `GameScene.showLeaderboard()` : écran in-app listant les scores.
 @MainActor
 final class LeaderboardViewController: UIViewController, UITableViewDataSource, UITableViewDelegate {
@@ -375,15 +577,16 @@ final class LeaderboardViewController: UIViewController, UITableViewDataSource, 
 
     // MARK: - UI principale
     private let titleView = BlomixCutoutTitleView(text: BlomixL10n.leaderboardTitle, fontSize: 28)
-    private let subtitleLabel = UILabel()
     private let closeButton = BlomixUIButton()
     private let tabsStack = UIStackView()
     private let groupRow = UIStackView()
     private let modeRow = UIStackView()
-    private let metricRow = UIStackView()
     private let zoneScroll = UIScrollView()
     private let zoneRow = UIStackView()
-    private let periodRow = UIStackView()
+    private let choiceRow = UIStackView()
+    private let metricChoices = UIStackView()
+    private let periodChoices = UIStackView()
+    private let choiceSpacer = UIView()
     private let storefrontCaption = UILabel()
     private let statusLabel = UILabel()
     private let tableView = UITableView(frame: .zero, style: .plain)
@@ -397,8 +600,17 @@ final class LeaderboardViewController: UIViewController, UITableViewDataSource, 
     )
 
     private var rows: [LeaderboardRow] = [] {
-        didSet { tableView.reloadData() }
+        didSet {
+            tableView.reloadData()
+            rememberDisplayedRank()
+        }
     }
+    /// Rang déjà lu pour une carte (porte, mode, mesure, lieu, période). Vide tant que la liste ne l’a pas donné.
+    private var cardRanks: [String: Int] = [:]
+    /// Après un rebuild, amène la carte sélectionnée dans le carrousel.
+    private var pinSelectedZoneCard = false
+    /// Panneau de période ouvert. Refermé avant de recharger la liste.
+    private var periodMenu: ScorePeriodMenuOverlay?
     /// Recale la liste sur le joueur dès que le tableau a une hauteur.
     private var focusLocalPlayerOnNextLayout = false
     /// Le joueur a fait défiler : on ne le ramène plus au milieu après l'arrivée des bots.
@@ -441,6 +653,10 @@ final class LeaderboardViewController: UIViewController, UITableViewDataSource, 
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
+        if pinSelectedZoneCard {
+            pinSelectedZoneCard = false
+            scrollSelectedZoneCardIntoView()
+        }
         focusLocalPlayerRowIfReady(forceLayout: false)
     }
 
@@ -453,30 +669,24 @@ final class LeaderboardViewController: UIViewController, UITableViewDataSource, 
     private func setupUI() {
         view.addSubview(titleView)
 
-        subtitleLabel.text = browse.viewTitle
-        subtitleLabel.textColor = BlomixAppearance.secondaryText
-        subtitleLabel.font = FontTheme.gameFont(size: 13, fallbackWeight: .medium)
-        subtitleLabel.numberOfLines = 2
-        subtitleLabel.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(subtitleLabel)
-
         tabsStack.axis = .vertical
-        tabsStack.spacing = 6
+        tabsStack.spacing = 8
         tabsStack.distribution = .fill
         tabsStack.alignment = .fill
         tabsStack.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(tabsStack)
 
-        [groupRow, modeRow, metricRow, periodRow].forEach { row in
+        [groupRow, modeRow].forEach { row in
             row.axis = .horizontal
             row.spacing = 6
             row.distribution = .fillEqually
             row.translatesAutoresizingMaskIntoConstraints = false
         }
         zoneScroll.showsHorizontalScrollIndicator = false
+        zoneScroll.alwaysBounceHorizontal = true
         zoneScroll.translatesAutoresizingMaskIntoConstraints = false
         zoneRow.axis = .horizontal
-        zoneRow.spacing = 6
+        zoneRow.spacing = 10
         zoneRow.alignment = .fill
         zoneRow.translatesAutoresizingMaskIntoConstraints = false
         zoneScroll.addSubview(zoneRow)
@@ -485,18 +695,33 @@ final class LeaderboardViewController: UIViewController, UITableViewDataSource, 
         storefrontCaption.font = FontTheme.gameFont(size: 11, fallbackWeight: .regular)
         storefrontCaption.textAlignment = .center
         storefrontCaption.numberOfLines = 1
+        choiceRow.axis = .horizontal
+        choiceRow.alignment = .fill
+        choiceRow.spacing = 8
+        choiceRow.translatesAutoresizingMaskIntoConstraints = false
+        [metricChoices, periodChoices].forEach { row in
+            row.axis = .horizontal
+            row.spacing = 14
+            row.alignment = .fill
+            row.translatesAutoresizingMaskIntoConstraints = false
+        }
+        choiceSpacer.setContentHuggingPriority(UILayoutPriority(1), for: .horizontal)
+        choiceSpacer.setContentCompressionResistancePriority(UILayoutPriority(1), for: .horizontal)
+        metricChoices.setContentHuggingPriority(.required, for: .horizontal)
+        periodChoices.setContentHuggingPriority(.required, for: .horizontal)
+        choiceRow.addArrangedSubview(metricChoices)
+        choiceRow.addArrangedSubview(choiceSpacer)
+        choiceRow.addArrangedSubview(periodChoices)
         tabsStack.addArrangedSubview(groupRow)
         tabsStack.addArrangedSubview(modeRow)
-        tabsStack.addArrangedSubview(metricRow)
         tabsStack.addArrangedSubview(zoneScroll)
         tabsStack.addArrangedSubview(storefrontCaption)
-        tabsStack.addArrangedSubview(periodRow)
+        tabsStack.addArrangedSubview(choiceRow)
         NSLayoutConstraint.activate([
             groupRow.heightAnchor.constraint(equalToConstant: 34),
-            modeRow.heightAnchor.constraint(equalToConstant: 34),
-            metricRow.heightAnchor.constraint(equalToConstant: 34),
-            periodRow.heightAnchor.constraint(equalToConstant: 32),
-            zoneScroll.heightAnchor.constraint(equalToConstant: 36),
+            modeRow.heightAnchor.constraint(equalToConstant: 30),
+            zoneScroll.heightAnchor.constraint(equalToConstant: 84),
+            choiceRow.heightAnchor.constraint(equalToConstant: 30),
             zoneRow.topAnchor.constraint(equalTo: zoneScroll.contentLayoutGuide.topAnchor),
             zoneRow.bottomAnchor.constraint(equalTo: zoneScroll.contentLayoutGuide.bottomAnchor),
             zoneRow.leadingAnchor.constraint(equalTo: zoneScroll.contentLayoutGuide.leadingAnchor),
@@ -609,11 +834,7 @@ final class LeaderboardViewController: UIViewController, UITableViewDataSource, 
             titleView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
             titleView.trailingAnchor.constraint(lessThanOrEqualTo: closeButton.leadingAnchor, constant: -12),
 
-            subtitleLabel.topAnchor.constraint(equalTo: titleView.bottomAnchor, constant: 4),
-            subtitleLabel.leadingAnchor.constraint(equalTo: titleView.leadingAnchor),
-            subtitleLabel.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
-
-            tabsStack.topAnchor.constraint(equalTo: subtitleLabel.bottomAnchor, constant: 14),
+            tabsStack.topAnchor.constraint(equalTo: titleView.bottomAnchor, constant: 12),
             tabsStack.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
             tabsStack.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
 
@@ -645,23 +866,33 @@ final class LeaderboardViewController: UIViewController, UITableViewDataSource, 
         let modes = browse.door.modes
         modeRow.isHidden = modes.isEmpty
         fill(modeRow, with: modes.map { mode in
-            makeTextChip(title: mode.title, identifier: "mode.\(mode.rawValue)", selected: browse.mode == mode)
+            makeTextTab(title: mode.title, identifier: "mode.\(mode.rawValue)", selected: browse.mode == mode)
         })
         let metrics = browse.door.metrics(for: browse.mode)
-        metricRow.isHidden = metrics.isEmpty
-        fill(metricRow, with: metrics.map { metric in
-            makeTextChip(title: metric.title, identifier: "metric.\(metric.rawValue)", selected: browse.metric == metric)
+        let showMetrics = metrics.count > 1
+        metricChoices.isHidden = !showMetrics
+        fill(metricChoices, with: showMetrics ? metrics.map { metric in
+            makeTextTab(title: metric.title, identifier: "metric.\(metric.rawValue)", selected: browse.metric == metric)
+        } : [])
+        periodChoices.isHidden = !browse.showsPeriod
+        if browse.showsPeriod, showMetrics {
+            fill(periodChoices, with: [makePeriodMenu()])
+        } else if browse.showsPeriod {
+            fill(periodChoices, with: ScorePeriod.allCases.map { period in
+                makeTextTab(title: period.title, identifier: "period.\(period.rawValue)", selected: browse.period == period)
+            })
+        } else {
+            fill(periodChoices, with: [])
+        }
+        choiceSpacer.isHidden = metricChoices.isHidden || periodChoices.isHidden
+        choiceRow.isHidden = metricChoices.isHidden && periodChoices.isHidden
+        let zones: [BlomixScoreZone] = browse.showsZone ? Array(BlomixScoreZone.allCases) : [.world]
+        fill(zoneRow, with: zones.map { zone in
+            let selected = browse.showsZone ? browse.zone == zone : true
+            return makeZoneCard(zone, selected: selected, rank: displayedRank(for: zone), enabled: browse.showsZone)
         })
-        zoneScroll.isHidden = !browse.showsZone
         storefrontCaption.isHidden = !browse.showsZone
-        fill(zoneRow, with: BlomixScoreZone.allCases.map { zone in
-            makeZoneChip(zone, selected: browse.zone == zone)
-        })
-        periodRow.isHidden = !browse.showsPeriod
-        fill(periodRow, with: ScorePeriod.allCases.map { period in
-            makeTextChip(title: period.title, identifier: "period.\(period.rawValue)", selected: browse.period == period)
-        })
-        subtitleLabel.text = browse.viewTitle
+        pinSelectedZoneCard = true
     }
 
     private func fill(_ stack: UIStackView, with views: [UIView]) {
@@ -686,51 +917,242 @@ final class LeaderboardViewController: UIViewController, UITableViewDataSource, 
         return button
     }
 
-    private func makeZoneChip(_ zone: BlomixScoreZone, selected: Bool) -> BlomixUIButton {
-        let button = BlomixUIButton(type: .system)
-        button.setImage(zone.templateIcon(), for: .normal)
-        button.accessibilityLabel = BlomixL10n.leaderboardZoneTitle(zone)
+    /// Carte de lieu. Sans classement régional, une seule carte Monde, même hauteur, inactive.
+    private func makeZoneCard(_ zone: BlomixScoreZone, selected: Bool, rank: Int?, enabled: Bool) -> UIButton {
+        let button = UIButton(type: .custom)
         button.accessibilityIdentifier = "zone.\(zone.rawValue)"
-        BlomixUIDestinationButtonStyle.apply(to: button, fontSize: 13, weight: .semibold, cornerRadius: 8)
-        BlomixUIDestinationButtonStyle.applySelectionChrome(to: button, selected: selected)
-        button.widthAnchor.constraint(equalToConstant: 40).isActive = true
+        button.isAccessibilityElement = true
+        var traits: UIAccessibilityTraits = .button
+        if selected { traits.insert(.selected) }
+        button.accessibilityTraits = traits
+        button.backgroundColor = BlomixAppearance.chipFill
+        button.layer.cornerRadius = 16
+        button.layer.borderWidth = selected ? 2 : 1
+        button.layer.borderColor = (selected ? BlomixAppearance.primaryText : BlomixAppearance.chipBorder).cgColor
+        button.alpha = selected ? 1 : 0.72
+        button.clipsToBounds = true
+        button.widthAnchor.constraint(equalToConstant: 156).isActive = true
+
+        let icon = UIImageView(image: zone.templateIcon(pointSize: 36))
+        icon.contentMode = .scaleAspectFit
+        icon.tintColor = selected ? BlomixAppearance.primaryText : BlomixAppearance.secondaryText
+        icon.translatesAutoresizingMaskIntoConstraints = false
+        icon.isAccessibilityElement = false
+
+        let title = UILabel()
+        title.text = BlomixL10n.leaderboardZoneTitle(zone)
+        title.font = FontTheme.gameFont(size: 13, fallbackWeight: .semibold)
+        title.textColor = BlomixAppearance.primaryText
+        title.textAlignment = .center
+        title.numberOfLines = 1
+        title.adjustsFontSizeToFitWidth = true
+        title.minimumScaleFactor = 0.7
+        title.isAccessibilityElement = false
+
+        let rankLabel = UILabel()
+        rankLabel.tag = Self.zoneCardRankTag
+        rankLabel.font = FontTheme.gameFont(size: 12, fallbackWeight: .medium)
+        rankLabel.textColor = BlomixAppearance.secondaryText
+        rankLabel.textAlignment = .center
+        rankLabel.isAccessibilityElement = false
+        applyRank(rank, to: rankLabel, named: title.text ?? "", on: button)
+
+        let column = UIStackView(arrangedSubviews: [icon, title, rankLabel])
+        column.axis = .vertical
+        column.alignment = .center
+        column.spacing = 2
+        column.isUserInteractionEnabled = false
+        column.translatesAutoresizingMaskIntoConstraints = false
+        button.addSubview(column)
+        NSLayoutConstraint.activate([
+            icon.widthAnchor.constraint(equalToConstant: 36),
+            icon.heightAnchor.constraint(equalToConstant: 36),
+            rankLabel.heightAnchor.constraint(equalToConstant: 15),
+            column.leadingAnchor.constraint(equalTo: button.leadingAnchor, constant: 8),
+            column.trailingAnchor.constraint(equalTo: button.trailingAnchor, constant: -8),
+            column.centerYAnchor.constraint(equalTo: button.centerYAnchor),
+        ])
+        if enabled {
+            button.addTarget(self, action: #selector(filterChipTapped(_:)), for: .touchUpInside)
+        } else {
+            button.accessibilityTraits = .staticText
+        }
+        return button
+    }
+
+    private static let zoneCardRankTag = 71
+
+    private func applyRank(_ rank: Int?, to label: UILabel, named name: String, on button: UIButton) {
+        if let rank, rank > 0 {
+            let text = BlomixL10n.leaderboardCardRank(rank)
+            label.text = text
+            button.accessibilityLabel = "\(name), \(text)"
+        } else {
+            label.text = nil
+            button.accessibilityLabel = name
+        }
+    }
+
+    private func makeTextTab(title: String, identifier: String, selected: Bool) -> UIButton {
+        let button = UIButton(type: .custom)
+        var config = UIButton.Configuration.plain()
+        config.title = title
+        config.baseForegroundColor = selected ? BlomixAppearance.primaryText : BlomixAppearance.tertiaryText
+        config.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 2, bottom: 4, trailing: 2)
+        let font = FontTheme.gameFont(size: 14, fallbackWeight: selected ? .semibold : .medium)
+        config.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
+            var outgoing = incoming
+            outgoing.font = font
+            return outgoing
+        }
+        button.configuration = config
+        button.accessibilityIdentifier = identifier
+        var traits: UIAccessibilityTraits = .button
+        if selected { traits.insert(.selected) }
+        button.accessibilityTraits = traits
+        button.titleLabel?.adjustsFontSizeToFitWidth = true
+        button.titleLabel?.minimumScaleFactor = 0.7
+        button.titleLabel?.lineBreakMode = .byClipping
+        let bar = UIView()
+        bar.isUserInteractionEnabled = false
+        bar.backgroundColor = selected ? BlomixAppearance.primaryText : .clear
+        bar.translatesAutoresizingMaskIntoConstraints = false
+        button.addSubview(bar)
+        NSLayoutConstraint.activate([
+            bar.heightAnchor.constraint(equalToConstant: 2),
+            bar.bottomAnchor.constraint(equalTo: button.bottomAnchor),
+            bar.leadingAnchor.constraint(equalTo: button.leadingAnchor, constant: 2),
+            bar.trailingAnchor.constraint(equalTo: button.trailingAnchor, constant: -2),
+        ])
         button.addTarget(self, action: #selector(filterChipTapped(_:)), for: .touchUpInside)
         return button
+    }
+
+    /// Menu de période, à droite de Record / Total, pour tenir sur une seule ligne.
+    private func makePeriodMenu() -> UIControl {
+        let button = ScorePeriodMenuButton(title: browse.period.title)
+        button.accessibilityIdentifier = "period.\(browse.period.rawValue)"
+        button.addTarget(self, action: #selector(periodMenuTapped(_:)), for: .touchUpInside)
+        return button
+    }
+
+    @objc private func periodMenuTapped(_ sender: UIControl) {
+        if periodMenu != nil {
+            dismissPeriodMenu(animated: true)
+            return
+        }
+        let menu = ScorePeriodMenuOverlay(
+            anchor: sender,
+            host: view,
+            selected: browse.period,
+            onPick: { [weak self] period in
+                self?.dismissPeriodMenu(animated: false)
+                self?.applyFilterChange { $0.period = period }
+            },
+            onDismiss: { [weak self] in
+                self?.dismissPeriodMenu(animated: true)
+            }
+        )
+        periodMenu = menu
+        menu.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(menu)
+        NSLayoutConstraint.activate([
+            menu.topAnchor.constraint(equalTo: view.topAnchor),
+            menu.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            menu.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            menu.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+        ])
+    }
+
+    private func dismissPeriodMenu(animated: Bool) {
+        guard let menu = periodMenu else { return }
+        periodMenu = nil
+        menu.hide(animated: animated)
+    }
+
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        dismissPeriodMenu(animated: false)
     }
 
     @objc private func filterChipTapped(_ sender: UIButton) {
         guard let id = sender.accessibilityIdentifier else { return }
         let parts = id.split(separator: ".", maxSplits: 1).map(String.init)
         guard parts.count == 2 else { return }
-        var next = browse
-        switch parts[0] {
-        case "door":
-            guard let door = ScoreDoor(rawValue: parts[1]) else { return }
-            next.door = door
-            next.clamp()
-        case "mode":
-            guard let mode = ScoreMode(rawValue: parts[1]) else { return }
-            next.mode = mode
-            next.clamp()
-        case "metric":
-            guard let metric = ScoreMetric(rawValue: parts[1]) else { return }
-            next.metric = metric
-            next.clamp()
-        case "zone":
-            guard let zone = BlomixScoreZone(rawValue: parts[1]) else { return }
-            next.zone = zone
-        case "period":
-            guard let period = ScorePeriod(rawValue: parts[1]) else { return }
-            next.period = period
-        default:
-            return
+        applyFilterChange { next in
+            switch parts[0] {
+            case "door":
+                guard let door = ScoreDoor(rawValue: parts[1]) else { return }
+                next.door = door
+            case "mode":
+                guard let mode = ScoreMode(rawValue: parts[1]) else { return }
+                next.mode = mode
+            case "metric":
+                guard let metric = ScoreMetric(rawValue: parts[1]) else { return }
+                next.metric = metric
+            case "zone":
+                guard let zone = BlomixScoreZone(rawValue: parts[1]) else { return }
+                next.zone = zone
+            case "period":
+                guard let period = ScorePeriod(rawValue: parts[1]) else { return }
+                next.period = period
+            default:
+                break
+            }
         }
+    }
+
+    private func applyFilterChange(_ mutate: (inout ScoreBrowse) -> Void) {
+        var next = browse
+        mutate(&next)
+        next.clamp()
         guard next != browse else { return }
         browse = next
         rows = []
         eloGKPlayers = [:]
         rebuildFilterChips()
         loadLeaderboard()
+    }
+
+    private func rankCacheKey(for browse: ScoreBrowse) -> String {
+        let zone = browse.showsZone ? browse.zone.rawValue : BlomixScoreZone.world.rawValue
+        let period = browse.showsPeriod ? browse.period.rawValue : ScorePeriod.allTime.rawValue
+        return "\(browse.door.rawValue)|\(browse.mode.rawValue)|\(browse.metric.rawValue)|\(zone)|\(period)"
+    }
+
+    private func displayedRank(for zone: BlomixScoreZone) -> Int? {
+        var probe = browse
+        if browse.showsZone {
+            probe.zone = zone
+        }
+        return cardRanks[rankCacheKey(for: probe)]
+    }
+
+    private func rememberDisplayedRank() {
+        let key = rankCacheKey(for: browse)
+        if let local = rows.first(where: { $0.isLocalPlayer && $0.score > 0 && $0.rank > 0 }) {
+            cardRanks[key] = local.rank
+        } else if !rows.isEmpty {
+            cardRanks.removeValue(forKey: key)
+        }
+        updateVisibleCardRanks()
+    }
+
+    private func updateVisibleCardRanks() {
+        for case let button as UIButton in zoneRow.arrangedSubviews {
+            guard let id = button.accessibilityIdentifier,
+                  id.hasPrefix("zone."),
+                  let zone = BlomixScoreZone(rawValue: String(id.dropFirst("zone.".count))),
+                  let label = button.viewWithTag(Self.zoneCardRankTag) as? UILabel else { continue }
+            applyRank(displayedRank(for: zone), to: label, named: BlomixL10n.leaderboardZoneTitle(zone), on: button)
+        }
+    }
+
+    private func scrollSelectedZoneCardIntoView() {
+        let raw = browse.showsZone ? browse.zone.rawValue : BlomixScoreZone.world.rawValue
+        guard let card = zoneRow.arrangedSubviews.first(where: { $0.accessibilityIdentifier == "zone.\(raw)" }) else { return }
+        let rect = card.convert(card.bounds, to: zoneScroll).insetBy(dx: -12, dy: 0)
+        zoneScroll.scrollRectToVisible(rect, animated: false)
     }
 
     private func setLoading(_ loading: Bool) {

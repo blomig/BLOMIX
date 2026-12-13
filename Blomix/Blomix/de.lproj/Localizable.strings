@@ -174,6 +174,7 @@
 "leaderboard.period.week" = "Woche";
 "leaderboard.period.today" = "Heute";
 "leaderboard.storefront_caption" = "nach deinem App Store";
+"leaderboard.card_rank" = "#%lld";
 "leaderboard.zone_empty" = "In dieser Region noch niemand.";
 
 /* Settings */
@@ -406,6 +407,7 @@
 "whatsnew.scores_places" = "Welt und sechs Kontinente, nach deinem App Store. Heute und Woche haben eine eigene Liste.";
 "whatsnew.scores_focus" = "Die Liste öffnet sich auf deinen Score.";
 "whatsnew.daily_live" = "Laufende Challenge-Partien anderer Spieler erscheinen in der Tagesliste, grau, mit „Läuft noch“.";
+"whatsnew.scores_cards" = "In den Scores sind die Orte große Karten zum Blättern. Die Welt öffnet sich zuerst, und dein Rang steht auf der Karte.";
 "whatsnew.dont_show" = "Nicht mehr anzeigen";
 
 /* Erscheinungsbild */

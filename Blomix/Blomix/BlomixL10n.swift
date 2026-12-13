@@ -287,6 +287,10 @@ enum BlomixL10n {
     static var leaderboardStorefrontCaption: String { tr("leaderboard.storefront_caption", comment: "Zone follows the App Store country, not GPS") }
     static var leaderboardZoneEmpty: String { tr("leaderboard.zone_empty", comment: "Regional board has no scores yet") }
 
+    static func leaderboardCardRank(_ rank: Int) -> String {
+        String(format: tr("leaderboard.card_rank", comment: "Rank on a Scores zone card; %lld = rank"), rank)
+    }
+
     static func leaderboardZoneTitle(_ zone: BlomixScoreZone) -> String {
         switch zone {
         case .world: return leaderboardZoneWorld
@@ -915,6 +919,8 @@ enum BlomixL10n {
     static var whatsNewScoresPlaces: String { tr("whatsnew.scores_places", comment: "9.6 — world, six continents, Today and Week lists") }
     static var whatsNewScoresFocus: String { tr("whatsnew.scores_focus", comment: "9.6 — the list opens on the player score") }
     static var whatsNewDailyLive: String { tr("whatsnew.daily_live", comment: "9.7 — other players’ saved Challenge games appear gray, labeled in progress") }
+    /// Campagne 9.8. Écart depuis la 9.7 seulement.
+    static var whatsNewScoresCards: String { tr("whatsnew.scores_cards", comment: "9.8 — Scores places are large cards, World first, rank on the card") }
     /// Campagne 9.0, plus affichées.
     static var whatsNewInk: String { tr("whatsnew.ink", comment: "9.0 — Ink look, watercolor on paper, beside Dark and Light") }
     static var whatsNewHomeDoors: String { tr("whatsnew.home_doors", comment: "9.0 — home has Play, Challenges, and Duel, mode chosen underneath") }

@@ -46,15 +46,22 @@ enum BlomixScoreZone: String, CaseIterable, Sendable {
 
     /// Silhouette des côtes, teintée par le bouton. Raster 72×72, nord en haut.
     /// Côtes Natural Earth 110m (domaine public), soudées pour une pastille.
+    /// `pointSize` 26 : les anciennes pastilles. Les cartes de l’écran Scores demandent plus grand.
     @MainActor
-    func templateIcon() -> UIImage {
-        if let cached = Self.iconCache[self] { return cached }
-        let image = Self.coastIcon(Self.coastMasks[self] ?? "")
-        Self.iconCache[self] = image
+    func templateIcon(pointSize: CGFloat = 26) -> UIImage {
+        let key = IconCacheKey(zone: self, points: pointSize)
+        if let cached = Self.iconCache[key] { return cached }
+        let image = Self.coastIcon(Self.coastMasks[self] ?? "", pointSize: pointSize)
+        Self.iconCache[key] = image
         return image
     }
 
-    @MainActor private static var iconCache: [BlomixScoreZone: UIImage] = [:]
+    private struct IconCacheKey: Hashable {
+        let zone: BlomixScoreZone
+        let points: CGFloat
+    }
+
+    @MainActor private static var iconCache: [IconCacheKey: UIImage] = [:]
 
     private static let coastMasks: [BlomixScoreZone: String] = [
         .world: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAA/+AAAAAAAAAP//4AAAAAAAB/AB/AAAAAAAHwAAHwAAAAAAeAAAA8AAAAAB4AAAAPAAAAADgAAAADgAAAAHAAAAABwAAAAcAAAAAAcAAAA4B7wAAAOAAABwD/5gHAHAAADgL/5wzgDgAADA//4B/wBgAAGM/3wb//gwAAM///w///4YAAc///4///4cAAY///Z///4MAAwf+7B///4GAAwN/4H//9gGABgY/8H///gDABgA/8H//+gDADAA/8H//+ABgDAAf8D//+ABgDAA/4H//+ABgGAA/wG//+AAwGAAfwHf/+AAwGAAfgH//8AAwGAAfgH//4AAwMAAOgP//wAAYMAAOgP//wAAYMAAPwP/fgAAYMAAHwP/fAAAYMAADgP/bgAAYMAABwP+bgAAYMAAB8P+LAAAYMAAA8P+LwAAYMAAA+H+DwAAYMAAA+B+D8AAYMAAA/B8B+AAYGAAA/h8B2AAwGAAA/g8BnAAwGAAA/A+APAAwGAAA/B+AOAAwDAAAfB+AeABgDAAAfA+A/ABgDAAAfA+A/ABgBgAAeA6A/ADABgAAeA4A/ADAAwAAeA4A/AGAAwAAcAwA3IGAAYAAcAAAHIMAAcAAYAAAAYcAAMAAYAAAAYYAAGAAYAAAAQwAADAAYAAAABgAADgAYAAAADgAABwAYAAAAHAAAA4AAAAAAOAAAAcAAAAAAcAAAAHAAAAABwAAAADgAAAADgAAAAB4AAAAPAAAAAAeAAAA8AAAAAAHwAAHwAAAAAAB/AB/AAAAAAAAP//4AAAAAAAAA/+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
@@ -67,7 +74,7 @@ enum BlomixScoreZone: String, CaseIterable, Sendable {
     ]
 
     /// 72×72, 1 bit, ligne du haut en premier. Le noir du masque devient la terre.
-    private static func coastIcon(_ mask: String) -> UIImage {
+    private static func coastIcon(_ mask: String, pointSize: CGFloat) -> UIImage {
         let side = 72
         let packed = [UInt8](Data(base64Encoded: mask) ?? Data())
         var rgba = [UInt8](repeating: 0, count: side * side * 4)
@@ -89,7 +96,8 @@ enum BlomixScoreZone: String, CaseIterable, Sendable {
             return ctx.makeImage()
         }
         guard let cg else { return UIImage() }
-        return UIImage(cgImage: cg, scale: CGFloat(side) / 26, orientation: .up)
+        let points = max(pointSize, 1)
+        return UIImage(cgImage: cg, scale: CGFloat(side) / points, orientation: .up)
             .withRenderingMode(.alwaysTemplate)
     }
 

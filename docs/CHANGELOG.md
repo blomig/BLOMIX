@@ -7,18 +7,18 @@ Versions alignées sur `MARKETING_VERSION` dans Xcode.
 
 ---
 
-## [9.8] — branche `super`, local, `MARKETING_VERSION` 9.8, build 177
+## [9.8] — en review (branche `super`, `MARKETING_VERSION` 9.8, build 177, envoyé le 13/12/2026)
 
-iPhone et Watch compagnon sont en 9.8, build 177. Rien n’est envoyé sur l’App Store. La 9.7 (build 176) est en review. Le popup de cette source est la campagne `9.8`.
+iPhone et Watch compagnon sont en 9.8, build 177. La review `eba62255-48a2-4e1e-918a-c89a3ac1d867` a été envoyée le 13 décembre 2026 (`submittedDate` 2026-12-13T21:28:47Z), publication automatique à l’approbation (`AFTER_APPROVAL`). La fiche est `5c99ba63-22c1-46a1-94a9-266724b4b86c`, le build `d4d06fc2-d419-40cd-9f0d-5e9e88ec5d7b`. Cette soumission ne contient que la version : aucun classement nouveau. Le popup de ce binaire est la campagne `9.8`. Les notes App Store disent l’écart depuis la 9.7. La 9.7 (build 176) est en vente.
 
 ### Modifié
 
 - **Écran Scores** : les lieux sont des cartes (silhouette, nom, et le rang quand la liste l’a déjà donné). Monde est ouvert en premier. Sept cartes défilent pour le record et le total. Le podium et l’Elo gardent une seule carte Monde, de la même hauteur : pas de classement régional derrière. Les portes restent une barre. Le mode est un onglet texte. Record / Total et la période tiennent sur une ligne ; s’il n’y a que la période, elle reste trois onglets. Quand la période est un menu, le panneau est celui du jeu. Une pastille seule (Record, Podium, Elo) ne s’affiche plus.
-- **Nouveautés 9.8** : la popup (campagne `9.8`) et les notes App Store locales (6 langues) disent l’écart depuis la 9.7 : dans Scores, les lieux sont de grandes cartes, Monde en premier, le rang sur la carte. Le menu de période n’est pas une puce. Les puces 9.7 restent dans les langues et ne s’affichent plus. Rien n’est poussé vers App Store Connect.
+- **Nouveautés 9.8** : la popup (campagne `9.8`) et les notes App Store (6 langues) disent l’écart depuis la 9.7 : dans Scores, les lieux sont de grandes cartes, Monde en premier, le rang sur la carte. Le menu de période n’est pas une puce. Les puces 9.7 restent dans les langues et ne s’affichent plus.
 
-## [9.7] — en review (branche `super`, `MARKETING_VERSION` 9.7, build 176, envoyé le 13/12/2026)
+## [9.7] — en vente (branche `super`, `MARKETING_VERSION` 9.7, build 176, envoyé le 13/12/2026)
 
-iPhone et Watch compagnon sont en 9.7, build 176. La review `ca0f86c9-55bd-4462-80bb-2ca4c3a7e1ba` a été envoyée le 13 décembre 2026 (`submittedDate` 2026-12-13T11:44:09Z), publication automatique à l’approbation (`AFTER_APPROVAL`). La fiche est `7caabe3f-6b09-4523-a347-f38816518778`, le build `57008cd3-40fd-42b3-bfc8-5f3e087a6ee2`. Cette soumission ne contient que la version : aucun classement nouveau. Le popup de ce binaire est la campagne `9.7`. Les notes App Store disent l’écart depuis la 9.6. La 9.6 (build 175) reste en vente.
+iPhone et Watch compagnon sont en 9.7, build 176, en vente au 13 décembre 2026. La review `ca0f86c9-55bd-4462-80bb-2ca4c3a7e1ba` a été envoyée le 13 décembre 2026 (`submittedDate` 2026-12-13T11:44:09Z), publication automatique à l’approbation (`AFTER_APPROVAL`). La fiche est `7caabe3f-6b09-4523-a347-f38816518778`, le build `57008cd3-40fd-42b3-bfc8-5f3e087a6ee2`. Cette soumission ne contient que la version : aucun classement nouveau. Le popup de ce binaire est la campagne `9.7`. Les notes App Store disent l’écart depuis la 9.6. La 9.6 (build 175) était la version précédente.
 
 ### Ajouté
 

@@ -1,6 +1,6 @@
 # BLOMIX — Défi du jour (graine)
 
-> **Statut** : source locale **9.8 / 177**, popup campagne `9.8`, rien envoyé. Le binaire des parties en cours est **9.7 / 176**, en review (envoyée le 13 décembre 2026, publication automatique, popup campagne `9.7`). **9.6 / 175** est en vente (envoyée le 10 décembre 2026, publication automatique). **9.5 / 174** est en vente.  
+> **Statut** : le binaire en review est **9.8 / 177**, popup campagne `9.8` (envoyée le 13 décembre 2026, publication automatique). Le binaire des parties en cours, en vente, est **9.7 / 176** (envoyée le 13 décembre 2026, publication automatique, popup campagne `9.7`). **9.6 / 175** était la version précédente (envoyée le 10 décembre 2026, publication automatique). **9.5 / 174** est en vente.  
 > **CloudKit** : `DailyScore`, `FiveDailyScore` et `SuperDailyScore` en **Production**. Parties sauvegardées : `DailyLiveScore` est en **Production** (déployé le 13 décembre 2026).  
 > **Game Center** : `dailywins_arc`, `dailywin_five`, `dailywin_super`, et `SuperMode` (record de run, en vente avec la 9.3).  
 > **Version de référence** : 9.8  

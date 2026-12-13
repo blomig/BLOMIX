@@ -130,7 +130,7 @@ Après le splash, une fois par campagne (`BlomixWhatsNew`). **Ce n’est pas** l
 3. Si des testeurs ont déjà tapé « Ne plus montrer » et que les puces changent encore avant la release : nouvel id (ex. `8.9b`).
 4. Si la version précédente est encore en review et que celle-ci la remplacerait avant son approbation : demander. Les joueurs qui sautent une version ne voient pas son popup.
 
-La source locale **9.8 / 177** embarque **`9.8`** (dans Scores, les lieux sont de grandes cartes, Monde en premier, le rang sur la carte). Rien n’est envoyé : la **9.7 / 176** est en review et embarque **`9.7`** (parties de Défi encore en cours des autres joueurs, en gris, avec « En cours »). Le binaire **9.6 / 175** est en vente et embarque **`9.6`** (écran Scores : portes, zones et périodes, liste ouverte sur le score). La **9.5 / 174** est en vente et embarque **`9.5`**. La **9.4 / 173** est en vente et embarque **`9.4`**. Le binaire **9.3 / 171** embarque **`9.3`**.
+Le binaire **9.8 / 177**, en review, embarque **`9.8`** (dans Scores, les lieux sont de grandes cartes, Monde en premier, le rang sur la carte). La **9.7 / 176** est en vente et embarque **`9.7`** (parties de Défi encore en cours des autres joueurs, en gris, avec « En cours »). Le binaire **9.6 / 175** embarquait **`9.6`** (écran Scores : portes, zones et périodes, liste ouverte sur le score). La **9.5 / 174** est en vente et embarque **`9.5`**. La **9.4 / 173** est en vente et embarque **`9.4`**. Le binaire **9.3 / 171** embarque **`9.3`**.
 
 | Clé | Usage |
 |---|---|

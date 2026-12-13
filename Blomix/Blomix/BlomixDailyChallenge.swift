@@ -16,7 +16,8 @@ struct BlomixDailyScoreEntry: Sendable {
     let gamePlayerID: String
     let displayName: String
     let score: Int
-    /// Partie encore en cours sur cet appareil. Hors CloudKit, hors +5/+3/+1.
+    /// Partie sauvegardée, pas finie. Grise dans le hub, hors +5/+3/+1.
+    /// Locale, ou lue dans `DailyLiveScore` — jamais dans les types de scores finis.
     var isProvisional: Bool = false
 }
 
@@ -270,6 +271,10 @@ final class BlomixDailyChallenge {
     private var isSeedingSuperBest = false
     var leaderboardID: String { kind.leaderboardID }
     private var recordType: String { kind.recordType }
+    /// Parties sauvegardées, pas finies. Les versions déjà en vente ne lisent pas ce type.
+    private static let liveRecordType = "DailyLiveScore"
+    /// Jour UTC du record live déjà publié par cet appareil. Sert à l’effacer au GO ou à l’expiration.
+    private var livePublishedDayKey: String { "blomix_\(kind.rawValue)_live_published_day" }
     private var ckDayKey: String { kind.ckDayKey }
     private var saveKey: String { kind.saveKey }
     private var finishedDayKey: String { kind.finishedDayKey }
@@ -310,6 +315,7 @@ final class BlomixDailyChallenge {
         ) { [weak self] _ in
             Task { @MainActor in
                 self?.expireStaleRunIfNeeded()
+                self?.syncLiveScoreIfNeeded()
                 self?.flushPendingCareerPoints()
                 self?.claimPodiumIfNeeded()
             }
@@ -321,11 +327,13 @@ final class BlomixDailyChallenge {
         ) { [weak self] _ in
             Task { @MainActor in
                 self?.expireStaleRunIfNeeded()
+                self?.syncLiveScoreIfNeeded()
                 self?.flushPendingCareerPoints()
                 self?.claimPodiumIfNeeded()
             }
         }
         expireStaleRunIfNeeded()
+        syncLiveScoreIfNeeded()
         print("[Daily:\(kind.rawValue)] utcToday=\(utcToday) hierClos=\(BlomixDailySeed.isUtcDayClosed(BlomixDailySeed.previousUtcDayString()))")
         flushPendingCareerPoints()
         claimPodiumIfNeeded()
@@ -383,8 +391,10 @@ final class BlomixDailyChallenge {
         guard let run = loadRun() else { return }
         if activeSessionDay == run.utcDay { return }
         guard BlomixDailySeed.isUtcDayClosed(run.utcDay) else { return }
-        print("[Daily] save \(run.utcDay) expirée après clôture.")
+        let day = run.utcDay
+        print("[Daily] save \(day) expirée après clôture.")
         clearRun()
+        Task { await deleteLiveScore(day: day) }
     }
 
     /// Tampon date+heure locales de la clôture (chip accueil). `nil` si jour illisible.
@@ -421,6 +431,9 @@ final class BlomixDailyChallenge {
     func saveRun(_ run: BlomixDailyRunSave) {
         guard let data = try? JSONEncoder().encode(run) else { return }
         UserDefaults.standard.set(data, forKey: saveKey)
+        let day = run.utcDay
+        let score = max(0, run.game.score)
+        Task { await upsertLiveScore(day: day, score: score) }
     }
 
     func loadRun() -> BlomixDailyRunSave? {
@@ -445,11 +458,17 @@ final class BlomixDailyChallenge {
         clearRun()
         guard submit else {
             print("[Daily] GO \(day) après clôture — non classé.")
+            Task { await deleteLiveScore(day: day) }
             return
         }
         UserDefaults.standard.set(day, forKey: finishedDayKey)
         UserDefaults.standard.set(max(0, score), forKey: finishedScoreKey)
-        Task { await upsertScore(day: day, score: score) }
+        Task {
+            let ranked = await upsertScore(day: day, score: score)
+            if ranked {
+                await deleteLiveScore(day: day)
+            }
+        }
     }
 
     // MARK: - Classement du jour (CloudKit)
@@ -583,6 +602,36 @@ final class BlomixDailyChallenge {
         return result
     }
 
+    /// Liste du hub : scores finis, puis parties sauvées (autres joueurs + sauvegarde locale).
+    /// Le joueur local garde son score sur l’appareil. Un joueur déjà fini n’est pas doublé.
+    /// `finished` reste la source des +5/+3/+1 : ce résultat ne sert qu’à l’affichage.
+    nonisolated static func mergingLiveScores(
+        finished: [BlomixDailyScoreEntry],
+        remoteLive: [BlomixDailyScoreEntry],
+        local: BlomixDailyScoreEntry?
+    ) -> [BlomixDailyScoreEntry] {
+        var bestRemote: [String: BlomixDailyScoreEntry] = [:]
+        for remote in remoteLive {
+            if let local, isSameListedPlayer(remote, local) { continue }
+            let key = canonicalPlayerID(remote.gamePlayerID)
+            guard !key.isEmpty else { continue }
+            if let existing = bestRemote[key], existing.score >= remote.score { continue }
+            bestRemote[key] = remote
+        }
+        var shown = finished
+        if let local {
+            shown = insertingInProgressEntry(local, into: shown)
+        }
+        let remotes = bestRemote.values.sorted { a, b in
+            if a.score != b.score { return a.score > b.score }
+            return a.gamePlayerID < b.gamePlayerID
+        }
+        for remote in remotes {
+            shown = insertingInProgressEntry(remote, into: shown)
+        }
+        return shown
+    }
+
     nonisolated private static func isSameListedPlayer(
         _ a: BlomixDailyScoreEntry,
         _ b: BlomixDailyScoreEntry
@@ -675,10 +724,11 @@ final class BlomixDailyChallenge {
         return names
     }
 
-    func upsertScore(day: String, score: Int) async {
+    /// `true` si le score fini est en CloudKit (déjà égal ou meilleur, ou vient d’être écrit).
+    func upsertScore(day: String, score: Int) async -> Bool {
         let playerID = GKLocalPlayer.local.gamePlayerID
-        guard !playerID.isEmpty, playerID != "GKPlayerIDUnknown" else { return }
-        if BlomixPublicCloudGate.shared.isBlocked { return }
+        guard !playerID.isEmpty, playerID != "GKPlayerIDUnknown" else { return false }
+        if BlomixPublicCloudGate.shared.isBlocked { return false }
         let recordName = recordName(day: day, gamePlayerID: playerID)
         let recID = CKRecord.ID(recordName: recordName)
         do {
@@ -686,7 +736,7 @@ final class BlomixDailyChallenge {
             let record: CKRecord
             if let existing = try? await publicDB.record(for: recID) {
                 let previous = (existing["score"] as? Int) ?? Int(existing["score"] as? Int64 ?? 0)
-                if score < previous { return }
+                if score <= previous { return true }
                 record = existing
             } else {
                 record = CKRecord(recordType: recordType, recordID: recID)
@@ -697,9 +747,48 @@ final class BlomixDailyChallenge {
             record["gamePlayerID"] = playerID as CKRecordValue
             _ = try await publicDB.save(record)
             BlomixPublicCloudGate.shared.noteSuccess()
+            return true
         } catch {
             BlomixPublicCloudGate.shared.noteError(error)
             print("[Daily] upsertScore : \(error.localizedDescription)")
+            return false
+        }
+    }
+
+    /// Republie la sauvegarde ouverte, ou retire le record live une fois la partie finie ou expirée.
+    func syncLiveScoreIfNeeded() {
+        if let run = loadRun() {
+            let day = run.utcDay
+            let score = max(0, run.game.score)
+            Task { await upsertLiveScore(day: day, score: score) }
+            return
+        }
+        guard let day = UserDefaults.standard.string(forKey: livePublishedDayKey), !day.isEmpty else { return }
+        let finished = hasFinished(day: day)
+        let score = max(0, UserDefaults.standard.integer(forKey: finishedScoreKey))
+        Task {
+            if finished {
+                let ranked = await upsertScore(day: day, score: score)
+                guard ranked else { return }
+            }
+            await deleteLiveScore(day: day)
+        }
+    }
+
+    /// Scores sauvegardés des autres joueurs pour ce défi et ce jour. Vide si CloudKit ne répond pas.
+    /// N’entre pas dans le cache « À battre ».
+    func fetchLiveScores(day: String) async -> [BlomixDailyScoreEntry] {
+        guard !day.isEmpty else { return [] }
+        if BlomixPublicCloudGate.shared.isBlocked { return [] }
+        do {
+            try BlomixPublicCloudGate.shared.throwIfBlocked()
+            let records = try await queryLiveScores(day: day)
+            BlomixPublicCloudGate.shared.noteSuccess()
+            return records.compactMap { liveEntry(from: $0, day: day) }
+        } catch {
+            BlomixPublicCloudGate.shared.noteError(error)
+            print("[Daily:\(kind.rawValue)] live fetch \(day) : \(error.localizedDescription)")
+            return []
         }
     }
 
@@ -990,6 +1079,90 @@ final class BlomixDailyChallenge {
         return "\(kind.recordNamePrefix)_\(day)_\(safeID)"
     }
 
+    private func liveRecordName(day: String, gamePlayerID: String) -> String {
+        let safeID = gamePlayerID.replacingOccurrences(of: "/", with: "_")
+        return "live_\(kind.rawValue)_\(day)_\(safeID)"
+    }
+
+    private func upsertLiveScore(day: String, score: Int) async {
+        let published = await writeLiveScore(day: day, score: score)
+        if published {
+            UserDefaults.standard.set(day, forKey: livePublishedDayKey)
+        }
+    }
+
+    /// Écrit le record du joueur. Ne baisse pas un score déjà publié. `true` si le record est à jour.
+    private func writeLiveScore(day: String, score: Int) async -> Bool {
+        let playerID = GKLocalPlayer.local.gamePlayerID
+        guard !playerID.isEmpty, playerID != "GKPlayerIDUnknown", !day.isEmpty else { return false }
+        if BlomixPublicCloudGate.shared.isBlocked { return false }
+        let recID = CKRecord.ID(recordName: liveRecordName(day: day, gamePlayerID: playerID))
+        for attempt in 0..<2 {
+            do {
+                try BlomixPublicCloudGate.shared.throwIfBlocked()
+                let record: CKRecord
+                if let existing = try? await publicDB.record(for: recID) {
+                    let previous = (existing["score"] as? Int) ?? Int(existing["score"] as? Int64 ?? 0)
+                    if score <= previous { return true }
+                    record = existing
+                } else {
+                    record = CKRecord(recordType: Self.liveRecordType, recordID: recID)
+                }
+                record["kind"] = kind.rawValue as CKRecordValue
+                record["day"] = day as CKRecordValue
+                record["score"] = score as CKRecordValue
+                record["displayName"] = displayName() as CKRecordValue
+                record["gamePlayerID"] = playerID as CKRecordValue
+                record["updatedAt"] = Date() as CKRecordValue
+                _ = try await publicDB.save(record)
+                BlomixPublicCloudGate.shared.noteSuccess()
+                return true
+            } catch {
+                let retry = (error as? CKError)?.code == .serverRecordChanged && attempt == 0
+                if retry { continue }
+                BlomixPublicCloudGate.shared.noteError(error)
+                print("[Daily:\(kind.rawValue)] live upsert \(day) : \(error.localizedDescription)")
+                return false
+            }
+        }
+        return false
+    }
+
+    private func deleteLiveScore(day: String) async {
+        let removed = await removeLiveRecord(day: day)
+        guard removed else { return }
+        if UserDefaults.standard.string(forKey: livePublishedDayKey) == day {
+            UserDefaults.standard.removeObject(forKey: livePublishedDayKey)
+        }
+    }
+
+    private func removeLiveRecord(day: String) async -> Bool {
+        let playerID = GKLocalPlayer.local.gamePlayerID
+        guard !playerID.isEmpty, playerID != "GKPlayerIDUnknown", !day.isEmpty else { return false }
+        if BlomixPublicCloudGate.shared.isBlocked { return false }
+        let recID = CKRecord.ID(recordName: liveRecordName(day: day, gamePlayerID: playerID))
+        do {
+            try BlomixPublicCloudGate.shared.throwIfBlocked()
+            try await publicDB.deleteRecord(withID: recID)
+            BlomixPublicCloudGate.shared.noteSuccess()
+            return true
+        } catch {
+            if (error as? CKError)?.code == .unknownItem { return true }
+            BlomixPublicCloudGate.shared.noteError(error)
+            print("[Daily:\(kind.rawValue)] live delete \(day) : \(error.localizedDescription)")
+            return false
+        }
+    }
+
+    private func liveEntry(from record: CKRecord, day: String) -> BlomixDailyScoreEntry? {
+        guard (record["kind"] as? String) == kind.rawValue else { return nil }
+        guard (record["day"] as? String) == day else { return nil }
+        var row = entry(from: record)
+        guard !row.gamePlayerID.isEmpty else { return nil }
+        row.isProvisional = true
+        return row
+    }
+
     private func displayName() -> String {
         let name = GKLocalPlayer.local.displayName.trimmingCharacters(in: .whitespacesAndNewlines)
         return name.isEmpty ? BlomixL10n.startScreenPlayerUnknown : name
@@ -1033,6 +1206,36 @@ final class BlomixDailyChallenge {
 
     private func queryScores(day: String) async throws -> [CKRecord] {
         try await queryScores(predicate: NSPredicate(format: "%K == %@", ckDayKey, day))
+    }
+
+    /// Pas de tri CloudKit : l’index `score` combiné au filtre vide souvent la réponse.
+    private func queryLiveScores(day: String) async throws -> [CKRecord] {
+        let predicate = NSPredicate(format: "kind == %@ AND day == %@", kind.rawValue, day)
+        let query = CKQuery(recordType: Self.liveRecordType, predicate: predicate)
+        var all: [CKRecord] = []
+        var cursor: CKQueryOperation.Cursor?
+        let (first, next) = try await publicDB.records(
+            matching: query,
+            inZoneWith: nil,
+            desiredKeys: nil,
+            resultsLimit: 200
+        )
+        for (_, result) in first {
+            if case .success(let rec) = result { all.append(rec) }
+        }
+        cursor = next
+        while let current = cursor {
+            let (batch, more) = try await publicDB.records(
+                continuingMatchFrom: current,
+                desiredKeys: nil,
+                resultsLimit: 200
+            )
+            for (_, result) in batch {
+                if case .success(let rec) = result { all.append(rec) }
+            }
+            cursor = more
+        }
+        return all
     }
 
     private func queryScores(days: [String]) async throws -> [CKRecord] {

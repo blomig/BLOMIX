@@ -644,7 +644,7 @@ enum BlomixL10n {
         )
     }
     static var dailyHubInProgress: String {
-        tr("daily.hub.in_progress", comment: "Accessibility: daily hub row is an unfinished saved run")
+        tr("daily.hub.in_progress", comment: "Gray daily-hub row: label beside the saved score")
     }
     static var dailyCTATomorrow: String { tr("daily.cta_tomorrow", comment: "Hub CTA after finishing — greyed") }
     static var dailyHubEmpty: String { tr("daily.hub_empty", comment: "No CloudKit scores yet today") }
@@ -914,6 +914,7 @@ enum BlomixL10n {
     static var whatsNewScoresDoors: String { tr("whatsnew.scores_doors", comment: "9.6 — Scores grouped into Normal, Challenge, and Duel; Arcade point total") }
     static var whatsNewScoresPlaces: String { tr("whatsnew.scores_places", comment: "9.6 — world, six continents, Today and Week lists") }
     static var whatsNewScoresFocus: String { tr("whatsnew.scores_focus", comment: "9.6 — the list opens on the player score") }
+    static var whatsNewDailyLive: String { tr("whatsnew.daily_live", comment: "9.7 — other players’ saved Challenge games appear gray, labeled in progress") }
     /// Campagne 9.0, plus affichées.
     static var whatsNewInk: String { tr("whatsnew.ink", comment: "9.0 — Ink look, watercolor on paper, beside Dark and Light") }
     static var whatsNewHomeDoors: String { tr("whatsnew.home_doors", comment: "9.0 — home has Play, Challenges, and Duel, mode chosen underneath") }

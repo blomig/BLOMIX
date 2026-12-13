@@ -130,7 +130,7 @@ Après le splash, une fois par campagne (`BlomixWhatsNew`). **Ce n’est pas** l
 3. Si des testeurs ont déjà tapé « Ne plus montrer » et que les puces changent encore avant la release : nouvel id (ex. `8.9b`).
 4. Si la version précédente est encore en review et que celle-ci la remplacerait avant son approbation : demander. Les joueurs qui sautent une version ne voient pas son popup.
 
-Campagne embarquée par le binaire **9.6 / 175** (en review depuis le 10 décembre 2026) : **`9.6`** (écran Scores : portes, zones et périodes, liste ouverte sur le score). La **9.5 / 174** est en vente et embarque **`9.5`**. La **9.4 / 173** est en vente et embarque **`9.4`**. Le binaire **9.3 / 171** embarque **`9.3`**.
+La source **9.7 / 176** embarque **`9.7`** (parties de Défi encore en cours des autres joueurs, en gris, avec « En cours »). Le binaire **9.6 / 175** est en vente et embarque **`9.6`** (écran Scores : portes, zones et périodes, liste ouverte sur le score). La **9.5 / 174** est en vente et embarque **`9.5`**. La **9.4 / 173** est en vente et embarque **`9.4`**. Le binaire **9.3 / 171** embarque **`9.3`**.
 
 | Clé | Usage |
 |---|---|
@@ -140,7 +140,10 @@ Campagne embarquée par le binaire **9.6 / 175** (en review depuis le 10 décemb
 | `whatsnew.scores_doors` | 9.6 — Scores en Normal, Défi et Duel, et le total Arcade |
 | `whatsnew.scores_places` | 9.6 — monde, six continents, Aujourd’hui et Semaine |
 | `whatsnew.scores_focus` | 9.6 — la liste s’ouvre sur le score du joueur |
+| `whatsnew.daily_live` | 9.7 — les défis encore en cours des autres joueurs, en gris, avec « En cours » |
 | `whatsnew.dont_show` | Bouton définitif ; `generic.ok` = cette session seulement |
+
+Les clés `9.6` (`whatsnew.scores_doors`, `whatsnew.scores_places`, `whatsnew.scores_focus`) restent dans les `lproj`. Elles ne sont plus affichées.
 
 Les clés `9.5` (`whatsnew.home_house`, `whatsnew.daily_resume`) restent dans les `lproj`. Elles ne sont plus affichées.
 

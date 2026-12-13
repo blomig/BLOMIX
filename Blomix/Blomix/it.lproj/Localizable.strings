@@ -392,6 +392,7 @@
 "whatsnew.scores_doors" = "La schermata Score si ordina in Normale, Sfida e Duello. In Arcade vedi anche il totale dei tuoi punti.";
 "whatsnew.scores_places" = "Mondo e sei continenti, secondo il tuo App Store. Oggi e Settimana hanno una classifica propria.";
 "whatsnew.scores_focus" = "La lista si apre sul tuo punteggio.";
+"whatsnew.daily_live" = "Le partite di Sfida ancora in corso degli altri compaiono nella classifica del giorno, in grigio, con «In corso».";
 "whatsnew.dont_show" = "Non mostrare più";
 
 /* Aspetto */
@@ -518,7 +519,7 @@
 "daily.cta_play" = "Sfida!";
 "daily.cta_continue" = "Continua";
 "daily.cta_continue_score" = "Continua (%@)";
-"daily.hub.in_progress" = "in corso";
+"daily.hub.in_progress" = "In corso";
 "daily.cta_tomorrow" = "Torna domani";
 "daily.hub_empty" = "Nessun punteggio per oggi.";
 "daily.hub_error" = "Classifica di oggi non disponibile.";

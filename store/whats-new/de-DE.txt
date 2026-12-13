@@ -1,3 +1,1 @@
-• Die Scores stehen unter Normal, Challenge und Duell. Arcade zeigt auch die Summe deiner Punkte.
-• Welt und sechs Kontinente, nach deinem App Store. Heute und Woche haben eine eigene Liste.
-• Die Liste öffnet sich auf deinen Score.
+• Laufende Challenge-Partien anderer Spieler erscheinen in der Tagesliste, grau, mit „Läuft noch“.

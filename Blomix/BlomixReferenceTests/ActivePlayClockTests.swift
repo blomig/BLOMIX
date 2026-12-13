@@ -644,7 +644,7 @@ final class SuperDailyTests: XCTestCase {
     }
 }
 
-/// Place d’un score de défi encore en cours dans la liste du hub. Pas de CloudKit.
+/// Place des scores de défi encore en cours dans la liste du hub. Fusion pure, sans CloudKit.
 final class DailyHubLiveRowTests: XCTestCase {
 
     private func row(_ id: String, _ score: Int, provisional: Bool = false) -> BlomixDailyScoreEntry {
@@ -701,5 +701,64 @@ final class DailyHubLiveRowTests: XCTestCase {
         XCTAssertEqual(shown.map(\.gamePlayerID), ["a", "local"])
         XCTAssertTrue(shown[1].isProvisional)
         XCTAssertEqual(BlomixDailyChallenge.denseRank(at: 1, in: shown), 2)
+    }
+
+    func testRemoteLiveIsGrayAndDoesNotChangeFinishedPodium() {
+        let finished = [row("a", 100)]
+        let shown = BlomixDailyChallenge.mergingLiveScores(
+            finished: finished,
+            remoteLive: [row("b", 150)],
+            local: nil
+        )
+        XCTAssertEqual(shown.map(\.gamePlayerID), ["b", "a"])
+        XCTAssertTrue(shown[0].isProvisional)
+        XCTAssertFalse(shown[1].isProvisional)
+        XCTAssertEqual(finished.map(\.gamePlayerID), ["a"])
+    }
+
+    func testRemoteLiveHidesWhenThatPlayerAlreadyFinished() {
+        let shown = BlomixDailyChallenge.mergingLiveScores(
+            finished: [row("a", 40)],
+            remoteLive: [row("a", 90)],
+            local: nil
+        )
+        XCTAssertEqual(shown.map(\.score), [40])
+        XCTAssertFalse(shown[0].isProvisional)
+    }
+
+    func testLocalSaveReplacesThatPlayersRemoteLive() {
+        let shown = BlomixDailyChallenge.mergingLiveScores(
+            finished: [row("a", 10)],
+            remoteLive: [row("me", 50)],
+            local: row("me", 80)
+        )
+        XCTAssertEqual(shown.map(\.gamePlayerID), ["me", "a"])
+        XCTAssertEqual(shown.map(\.score), [80, 10])
+        XCTAssertTrue(shown[0].isProvisional)
+    }
+
+    func testEqualLiveScoresStayAfterFinishedTies() {
+        let shown = BlomixDailyChallenge.mergingLiveScores(
+            finished: [row("a", 100), row("b", 40)],
+            remoteLive: [row("c", 100), row("d", 40)],
+            local: row("me", 40)
+        )
+        XCTAssertEqual(shown.map(\.gamePlayerID), ["a", "c", "b", "me", "d"])
+        XCTAssertFalse(shown[0].isProvisional)
+        XCTAssertTrue(shown[1].isProvisional)
+        XCTAssertFalse(shown[2].isProvisional)
+        XCTAssertTrue(shown[3].isProvisional)
+        XCTAssertTrue(shown[4].isProvisional)
+        XCTAssertEqual(BlomixDailyChallenge.denseRank(at: 3, in: shown), 3)
+    }
+
+    func testDuplicateRemoteKeepsTheHigherScore() {
+        let shown = BlomixDailyChallenge.mergingLiveScores(
+            finished: [],
+            remoteLive: [row("b", 20), row("b", 70)],
+            local: nil
+        )
+        XCTAssertEqual(shown.map(\.score), [70])
+        XCTAssertTrue(shown[0].isProvisional)
     }
 }

@@ -405,6 +405,7 @@
 "whatsnew.scores_doors" = "Die Scores stehen unter Normal, Challenge und Duell. Arcade zeigt auch die Summe deiner Punkte.";
 "whatsnew.scores_places" = "Welt und sechs Kontinente, nach deinem App Store. Heute und Woche haben eine eigene Liste.";
 "whatsnew.scores_focus" = "Die Liste öffnet sich auf deinen Score.";
+"whatsnew.daily_live" = "Laufende Challenge-Partien anderer Spieler erscheinen in der Tagesliste, grau, mit „Läuft noch“.";
 "whatsnew.dont_show" = "Nicht mehr anzeigen";
 
 /* Erscheinungsbild */
@@ -531,7 +532,7 @@
 "daily.cta_play" = "Challenge!";
 "daily.cta_continue" = "Weiter";
 "daily.cta_continue_score" = "Weiter (%@)";
-"daily.hub.in_progress" = "läuft noch";
+"daily.hub.in_progress" = "Läuft noch";
 "daily.cta_tomorrow" = "Komm morgen wieder";
 "daily.hub_empty" = "Heute noch keine Punkte.";
 "daily.hub_error" = "Die Rangliste von heute ist nicht verfügbar.";

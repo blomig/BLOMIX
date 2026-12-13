@@ -1,3 +1,1 @@
-• L’écran Scores se range en Normal, Défi et Duel. En Arcade, tu vois aussi le total de tes points.
-• Monde et six continents, selon ton App Store. Aujourd’hui et Semaine ont leur propre classement.
-• La liste s’ouvre sur ton score.
+• Les parties de Défi encore en cours des autres joueurs apparaissent dans le classement du jour, en gris, avec « En cours ».

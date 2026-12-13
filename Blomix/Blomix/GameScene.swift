@@ -8663,6 +8663,8 @@ final class GameScene: SKScene {
         title.zPosition = 2
         panel.addChild(title)
 
+        // Frère du panneau, pas son enfant : un SKSpriteNode dans un SKShapeNode
+        // se dessine derrière le fond opaque. Le label, lui, reste visible.
         let check = SKSpriteNode(
             texture: BlomixAppearance.chromeSymbolTexture(
                 systemName: "checkmark.circle.fill",
@@ -8673,10 +8675,10 @@ final class GameScene: SKScene {
         )
         check.name = Self.homeSaveCheckName
         check.size = CGSize(width: 28, height: 28)
-        check.position = CGPoint(x: 0, y: -32)
-        check.zPosition = 2
+        check.position = CGPoint(x: panel.position.x, y: panel.position.y - 32)
+        check.zPosition = panel.zPosition + 1
         check.isHidden = true
-        panel.addChild(check)
+        overlay.addChild(check)
 
         overlay.alpha = 0
         let fade = Self.prefersReducedMotion ? 0.01 : 0.16

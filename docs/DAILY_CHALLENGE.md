@@ -1,9 +1,9 @@
 # BLOMIX — Défi du jour (graine)
 
-> **Statut** : source **9.6 / 175**, en review depuis le 10 décembre 2026 (`c82f67b6-961e-47c6-a620-ba390102b252`, publication automatique). **9.5 / 174** est en vente (envoyée le 5 décembre 2026, publication automatique). **9.4 / 173** est en vente (la review du 172 a été retirée avant l’envoi du 173).  
-> **CloudKit** : `DailyScore`, `FiveDailyScore` et `SuperDailyScore` en **Production**.  
+> **Statut** : source **9.7 / 176**, popup campagne `9.7`. **9.6 / 175** est en vente (envoyée le 10 décembre 2026, publication automatique). **9.5 / 174** est en vente.  
+> **CloudKit** : `DailyScore`, `FiveDailyScore` et `SuperDailyScore` en **Production**. Parties sauvegardées : `DailyLiveScore` est en **Production** (déployé le 13 décembre 2026).  
 > **Game Center** : `dailywins_arc`, `dailywin_five`, `dailywin_super`, et `SuperMode` (record de run, en vente avec la 9.3).  
-> **Version de référence** : 9.6  
+> **Version de référence** : 9.7  
 > Voir aussi [MODE_PISTES.md](MODE_PISTES.md) § Graine du jour, [MAGIX.md](MAGIX.md), [RULES.md](RULES.md).
 
 Objectif : **tout le monde joue la même partie** ce jour-là (file, Magix, lignes). **Trois défis indépendants** : Arcade (ligne /10), Five (ligne /5, sans timer), Super (Zen, 0 bombe au départ). UX simple. Classement du **jour** à l’écran Game Over + un classement Game Center des **points podium** cumulés **par défi**.
@@ -50,6 +50,23 @@ Même pipeline que les deux autres (`BlomixDailyKind.superDaily`, raw value `sup
 
 `day` est en **minuscules**, comme Arcade. Five reste `Day`. `recordName` n’est pas queryable : ne pas l’indexer. `displayName` et `gamePlayerID` ne sont pas indexés. Requête : type `SuperDailyScore`, filtre `day` == `YYYY-MM-DD`, pas de tri sur `recordName`. Déployer Development → Production avant qu’un ⌘R écrive (l’entitlement est déjà Production).
 
+### Parties sauvegardées (`DailyLiveScore`)
+
+Les scores **finis** restent sur `DailyScore`, `FiveDailyScore`, `SuperDailyScore`. Une partie seulement sauvegardée (maison, arrière-plan, départ en Duel) s’écrit en plus sur **`DailyLiveScore`**, Public DB, un record par joueur, par défi et par jour. Les versions déjà en vente ne requêtent pas ce type : elles ne le voient pas et ne lui donnent aucun point.
+
+| Champ | Type | Index |
+|---|---|---|
+| `kind` | String | Queryable — `arcade`, `five` ou `super` |
+| `day` | String | Queryable — `YYYY-MM-DD` UTC, minuscules |
+| `score` | Int(64) | — (tri en mémoire) |
+| `displayName` | String | — |
+| `gamePlayerID` | String | — |
+| `updatedAt` | Date/Time | — |
+
+`recordName` = `live_{kind}_{YYYY-MM-DD}_{gamePlayerID}` (le `/` du player ID devient `_`). Pas un champ, pas d’index. Permissions : défaut Public, **World read · Authenticated create · Creator write**. Ne pas donner l’écriture Authenticated sur les records des autres. Le type est en **Production** depuis le 13 décembre 2026. Ne pas toucher aux trois types de scores finis.
+
+Le hub du jour fusionne ces lignes avec la sauvegarde locale. Gris, mention **En cours** à côté du score, sans +5 / +3 / +1. À égalité, après les scores finis. Le joueur local garde le score de son appareil. S’il a déjà une ligne finie, la ligne live est masquée. Au game over, le score fini est écrit d’abord, puis son record live est supprimé. À l’expiration (jour clos, partie plus à l’écran), le record live est supprimé. Une requête filtrée sur le jour affiché cache un record oublié le lendemain. Podium d’hier, carrière, jauge **À battre** et fantôme restent sur les scores finis.
+
 **Game Center** : podium classique entier, identifiant **`dailywin_super`** (déjà en Production). Record de run : classement **`SuperMode`**, meilleur score, plus haut = mieux, créé comme `FiveMode` et joint à la review 9.3. Il passe en ligne avec l’approbation.
 
 ---
@@ -75,11 +92,11 @@ Tap chip accueil → **toujours** le hub (date du jour **Changa One centrée**, 
 
 Tap CTA grisé : rien (déjà sur le classement). Tap chip grisé/renommé : **même hub**.
 
-Dans la liste : noms 1 / 2 / 3 en **Changa One** (1er plus grand) ; à droite, **+5 / +3 / +1** en gouttière (`BlomixCutoutTitleView`) pour les places du jour (égalités = mêmes points, places sautées). Calcul **client**, pas un champ CloudKit. Une partie en cours ajoute le joueur local, en gris, à la place que son score sauvegardé atteint déjà (à égalité, après les scores finis). Cette ligne ne porte pas de +5 / +3 / +1 : les pastilles restent celles des scores finis. Elle n’est pas écrite dans CloudKit. CTA **Revenez demain** : grisé, non cliquable.
+Dans la liste : noms 1 / 2 / 3 en **Changa One** (1er plus grand) ; à droite, **+5 / +3 / +1** en gouttière (`BlomixCutoutTitleView`) pour les places du jour (égalités = mêmes points, places sautées). Calcul **client**, pas un champ CloudKit. Les lignes finies viennent des trois types de scores finis. Une partie sauvegardée est grise, avec **En cours** à côté du score (`daily.hub.in_progress`, six langues). La sienne est lue sur l’appareil. Celles des autres viennent de `DailyLiveScore`. Pas de +5 / +3 / +1 sur ces lignes : les pastilles restent celles des scores finis. À égalité, la ligne grise passe après les scores finis. Un joueur déjà fini n’est pas doublé. CTA **Revenez demain** : grisé, non cliquable.
 
 Sous la liste, au-dessus du CTA : petite boîte **Podium d’hier** (`DailyScore` du jour UTC précédent). Jusqu’à 3 noms, ordre du classement, ceux qui ont gagné +5/+3/+1 — **seulement une fois le jour clos** (minuit UTC + 2 h). Pendant la grâce : texte seul **« Classement d’hier encore ouvert »** (pas de noms, pas de +5). Si personne n’a joué la veille (ou CloudKit KO) : la boîte est masquée. Un fetch de la veille ne masque pas le cache HUD du jour affiché (cache **par jour**).
 
-**En partie** : au-dessus du gros score, **À BATTRE** + le meilleur score CloudKit du jour (pas le record Arcade). Liste du jour lue **avant** la grille (accueil / hub), snapshot figé — pas de CloudKit pendant la run. Si le score dépasse le leader, le chiffre **suit la run en jaune** (`#ffb200`) jusqu’à la fin. Jauge 0→N°1 : gouttière peau 0→curseur (3 pt) ; ticks 1×4 encore devant ; déjà dépassés masqués ; prochain en rose ; pas de vert si aucun score perso du jour ; jaune = leader du jour. Rang live au-dessus du curseur ; le chiffre gonfle et défile au passage d’un rang, plus paillettes.
+**En partie** : au-dessus du gros score, **À BATTRE** + le meilleur score **fini** CloudKit du jour (pas le record Arcade, pas une partie seulement sauvegardée). Liste du jour lue **avant** la grille (accueil / hub), snapshot figé — pas de CloudKit pendant la run. Si le score dépasse le leader, le chiffre **suit la run en jaune** (`#ffb200`) jusqu’à la fin. Jauge 0→N°1 : gouttière peau 0→curseur (3 pt) ; ticks 1×4 encore devant ; déjà dépassés masqués ; prochain en rose ; pas de vert si aucun score perso du jour ; jaune = leader du jour. Rang live au-dessus du curseur ; le chiffre gonfle et défile au passage d’un rang, plus paillettes.
 
 **Game Over** (court, après `end.wav`) : **ton score** + rang live + **Accueil** + **Classement** (→ hub, où tu te vois dans la liste). Pas de récap justesse.
 

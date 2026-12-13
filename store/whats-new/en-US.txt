@@ -1,3 +1,1 @@
-• Scores are grouped into Normal, Challenge, and Duel. Arcade also shows your point total.
-• World and six continents, from your App Store. Today and Week have their own lists.
-• The list opens on your score.
+• Other players' unfinished Challenge games appear in the day’s ranking, in gray, marked In progress.

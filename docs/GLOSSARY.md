@@ -91,6 +91,7 @@
 | **Défi Five** | `isDailyChallengeMode` + `isFiveMode` | Même Five, file seedée UTC (`blomix-five-v1`), 1 run / jour, CK `FiveDailyScore`, podium `dailywin_five` |
 | **Défi Super** | `isDailyChallengeMode` + `isZenMode` + `dailyChallengeKind == .superDaily` | Zen seedé (`blomix-super-v1`), 0 bombe au départ, 1 run / jour, CK `SuperDailyScore`, podium `dailywin_super`, record de run `SuperMode`. Pas de score sur `ZenMode`. Débloqué après 7 jours UTC Arcade+Five. |
 | **Référence BLOMIX** | `BlomixDailyGhost` | Score Arcade d’une run fantôme (lookahead 3 `computeOptimal`, Magix visés, bombes souples / Brix, sans timer). Ligne grise sous la date du hub : **Référence BLOMIX** + score — **pas** un joueur CloudKit, **pas** un optimum. |
+| **Partie de défi en cours** | `DailyLiveScore`, `isProvisional` | Score sauvegardé, pas fini. Gris dans le hub du jour, mention **En cours**. Pas de +5 / +3 / +1. |
 | **Duel** (PvP) | `BlomixPvPMatchCoordinator` | 1 vs 1 Game Center, RNG partagé, attaques |
 | **BABYBOT / MINIBOT / BOBBOT / BOT10 / BOTSUPREME / BOT1** | spec `BOT_DUEL.md` | Adversaires Duel locaux. Classement Elo **in-app**, pas des `GKPlayer`. **Non joué**. |
 | **Tutoriel** | `tutorialBlockQueue` | Séquence scriptée au premier lancement |

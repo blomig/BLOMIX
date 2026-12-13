@@ -1,3 +1,1 @@
-• A tela Score fica em Normal, Desafio e Duelo. No Arcade você também vê o total dos seus pontos.
-• Mundo e seis continentes, segundo a sua App Store. Hoje e Semana têm a sua própria classificação.
-• A lista abre na sua pontuação.
+• As partidas de Desafio ainda em andamento de outros jogadores aparecem no ranking do dia, em cinza, com «Em andamento».

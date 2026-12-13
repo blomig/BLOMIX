@@ -255,7 +255,7 @@ Trois défis **indépendants** (graines distinctes). Le Défi Super se débloque
 | Carrière podium | `dailywins_arc` | `dailywin_five` | `dailywin_super` |
 | CloudKit | `DailyScore` | `FiveDailyScore` (Production) | `SuperDailyScore` (Production) |
 
-Tout le monde joue la **même file** ce jour-là (UTC) pour **ce** défi. Une seule partie par défi et par jour. Tu peux **finir** une partie commencée jusqu’à **2 h après minuit UTC**. Après ça, la partie non terminée n’est plus classée. Après la partie : score + rang du jour ; les points podium (+5 / +3 / +1) sont crédités **à la clôture**. Détail : [DAILY_CHALLENGE.md](DAILY_CHALLENGE.md).
+Tout le monde joue la **même file** ce jour-là (UTC) pour **ce** défi. Une seule partie par défi et par jour. Tu peux **finir** une partie commencée jusqu’à **2 h après minuit UTC**. Après ça, la partie non terminée n’est plus classée. Après la partie : score + rang du jour ; les points podium (+5 / +3 / +1) sont crédités **à la clôture**. Une partie sauvegardée et pas finie apparaît dans le classement du jour, en gris, avec la mention **En cours** à côté du score. Elle ne donne pas de points podium. Au game over elle devient un score fini. Détail : [DAILY_CHALLENGE.md](DAILY_CHALLENGE.md).
 
 ### Duel (1 vs 1)
 

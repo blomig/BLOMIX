@@ -392,6 +392,7 @@
 "whatsnew.scores_doors" = "La pantalla Score se ordena en Normal, Desafío y Duelo. En Arcade también ves el total de tus puntos.";
 "whatsnew.scores_places" = "Mundo y seis continentes, según tu App Store. Hoy y Semana tienen su propia clasificación.";
 "whatsnew.scores_focus" = "La lista se abre en tu puntuación.";
+"whatsnew.daily_live" = "Las partidas de Desafío aún en curso de otros jugadores aparecen en la clasificación del día, en gris, con «En curso».";
 "whatsnew.dont_show" = "No volver a mostrar";
 
 /* Apariencia */
@@ -518,7 +519,7 @@
 "daily.cta_play" = "¡Desafío!";
 "daily.cta_continue" = "Continuar";
 "daily.cta_continue_score" = "Continuar (%@)";
-"daily.hub.in_progress" = "en curso";
+"daily.hub.in_progress" = "En curso";
 "daily.cta_tomorrow" = "Vuelve mañana";
 "daily.hub_empty" = "Aún no hay puntuaciones hoy.";
 "daily.hub_error" = "La clasificación de hoy no está disponible.";

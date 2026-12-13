@@ -1,3 +1,1 @@
-• La schermata Score si ordina in Normale, Sfida e Duello. In Arcade vedi anche il totale dei tuoi punti.
-• Mondo e sei continenti, secondo il tuo App Store. Oggi e Settimana hanno una classifica propria.
-• La lista si apre sul tuo punteggio.
+• Le partite di Sfida ancora in corso degli altri compaiono nella classifica del giorno, in grigio, con «In corso».

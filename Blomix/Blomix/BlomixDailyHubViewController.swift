@@ -277,7 +277,9 @@ final class BlomixDailyHubViewController: UIViewController, UITableViewDataSourc
             let showWorldYesterday = (day == worldToday)
             let yesterdayOpen = showWorldYesterday && !BlomixDailySeed.isUtcDayClosed(yesterday)
             async let dayLoad = self.challenge.fetchScores(day: day)
+            async let liveLoad = self.challenge.fetchLiveScores(day: day)
             let today = await dayLoad
+            let liveRows = await liveLoad
             let yesterdayResult: BlomixDailyScoresLoad
             if showWorldYesterday, !yesterdayOpen {
                 yesterdayResult = await self.challenge.fetchScores(day: yesterday)
@@ -290,7 +292,11 @@ final class BlomixDailyHubViewController: UIViewController, UITableViewDataSourc
             let provisional = self.challenge.inProgressScoreEntry(forDay: day)
             switch today {
             case .loaded(let rows):
-                let shown = BlomixDailyChallenge.insertingInProgressEntry(provisional, into: rows)
+                let shown = BlomixDailyChallenge.mergingLiveScores(
+                    finished: rows,
+                    remoteLive: liveRows,
+                    local: provisional
+                )
                 self.finishedEntries = rows
                 self.entries = shown
                 self.statusLabel.text = shown.isEmpty
@@ -298,13 +304,15 @@ final class BlomixDailyHubViewController: UIViewController, UITableViewDataSourc
                     : BlomixL10n.leaderboardTopCount(shown.count)
             case .unavailable:
                 self.finishedEntries = []
-                if let provisional {
-                    self.entries = [provisional]
-                    self.statusLabel.text = BlomixL10n.leaderboardTopCount(1)
-                } else {
-                    self.entries = []
-                    self.statusLabel.text = BlomixL10n.dailyHubError
-                }
+                let shown = BlomixDailyChallenge.mergingLiveScores(
+                    finished: [],
+                    remoteLive: liveRows,
+                    local: provisional
+                )
+                self.entries = shown
+                self.statusLabel.text = shown.isEmpty
+                    ? BlomixL10n.dailyHubError
+                    : BlomixL10n.leaderboardTopCount(shown.count)
             }
             if !showWorldYesterday {
                 self.applyYesterdayPodium(names: [], stillOpen: false, hide: true)
@@ -434,7 +442,9 @@ final class BlomixDailyHubViewController: UIViewController, UITableViewDataSourc
         let isLocal = !entry.isProvisional && !localID.isEmpty && entry.gamePlayerID == localID
         var content = UIListContentConfiguration.subtitleCell()
         content.text = "#\(rank)  \(entry.displayName)"
-        content.secondaryText = BlomixL10n.leaderboardPoints(entry.score)
+        content.secondaryText = entry.isProvisional
+            ? "\(BlomixL10n.leaderboardPoints(entry.score)) · \(BlomixL10n.dailyHubInProgress)"
+            : BlomixL10n.leaderboardPoints(entry.score)
         content.secondaryTextProperties.font = BlomixTypography.uiFont(size: 13, weight: .medium)
 
         if entry.isProvisional {
@@ -458,8 +468,7 @@ final class BlomixDailyHubViewController: UIViewController, UITableViewDataSourc
         if entry.isProvisional {
             cell.accessibilityLabel = [
                 content.text ?? "",
-                content.secondaryText ?? "",
-                BlomixL10n.dailyHubInProgress
+                content.secondaryText ?? ""
             ].joined(separator: ", ")
         }
         return cell

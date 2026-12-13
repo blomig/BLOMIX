@@ -405,6 +405,7 @@
 "whatsnew.scores_doors" = "Scores are grouped into Normal, Challenge, and Duel. Arcade also shows your point total.";
 "whatsnew.scores_places" = "World and six continents, from your App Store. Today and Week have their own lists.";
 "whatsnew.scores_focus" = "The list opens on your score.";
+"whatsnew.daily_live" = "Other players' unfinished Challenge games appear in the day’s ranking, in gray, marked In progress.";
 "whatsnew.dont_show" = "Don’t show again";
 
 /* Appearance */
@@ -531,7 +532,7 @@
 "daily.cta_play" = "Challenge!";
 "daily.cta_continue" = "Continue";
 "daily.cta_continue_score" = "Continue (%@)";
-"daily.hub.in_progress" = "in progress";
+"daily.hub.in_progress" = "In progress";
 "daily.cta_tomorrow" = "Come back tomorrow";
 "daily.hub_empty" = "No scores yet today.";
 "daily.hub_error" = "Today's ranking is unavailable.";

@@ -7,9 +7,9 @@ Versions alignées sur `MARKETING_VERSION` dans Xcode.
 
 ---
 
-## [9.7] — branche `super`, `MARKETING_VERSION` 9.7, build 176
+## [9.7] — en review (branche `super`, `MARKETING_VERSION` 9.7, build 176, envoyé le 13/12/2026)
 
-iPhone et Watch compagnon sont en 9.7, build 176. La 9.6 (build 175) est en vente. Le popup de cette source est la campagne `9.7`. Les notes App Store disent l’écart depuis la 9.6.
+iPhone et Watch compagnon sont en 9.7, build 176. La review `ca0f86c9-55bd-4462-80bb-2ca4c3a7e1ba` a été envoyée le 13 décembre 2026 (`submittedDate` 2026-12-13T11:44:09Z), publication automatique à l’approbation (`AFTER_APPROVAL`). La fiche est `7caabe3f-6b09-4523-a347-f38816518778`, le build `57008cd3-40fd-42b3-bfc8-5f3e087a6ee2`. Cette soumission ne contient que la version : aucun classement nouveau. Le popup de ce binaire est la campagne `9.7`. Les notes App Store disent l’écart depuis la 9.6. La 9.6 (build 175) reste en vente.
 
 ### Ajouté
 

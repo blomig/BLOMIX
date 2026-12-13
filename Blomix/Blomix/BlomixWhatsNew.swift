@@ -22,7 +22,7 @@ enum BlomixWhatsNew {
     /// `9.4` (build 173) dit l’écart depuis la 9.3.
     /// `9.5` (build 174, en vente) dit l’écart depuis la 9.4 : maison, défi en pause.
     /// `9.6` (build 175, en vente) dit seulement l’écart depuis la 9.5 : écran Scores.
-    /// `9.7` (build 176) dit seulement l’écart depuis la 9.6 : défis des autres encore en cours.
+    /// `9.7` (build 176, en review) dit seulement l’écart depuis la 9.6 : défis des autres encore en cours.
     static let campaignID = "9.7"
     private static let defaultsKey = "blomix_whatsnew_dont_show_\(campaignID)"
 

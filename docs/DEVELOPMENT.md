@@ -1,6 +1,6 @@
 # Blomix — Guide de développement
 
-> **Version de référence** : 9.9 (build 180) — 9.8 (build 177) en vente  
+> **Version de référence** : 9.9 (build 180, en review) — 9.8 (build 177) en vente  
 > **Dernière mise à jour** : décembre 2026
 
 ---
@@ -31,14 +31,14 @@ open Blomix/Blomix.xcodeproj
 
 | Paramètre Xcode | Valeur actuelle |
 |---|---|
-| `MARKETING_VERSION` | 9.9 (iPhone et Watch). La fiche en vente est encore la 9.8. |
+| `MARKETING_VERSION` | 9.9 (iPhone et Watch), en review. La fiche en vente est encore la 9.8. |
 | `CURRENT_PROJECT_VERSION` | 180 (iPhone et Watch). 177 est le build 9.8 en vente. |
 | `PRODUCT_BUNDLE_IDENTIFIER` | `blomig.BLOMIX` |
 | `SWIFT_VERSION` | 6.0 |
 | Orientations | Portrait uniquement |
 | Watch | cible `BLOMIX Watch`, bundle `blomig.BLOMIX.watchkitapp`, watchOS 10+ (plancher device ; layout 40 mm) |
 
-Schéma **BLOMIX Watch** pour le simulateur / la montre. Compagnon embarqué dans l’IPA iPhone (`Embed Watch Content`). La source est **9.9 / 180** (iPhone et Watch ensemble), envoi App Store, publication automatique. La **9.8 / 177** est en vente depuis le 14 décembre 2026 (popup campagne `9.8`, cartes de Scores, review `eba62255-48a2-4e1e-918a-c89a3ac1d867`, envoyée le 13 décembre 2026, publication automatique). La **9.7 / 176** était la version précédente (popup campagne `9.7`, envoyée le 13 décembre 2026, publication automatique). La **9.6 / 175** (popup campagne `9.6`, envoyée le 10 décembre 2026, publication automatique, 59 classements dans la même soumission). La **9.5 / 174** est en vente (popup campagne `9.5`, envoyée le 5 décembre 2026, publication automatique). La **9.4 / 173** est en vente (popup campagne `9.4`). La review du build 172 a été retirée avant cet envoi. **9.3 / 171** embarquait la campagne `9.3`. Watch : même `MARKETING_VERSION` et même `CURRENT_PROJECT_VERSION` que l’iPhone. Apple refuse l’archive sinon (`altool` 90379). watchOS ne remplace la montre déjà installée que si le build augmente. Les clés de partie Watch ne changent pas. Watch ne reçoit pas le semis Encre.
+Schéma **BLOMIX Watch** pour le simulateur / la montre. Compagnon embarqué dans l’IPA iPhone (`Embed Watch Content`). La source est **9.9 / 180** (iPhone et Watch ensemble), en review depuis le 15 décembre 2026 (review `5ec17ff7-61f8-409d-a88d-e76c5e0d0723`, fiche `d2201b1f-4181-4d48-8aaa-e28f99b1faa8`, build `dc62f326-6e56-4d41-aeb5-83b122b3b29a`, publication automatique, un seul item : la version). La **9.8 / 177** est en vente depuis le 14 décembre 2026 (popup campagne `9.8`, cartes de Scores, review `eba62255-48a2-4e1e-918a-c89a3ac1d867`, envoyée le 13 décembre 2026, publication automatique). La **9.7 / 176** était la version précédente (popup campagne `9.7`, envoyée le 13 décembre 2026, publication automatique). La **9.6 / 175** (popup campagne `9.6`, envoyée le 10 décembre 2026, publication automatique, 59 classements dans la même soumission). La **9.5 / 174** est en vente (popup campagne `9.5`, envoyée le 5 décembre 2026, publication automatique). La **9.4 / 173** est en vente (popup campagne `9.4`). La review du build 172 a été retirée avant cet envoi. **9.3 / 171** embarquait la campagne `9.3`. Watch : même `MARKETING_VERSION` et même `CURRENT_PROJECT_VERSION` que l’iPhone. Apple refuse l’archive sinon (`altool` 90379). watchOS ne remplace la montre déjà installée que si le build augmente. Les clés de partie Watch ne changent pas. Watch ne reçoit pas le semis Encre.
 
 ---
 

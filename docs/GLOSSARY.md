@@ -122,7 +122,7 @@
 | **Lookahead** | `BlomixMoveAnalyzer` | Exploration 3 niveaux (P0→P1→P2) |
 | **Solo save v8** | `BlomixSoloSaveManager` | Arcade `blomix_solo_save_v2` + Zen `blomix_zen_save_v1` + Five `blomix_five_save_v1` (`isFiveMode`). `minReadableVersion` **7**. |
 | **Skin** | `BlomixSkinCatalog` / `color_skins.json` | Palette de couleurs des blox (indépendant du thème chrome) |
-| **Apparence** | `BlomixLook` | Les trois choix du joueur, dans cet ordre : **Encre** (toujours le clair), **Sombre** et **Clair** (Classique). Une installation neuve démarre en Encre. Une installation déjà là garde son choix. Sans clé, le repli reste le Classique sombre. Le thème chrome (`BlomixAppearance`) et le style (`.old` / `.new`) restent en dessous. |
+| **Apparence** | `BlomixLook` | Quatre choix. Ligne du haut, inchangée : **Encre** (toujours le clair), **Sombre** et **Clair** (Classique). Deuxième ligne : **Néon Arcade** (`.neon`, toujours sombre), verrouillé jusqu’à 1 000 000 points cumulés. Une installation neuve démarre en Encre. Sans clé, le repli reste le Classique sombre. |
 | **Puits / capsule** | `BlomixSKButtonNode`, `BlomixUIButton` | Bouton 6.7 : creux dégradé skin + face chrome |
 | **Juice / VFX** | `GameScene.swift` | Particules, animations, sons de feedback |
 | **SFX procédural** | `BlomixProceduralSFX` | Sons générés en code (Magix, UI) |

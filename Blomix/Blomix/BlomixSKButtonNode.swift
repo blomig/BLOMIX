@@ -45,6 +45,9 @@ final class BlomixSKButtonNode: SKNode {
     private var inkFloodOrigin: CGPoint = .zero
     /// Figé à la construction. Le Classique ne passe jamais par le chemin Encre.
     private var usesInkChrome = false
+    /// Figé à la construction. Encre et Classique ne passent pas par le chemin Néon.
+    private var usesNeonChrome = false
+    private weak var neonRingNode: SKSpriteNode?
     /// `false` : la gouttière est la piste neutre. `true` : le dégradé du skin.
     private var wellShowsSkin = true
     private var skinObserver: NSObjectProtocol?
@@ -122,6 +125,19 @@ final class BlomixSKButtonNode: SKNode {
         usesInkChrome = BlomixInkChrome.isActive
         if usesInkChrome {
             assembleInk(
+                size: size,
+                cornerRadius: resolvedCorner,
+                text: text,
+                labelName: labelName,
+                fontSize: resolvedFontSize,
+                systemName: systemName,
+                iconPointSize: iconPointSize
+            )
+            installChromeObservers()
+            return
+        }
+        if BlomixNeonChrome.isActive {
+            assembleNeon(
                 size: size,
                 cornerRadius: resolvedCorner,
                 text: text,
@@ -334,6 +350,103 @@ final class BlomixSKButtonNode: SKNode {
         }
     }
 
+    /// Enseigne : fond sombre, contour dégradé du skin. Le puits reste pour le masque
+    /// des étincelles d’accueil, sans le shader Classique.
+    private func assembleNeon(
+        size: CGSize,
+        cornerRadius: CGFloat,
+        text: String,
+        labelName: String?,
+        fontSize: CGFloat,
+        systemName: String?,
+        iconPointSize: CGFloat
+    ) {
+        usesNeonChrome = true
+        buttonSize = size
+        let well = BlomixSkinGradient.makeWellNode(
+            size: size,
+            cornerRadius: cornerRadius,
+            timeOffset: wellTimeOffset
+        )
+        well.zPosition = 0
+        if let fill = well.childNode(withName: "blomixWellFill") as? SKSpriteNode {
+            fill.shader = nil
+            fill.color = BlomixNeonChrome.paperSK
+            fill.colorBlendFactor = 1
+            fill.alpha = 0.92
+        }
+        well.childNode(withName: "blomixWellInnerShadow")?.alpha = 0.2
+        addChild(well)
+        wellNode = well
+
+        let ring = SKSpriteNode(
+            texture: BlomixNeonChrome.signRingTexture(size: size, cornerRadius: cornerRadius),
+            size: size
+        )
+        ring.name = "blomixNeonRing"
+        ring.zPosition = 2
+        addChild(ring)
+        neonRingNode = ring
+
+        let inner = SKNode()
+        inner.name = "blomixCapsuleContent"
+        inner.zPosition = 3
+        addChild(inner)
+        capsuleContentNode = inner
+
+        if !text.isEmpty || labelName != nil {
+            let label = SKLabelNode(text: text)
+            label.name = labelName
+            label.fontName = BlomixTypography.fontName(.display)
+            label.fontSize = fontSize
+            label.fontColor = .white
+            label.horizontalAlignmentMode = .center
+            label.verticalAlignmentMode = .center
+            label.position = CGPoint(x: 0, y: 1)
+            label.zPosition = 1
+            inner.addChild(label)
+            labelNode = label
+        }
+
+        if let systemName {
+            let iconSide = min(size.width, size.height) * 0.58
+            let icon = SKSpriteNode(
+                texture: BlomixAppearance.chromeSymbolTexture(
+                    systemName: systemName,
+                    pointSize: iconPointSize,
+                    canvasSide: max(iconSide, 18)
+                )
+            )
+            icon.name = "blomixButtonIcon"
+            icon.size = CGSize(width: iconSide, height: iconSide)
+            icon.zPosition = 1
+            icon.userData = NSMutableDictionary()
+            icon.userData?["systemName"] = systemName
+            inner.addChild(icon)
+        }
+    }
+
+    private func refreshNeonRing() {
+        guard usesNeonChrome, buttonSize.width > 1 else { return }
+        if let fill = wellFillSprite {
+            fill.shader = nil
+            fill.color = BlomixNeonChrome.paperSK
+            fill.colorBlendFactor = 1
+        }
+        let radius = (wellNode?.userData?["cornerRadius"] as? CGFloat) ?? Self.cornerRadius
+        neonRingNode?.texture = BlomixNeonChrome.signRingTexture(size: buttonSize, cornerRadius: radius)
+    }
+
+    /// Un éclair, pas une boucle. Photosensibilité : 0,12 s, une seule fois.
+    private func flashNeonRing() {
+        guard let ring = neonRingNode else { return }
+        ring.removeAction(forKey: "neonFlash")
+        ring.alpha = 1
+        let dip = SKAction.fadeAlpha(to: 0.35, duration: 0.04)
+        let back = SKAction.fadeAlpha(to: 1, duration: 0.08)
+        ring.run(.sequence([dip, back]), withKey: "neonFlash")
+    }
+
     private func installChromeObservers() {
         skinObserver = NotificationCenter.default.addObserver(
             forName: .blomixSkinDidChange,
@@ -356,6 +469,10 @@ final class BlomixSKButtonNode: SKNode {
     }
 
     func refreshSkinGradient() {
+        if usesNeonChrome {
+            refreshNeonRing()
+            return
+        }
         if usesInkChrome {
             if wellShowsSkin {
                 if let fill = wellFillSprite {
@@ -430,6 +547,9 @@ final class BlomixSKButtonNode: SKNode {
     func setWellShaderEnabled(_ enabled: Bool) {
         guard let fill = wellNode?.childNode(withName: "blomixWellFill") as? SKSpriteNode else { return }
         if enabled {
+            if usesNeonChrome {
+                return
+            }
             if usesInkChrome {
                 fill.alpha = 1
                 if wellShowsSkin {
@@ -453,6 +573,12 @@ final class BlomixSKButtonNode: SKNode {
     }
 
     func refreshChrome() {
+        if usesNeonChrome {
+            labelNode?.fontName = BlomixTypeRole.neonDisplayPostScriptName
+            labelNode?.fontColor = .white
+            refreshNeonRing()
+            return
+        }
         if usesInkChrome {
             labelNode?.fontName = BlomixTypeRole.inkPostScriptName
             labelNode?.fontColor = BlomixInkChrome.inkGray
@@ -515,6 +641,9 @@ final class BlomixSKButtonNode: SKNode {
             animateInkFlood(to: inkFloodMax)
             return
         }
+        if usesNeonChrome {
+            flashNeonRing()
+        }
         guard let inner = capsuleContentNode else { return }
         inner.removeAction(forKey: Self.pressActionKey)
 
@@ -532,6 +661,9 @@ final class BlomixSKButtonNode: SKNode {
         if usesInkChrome {
             animateInkFlood(to: 0)
             return
+        }
+        if usesNeonChrome {
+            neonRingNode?.alpha = 1
         }
         guard let inner = capsuleContentNode else { return }
         inner.removeAction(forKey: Self.pressActionKey)

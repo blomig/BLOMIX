@@ -229,7 +229,7 @@ Citations affichées à la fin de partie. Même structure que les tips.
 | Game Center | Statut connexion GC |
 | Skins | Noms des palettes couleur |
 | Règles / crédits | Titres modals, bouton avis App Store (`credits.review_*`) |
-| Paramètres | Audio, police, langue, apparence en trois boutons. Ordre à l’écran : Encre, Sombre, Clair. Clés inchangées (`settings.visual_style.new` / `settings.appearance.dark` / `.light` — FR Encre, Sombre, Clair ; EN Ink, Dark, Light ; DE Tinte, Dunkel, Hell ; ES Tinta, Oscuro, Claro ; IT Inchiostro, Scuro, Chiaro ; PT Tinta, Escuro, Claro) |
+| Paramètres | Audio, police, langue, apparence. Ligne du haut inchangée : Encre, Sombre, Clair (`settings.visual_style.new` / `settings.appearance.dark` / `.light`). Deuxième ligne, local 10.0 : Néon Arcade (`settings.visual_style.neon`, `neon.*` — FR Néon Arcade, EN Neon Arcade, DE Neon-Arcade, ES Neón Arcade, IT Neon Arcade, PT Neon Arcade) |
 | PvP | Lobby, invitations, résultats, Elo |
 | Partage | Bouton, a11y, messages accueil/GO, badge record (`share.*`) |
 | Tutoriel | Étapes guidées |

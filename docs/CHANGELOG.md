@@ -7,6 +7,15 @@ Versions alignées sur `MARKETING_VERSION` dans Xcode.
 
 ---
 
+## [10.0] — local, pas envoyé (branche `super`, `MARKETING_VERSION` reste 9.9, build 180)
+
+Travail local pour tester Néon Arcade. La 9.9 (build 180) reste en review. Rien n’a été poussé vers App Store Connect, et les numéros de version Xcode n’ont pas bougé.
+
+### Ajouté
+
+- **Néon Arcade** : quatrième apparence, sombre, débloquée à 1 000 000 points cumulés. Encre, Sombre et Clair ne changent pas de rendu. Détail : `docs/DA_NEON_ARCADE.md`.
+- **Compteur** : `blomix_total_points`, semé une fois depuis la somme Arcade `BlomixAvgTotalScore`. Les sommes Zen, Five, Super, Défi Five, Défi Super et Duel d’avant ce binaire ne sont pas reconstruites (le jeu n’en gardait que le record).
+
 ## [9.9] — en review (branche `super`, `MARKETING_VERSION` 9.9, build 180, envoyé le 15/12/2026)
 
 iPhone et Watch compagnon sont en 9.9, build 180, en review. La review `5ec17ff7-61f8-409d-a88d-e76c5e0d0723` a été envoyée le 15 décembre 2026 (`submittedDate` 2026-12-15T14:22:18Z), publication automatique à l’approbation (`AFTER_APPROVAL`). La fiche est `d2201b1f-4181-4d48-8aaa-e28f99b1faa8`, le build `dc62f326-6e56-4d41-aeb5-83b122b3b29a`. Cette soumission ne contient que la version : aucun classement nouveau. Le popup est la campagne `9.9`. Les notes App Store disent l’écart depuis la 9.8. La 9.8 (build 177) reste la version en vente.

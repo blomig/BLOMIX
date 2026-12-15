@@ -313,6 +313,14 @@ enum BlomixL10n {
     static var settingsVisualStyle: String           { tr("settings.visual_style",        comment: "Settings row — Classic or Ink block render") }
     static var settingsVisualStyleOld: String        { tr("settings.visual_style.old",    comment: "Classic render, the current look") }
     static var settingsVisualStyleNew: String        { tr("settings.visual_style.new",    comment: "Ink render") }
+    static var settingsVisualStyleNeon: String      { tr("settings.visual_style.neon",  comment: "Neon Arcade render") }
+    static var neonProgressFormat: String           { tr("neon.progress_format",        comment: "Locked Neon progress; %1$@ current, %2$@ goal") }
+    static var neonLockedMessage: String            { tr("neon.locked_message",         comment: "How to unlock Neon Arcade") }
+    static var neonUnlockedTitle: String            { tr("neon.unlocked_title",         comment: "Neon Arcade just unlocked") }
+    static var neonUnlockedMessage: String          { tr("neon.unlocked_message",       comment: "Offer to turn Neon Arcade on") }
+    static var neonActivate: String                 { tr("neon.activate",               comment: "Turn Neon Arcade on now") }
+    static var neonNotNow: String                   { tr("neon.not_now",                comment: "Keep the current look") }
+    static var neonRecordWord: String               { tr("neon.record_word",            comment: "Neon personal-best title, letter by letter") }
     static var settingsFontSection: String           { tr("settings.section_font",        comment: "Settings section heading (legacy)") }
     static var settingsColorsSection: String         { tr("settings.section_colors",      comment: "Settings section heading") }
     static var settingsAdjustSounds: String          { tr("settings.adjust_sounds",       comment: "Settings button to open sound mix screen") }

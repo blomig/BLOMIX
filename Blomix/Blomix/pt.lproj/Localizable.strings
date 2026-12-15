@@ -186,6 +186,14 @@
 "settings.visual_style" = "Estilo visual";
 "settings.visual_style.old" = "Clássico";
 "settings.visual_style.new" = "Tinta";
+"settings.visual_style.neon" = "Neon Arcade";
+"neon.progress_format" = "%1$@ / %2$@ pontos";
+"neon.locked_message" = "Marque 1 000 000 pontos no total, em todos os modos, para desbloquear Neon Arcade. Uma vez aberto, fica aberto.";
+"neon.unlocked_title" = "Neon Arcade desbloqueado!";
+"neon.unlocked_message" = "Você pode ativá-lo agora.";
+"neon.activate" = "Ativar";
+"neon.not_now" = "Agora não";
+"neon.record_word" = "RECORD";
 "settings.section_font" = "Fonte";
 "settings.section_colors" = "Cores";
 "settings.adjust_sounds" = "Ajustar sons";

@@ -2643,6 +2643,7 @@ final class SettingsViewController: UIViewController, UIColorPickerViewControlle
     private let appearanceSectionLabel = UILabel()
     private let colorsSectionLabel = UILabel()
     private let appearanceStack = UIStackView()
+    private let neonHost = UIStackView()
     private let skinsStack = UIStackView()
     private var persoPickerSlot: BlomixPersoColorSlot?
     private var persoPickerSkinId: String = BlomixSkinCatalog.persoSkinId
@@ -2698,6 +2699,9 @@ final class SettingsViewController: UIViewController, UIColorPickerViewControlle
         appearanceStack.spacing = 10
         appearanceStack.distribution = .fillEqually
         contentStack.addArrangedSubview(appearanceStack)
+        neonHost.axis = .vertical
+        neonHost.spacing = 6
+        contentStack.addArrangedSubview(neonHost)
         rebuildAppearanceRow()
 
         configureSectionHeading(colorsSectionLabel, text: BlomixL10n.settingsColorsSection)
@@ -2711,6 +2715,16 @@ final class SettingsViewController: UIViewController, UIColorPickerViewControlle
         installSuperUnlockDebugRows()
         #endif
         refreshTypography()
+
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-BlomixOpenSettings") {
+            DispatchQueue.main.async { [weak self] in
+                guard let self else { return }
+                let rect = self.neonHost.convert(self.neonHost.bounds, to: self.scrollView)
+                self.scrollView.scrollRectToVisible(rect.insetBy(dx: 0, dy: -24), animated: false)
+            }
+        }
+        #endif
 
         NSLayoutConstraint.activate([
             closeButton.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 8),
@@ -2759,6 +2773,21 @@ final class SettingsViewController: UIViewController, UIColorPickerViewControlle
         contentStack.addArrangedSubview(makeSuperDebugButton(title: "Remettre la série Super à 0") {
             BlomixSuperUnlock.debugReset()
         })
+        contentStack.addArrangedSubview(makeSuperDebugButton(title: "Débloquer Néon Arcade") { [weak self] in
+            BlomixNeonUnlock.debugForceUnlock()
+            self?.rebuildAppearanceRow()
+        })
+        contentStack.addArrangedSubview(makeSuperDebugButton(title: "Remettre Néon à zéro") { [weak self] in
+            BlomixNeonUnlock.debugReset()
+            self?.refreshTypography()
+            self?.rebuildAppearanceRow()
+            self?.rebuildSkinRows()
+        })
+        contentStack.addArrangedSubview(makeSuperDebugButton(title: "Néon : 412 350 points") { [weak self] in
+            BlomixNeonUnlock.debugSetTotal(412_350)
+            self?.refreshTypography()
+            self?.rebuildAppearanceRow()
+        })
     }
 
     private func makeSuperDebugButton(title: String, action: @escaping () -> Void) -> UIButton {
@@ -2791,20 +2820,69 @@ final class SettingsViewController: UIViewController, UIColorPickerViewControlle
             selected: look == .classicLight,
             look: .classicLight
         ))
+        rebuildNeonRow(look: look)
     }
 
-    private func makeAppearanceChip(title: String, selected: Bool, look: BlomixLook) -> UIButton {
+    /// Deuxième ligne : Néon ne compresse pas Encre, Sombre et Clair.
+    private func rebuildNeonRow(look: BlomixLook) {
+        neonHost.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        let unlocked = BlomixNeonUnlock.isUnlocked()
+        let chip = makeAppearanceChip(
+            title: BlomixL10n.settingsVisualStyleNeon,
+            selected: look == .neon,
+            look: .neon,
+            locked: !unlocked
+        )
+        if unlocked {
+            neonHost.addArrangedSubview(chip)
+            return
+        }
+        chip.alpha = 0.45
+        chip.setImage(UIImage(systemName: "lock.fill"), for: .normal)
+        chip.tintColor = BlomixAppearance.secondaryText
+        let progress = UIProgressView(progressViewStyle: .default)
+        progress.progress = Float(BlomixNeonUnlock.progressFraction())
+        progress.trackTintColor = UIColor(white: 1, alpha: 0.12)
+        progress.progressTintColor = UIColor(hexRGB: 0xFF4AD8)
+        progress.heightAnchor.constraint(equalToConstant: 6).isActive = true
+        let caption = UILabel()
+        caption.text = BlomixNeonUnlock.progressText()
+        caption.textColor = BlomixAppearance.secondaryText
+        caption.font = BlomixTypography.uiFont(size: 13, weight: .medium)
+        caption.textAlignment = .center
+        neonHost.addArrangedSubview(chip)
+        neonHost.addArrangedSubview(progress)
+        neonHost.addArrangedSubview(caption)
+    }
+
+    private func presentNeonLockedAlert() {
+        let alert = UIAlertController(
+            title: BlomixL10n.settingsVisualStyleNeon,
+            message: BlomixL10n.neonLockedMessage,
+            preferredStyle: .alert
+        )
+        alert.addAction(UIAlertAction(title: BlomixL10n.ok, style: .default))
+        present(alert, animated: true)
+    }
+
+    private func makeAppearanceChip(title: String, selected: Bool, look: BlomixLook, locked: Bool = false) -> UIButton {
         let btn = BlomixUIButton()
         btn.setTitle(title, for: .normal)
         BlomixUIDestinationButtonStyle.apply(to: btn, fontSize: 16, weight: .medium)
         BlomixUIDestinationButtonStyle.applyContentInsets(UIEdgeInsets(top: 12, left: 16, bottom: 12, right: 16), to: btn)
-        BlomixUIDestinationButtonStyle.applySelectionChrome(to: btn, selected: selected)
+        BlomixUIDestinationButtonStyle.applySelectionChrome(to: btn, selected: selected && !locked)
         btn.titleLabel?.adjustsFontSizeToFitWidth = true
         btn.titleLabel?.minimumScaleFactor = 0.7
         btn.accessibilityLabel = title
-        btn.addAction(UIAction { [weak self] _ in
-            self?.applyLook(look)
-        }, for: .touchUpInside)
+        if locked {
+            btn.addAction(UIAction { [weak self] _ in
+                self?.presentNeonLockedAlert()
+            }, for: .touchUpInside)
+        } else {
+            btn.addAction(UIAction { [weak self] _ in
+                self?.applyLook(look)
+            }, for: .touchUpInside)
+        }
         return btn
     }
 

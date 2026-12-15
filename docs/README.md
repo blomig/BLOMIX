@@ -22,6 +22,7 @@
 | [RELEASE_8.8.md](RELEASE_8.8.md) | Jalon 8.8 : calendrier (vente **18 nov. 2026**), actions humaines, nomination featuring |
 | [BOT_DUEL.md](BOT_DUEL.md) | Duel vs bots (BABYBOT … BOT1) |
 | [VFX_AND_ANIMATIONS.md](VFX_AND_ANIMATIONS.md) | Juice Spec : animations, particules, sons, timings |
+| [DA_NEON_ARCADE.md](DA_NEON_ARCADE.md) | Néon Arcade (local 10.0) : rendu, déblocage à 1 000 000 points |
 | [GLOSSARY.md](GLOSSARY.md) | Terminologie canonique (code ↔ joueur ↔ UI) |
 
 ### Technique

@@ -3153,11 +3153,13 @@ final class GameScene: SKScene {
     }
 
     /// Accroche sous le logo, accueil seulement. Classique : chrome et texte secondaire.
-    /// Encre : Chelsea Market, gris d’encre du gros score sur papier clair. Tient sur un SE.
+    /// Encre : Chelsea Market, gris d’encre du gros score sur papier clair.
+    /// Néon : Google Sans, chiffre cyan. Tient sur un SE.
     private func makeStartScreenTaglineLabel() -> SKLabelNode {
         let text = BlomixL10n.gameTagline
-        let ink = BlomixVisualStyle.current == .new
-        let fontName = ink
+        let neon = BlomixNeonChrome.isActive
+        let ink = !neon && BlomixVisualStyle.current == .new
+        let fontName = (neon || ink)
             ? BlomixTypography.fontName(.display)
             : BlomixTypography.fontName(.chrome)
         let maxWidth = max(120, size.width - 32)
@@ -3172,9 +3174,13 @@ final class GameScene: SKScene {
         label.name = Self.startScreenSubtitleLabelName
         label.fontName = fontName
         label.fontSize = fontSize
-        label.fontColor = ink
-            ? SKColor(white: BlomixNewInkRenderer.scoreDigitWhite(light: true), alpha: 1)
-            : BlomixAppearance.secondaryTextSK
+        if neon {
+            label.fontColor = BlomixNeonChrome.scoreDigit
+        } else if ink {
+            label.fontColor = SKColor(white: BlomixNewInkRenderer.scoreDigitWhite(light: true), alpha: 1)
+        } else {
+            label.fontColor = BlomixAppearance.secondaryTextSK
+        }
         label.horizontalAlignmentMode = .center
         label.verticalAlignmentMode = .center
         label.isAccessibilityElement = true
@@ -3569,7 +3575,61 @@ final class GameScene: SKScene {
         refreshStartScreenPvPPresenceBadge()
         presentTrophyToastIfNeeded()
         scheduleSuperUnlockCelebration(afterIntro: playIntro)
+        syncNeonAtmosphere()
+        #if DEBUG
+        scheduleNeonDebugLaunchIfNeeded()
+        #endif
     }
+
+    #if DEBUG
+    /// Arguments de lancement, une fois. `-BlomixOpenSettings`, `-BlomixNeonChainDemo`.
+    private func scheduleNeonDebugLaunchIfNeeded() {
+        struct Once { nonisolated(unsafe) static var done = false }
+        guard !Once.done else { return }
+        let args = ProcessInfo.processInfo.arguments
+        let openSettings = args.contains("-BlomixOpenSettings")
+        let chain = args.contains("-BlomixNeonChainDemo")
+        guard openSettings || chain else { return }
+        Once.done = true
+        run(.sequence([
+            .wait(forDuration: 0.5),
+            .run { [weak self] in
+                if chain { self?.runNeonChainDemo() }
+                if openSettings { self?.showSettings() }
+            },
+        ]))
+    }
+
+    /// Grille réelle et décharge réelle, pour une capture. Pas dans le binaire Release.
+    private func runNeonChainDemo() {
+        childNode(withName: Self.startScreenOverlayName)?.removeFromParent()
+        isStartScreen = false
+        isTutorialMode = false
+        isDailyChallengeMode = false
+        resetSessionModelForNewMatch()
+        addTopTitle()
+        setupBombHUD()
+        setupScoreHUD()
+        captureVisualStyleForRun()
+        for col in 0..<5 {
+            grid[3][col] = .color("red")
+        }
+        score = 1_200
+        displayedScore = 1_200
+        applyScoreHudText(forTotal: score)
+        drawGrid()
+        let cells = (0..<5).map { GridAddress(row: 3, col: $0) }
+        // Pose lisible, puis la vraie décharge. Le joueur n’a pas ce délai.
+        NSLog("BLOMIX_NEON_TUBES")
+        run(.sequence([
+            .wait(forDuration: 1.6),
+            .run { [weak self] in
+                NSLog("BLOMIX_NEON_CHAIN")
+                self?.animateWinningChainDisappearance(components: [Set(cells)]) { }
+            },
+        ]))
+    }
+    #endif
 
     private func handleSuperDailyPillTap() {
         selectHomeDailyLane(.superDaily)
@@ -3765,7 +3825,12 @@ final class GameScene: SKScene {
         overlay.removeAction(forKey: actionKey)
 
         func scheduleNextSpawn(on overlay: SKNode) {
-            let waitRange: ClosedRange<Double> = gutterReveal ? 0.45...1.3 : 0...1
+            let waitRange: ClosedRange<Double>
+            if BlomixNeonChrome.isActive, Self.prefersReducedMotion {
+                waitRange = 1.6...3.2
+            } else {
+                waitRange = gutterReveal ? 0.45...1.3 : 0...1
+            }
             let wait = SKAction.wait(forDuration: Double.random(in: waitRange))
             let spawn = SKAction.run { [weak self, weak overlay] in
                 guard let self, let overlay else { return }
@@ -3811,9 +3876,20 @@ final class GameScene: SKScene {
         let colorKey = Self.startScreenAmbientBlockColorKeys.randomElement() ?? "red"
         let color = Self.bloxSolidFillColor(forNormalizedKey: colorKey) ?? SKColor(white: 0.45, alpha: 1)
         let inkDecor = BlomixInkChrome.isActive
+        let neonDecor = BlomixNeonChrome.isActive && !inkDecor
         let confettiVariant = Int.random(in: 0..<BlomixInkChrome.confettiCount)
         let block: SKSpriteNode
-        if inkDecor {
+        if neonDecor {
+            let sparkSide = side * (Self.prefersReducedMotion ? 0.45 : 0.7)
+            block = SKSpriteNode(
+                texture: BlomixNeonChrome.sparkTexture(),
+                size: CGSize(width: sparkSide, height: sparkSide)
+            )
+            block.color = color
+            block.colorBlendFactor = 1
+            block.blendMode = .add
+            block.alpha = Self.prefersReducedMotion ? 0.4 : 0.85
+        } else if inkDecor {
             block = BlomixInkChrome.makeConfettiSprite(
                 side: side,
                 variant: confettiVariant,
@@ -3921,7 +3997,15 @@ final class GameScene: SKScene {
             let crossDuration = TimeInterval((yExit - yEnter) / max(localSpeed, 0.001))
 
             let echo: BlomixAmbientEchoSprite
-            if BlomixInkChrome.isActive {
+            if BlomixNeonChrome.isActive && !BlomixInkChrome.isActive {
+                echo = BlomixAmbientEchoSprite(
+                    texture: BlomixNeonChrome.sparkTexture(),
+                    size: size
+                )
+                echo.color = color
+                echo.colorBlendFactor = 1
+                echo.blendMode = .add
+            } else if BlomixInkChrome.isActive {
                 echo = BlomixAmbientEchoSprite(
                     texture: BlomixInkChrome.confettiTexture(variant: variant),
                     size: size
@@ -5773,7 +5857,8 @@ final class GameScene: SKScene {
                 if label.name == Self.homePillCaptionName {
                     label.fontName = BlomixTypeRole.inkChromePostScriptName
                 } else if label.fontName == BlomixTypeRole.changaPostScriptName
-                    || label.fontName == BlomixTypeRole.inkPostScriptName {
+                    || label.fontName == BlomixTypeRole.inkPostScriptName
+                    || label.fontName == BlomixTypeRole.neonDisplayPostScriptName {
                     label.fontName = display
                 } else if label.fontName == BlomixTypeRole.inkChromePostScriptName
                     || nunito.contains(label.fontName ?? "") {
@@ -5785,6 +5870,10 @@ final class GameScene: SKScene {
             }
         }
         walk(self)
+        if Self.visualStyleForRun == .neon,
+           let score = childNode(withName: Self.scoreHudLabelName) as? SKLabelNode {
+            score.fontColor = BlomixNeonChrome.scoreDigit
+        }
     }
 
     private func registerFontChangeObserverIfNeeded() {
@@ -7013,6 +7102,9 @@ final class GameScene: SKScene {
             ScoreManager.shared.submitScore(score, completion: nil)
             ScoreManager.shared.recordGameScore(score)
         }
+        if score > 0, !isTutorialMode {
+            BlomixNeonUnlock.noteFinishedScore(score)
+        }
         if isNewPB {
             celebrationIsPersonalBest = true
             gameOverShareIsNewPB = true
@@ -7131,6 +7223,16 @@ final class GameScene: SKScene {
         )
         startCelebrationSparkles(in: overlay)
         startCelebrationFireworks(in: overlay)
+        if Self.visualStyleForRun == .neon, !Self.prefersReducedMotion {
+            let rain = BlomixNeonChrome.sparkEmitter(color: BlomixNeonChrome.scoreDigit, count: 36)
+            rain.position = CGPoint(x: size.width / 2, y: size.height - 8)
+            rain.zPosition = 2
+            rain.emissionAngle = -.pi / 2
+            rain.emissionAngleRange = 0.5
+            rain.particleSpeed = 90
+            overlay.addChild(rain)
+            rain.run(.sequence([.wait(forDuration: 0.9), .removeFromParent()]))
+        }
 
         let title = SKLabelNode(text: "")
         title.name = Self.gameOverRecordTitleName
@@ -7246,12 +7348,59 @@ final class GameScene: SKScene {
             ok: ok
         )
 
+        if Self.visualStyleForRun == .neon, case .personalBest = hero {
+            title.fontColor = BlomixNeonChrome.scoreDigit
+            title.text = BlomixL10n.neonRecordWord
+            if !Self.prefersReducedMotion, heroChanged {
+                title.alpha = 0
+                playNeonRecordLetters(in: overlay, matching: title)
+            }
+        }
+
         if heroChanged {
             title.removeAllActions()
             title.setScale(0.2)
             let pop = SKAction.scale(to: 1.0, duration: 0.4)
             pop.timingMode = .easeOut
             title.run(pop)
+        }
+    }
+
+    /// « RECORD » s’allume lettre par lettre, une fois. Pas de boucle.
+    private func playNeonRecordLetters(in overlay: SKNode, matching title: SKLabelNode) {
+        overlay.childNode(withName: "neonRecordLetters")?.removeFromParent()
+        let word = BlomixL10n.neonRecordWord
+        let host = SKNode()
+        host.name = "neonRecordLetters"
+        host.position = title.position
+        host.zPosition = title.zPosition + 1
+        overlay.addChild(host)
+        let fontName = BlomixTypography.fontName(.display)
+        let font = UIFont(name: fontName, size: title.fontSize) ?? .systemFont(ofSize: title.fontSize)
+        let glyphs = Array(word)
+        let widths = glyphs.map { ch -> CGFloat in
+            let w = (String(ch) as NSString).size(withAttributes: [.font: font]).width
+            return max(w, title.fontSize * 0.28)
+        }
+        let total = widths.reduce(0, +)
+        var x = -total / 2
+        for (index, ch) in glyphs.enumerated() {
+            let label = SKLabelNode(text: String(ch))
+            label.fontName = fontName
+            label.fontSize = title.fontSize
+            label.fontColor = BlomixNeonChrome.scoreDigit
+            label.horizontalAlignmentMode = .left
+            label.verticalAlignmentMode = .center
+            label.position = CGPoint(x: x, y: 0)
+            label.alpha = 0
+            host.addChild(label)
+            label.run(.sequence([
+                .wait(forDuration: Double(index) * 0.07),
+                .fadeAlpha(to: 1, duration: 0.05),
+                .fadeAlpha(to: 0.7, duration: 0.04),
+                .fadeAlpha(to: 1, duration: 0.05),
+            ]))
+            x += widths[index]
         }
     }
 
@@ -9760,6 +9909,9 @@ final class GameScene: SKScene {
         }
 
         playChainFeelHaptic()
+        if Self.visualStyleForRun == .neon {
+            playNeonChainDischarge(ordered: ordered, in: container)
+        }
         let wave = ChainClearFeedback.waveFeel(
             level: chainSeriesLevel,
             reducedMotion: Self.prefersReducedMotion
@@ -9769,7 +9921,10 @@ final class GameScene: SKScene {
         }
         let stagger  = wave.stagger
         let cellAnim = ChainClearFeedback.dissolvePerCellAnimationDuration
-        let tail     = Double(max(ordered.count - 1, 0)) * stagger + cellAnim
+        let neonSpan = min(0.25, 0.15 + Double(max(ordered.count - 1, 0)) * 0.012)
+        let tail     = Self.visualStyleForRun == .neon
+            ? neonSpan + 0.22
+            : Double(max(ordered.count - 1, 0)) * stagger + cellAnim
         dissolveBloxJunctionsWithChainCells(ordered: ordered, stagger: stagger)
         spawnLateralConnectPaths(
             connectPaths,
@@ -9792,7 +9947,9 @@ final class GameScene: SKScene {
             let dotColor   = Self.bloxTrailColor(for: blockType)
             let peakColor  = Self.skColorLerp(baseColor, .white, ChainClearFeedback.dissolveBrightenTowardWhite)
 
-            let wait = SKAction.wait(forDuration: Double(index) * stagger)
+            let wait = Self.visualStyleForRun == .neon
+                ? SKAction.wait(forDuration: neonSpan * Double(index) / Double(max(ordered.count - 1, 1)))
+                : SKAction.wait(forDuration: Double(index) * stagger)
 
             let slotSize = CGSize(width: GridLayout.cellPoints - 4,
                                   height: GridLayout.cellPoints - 4)
@@ -9842,6 +9999,10 @@ final class GameScene: SKScene {
             if Self.visualStyleForRun == .new {
                 // Couleur saturée : le retrait du bord est le signal.
                 dissolve = Self.inkCenterSuckAction(afterPull: popDots)
+            } else if Self.visualStyleForRun == .neon {
+                let fade = SKAction.fadeAlpha(to: 0, duration: 0.16)
+                fade.timingMode = .easeIn
+                dissolve = SKAction.sequence([popDots, fade])
             } else {
                 let scaleUp = SKAction.scale(to: 1.30, duration: ChainClearFeedback.dissolveScaleUpDuration)
                 scaleUp.timingMode = .easeOut
@@ -9867,6 +10028,157 @@ final class GameScene: SKScene {
         }
 
         run(SKAction.sequence([SKAction.wait(forDuration: tail), SKAction.run(completion)]))
+    }
+
+    /// Décharge le long de la chaîne, puis un flash et des étincelles. Un seul passage.
+    private func playNeonChainDischarge(ordered: [GridAddress], in container: SKNode) {
+        guard ordered.count >= 2 else { return }
+        let reduced = Self.prefersReducedMotion
+        let span = min(0.25, 0.15 + Double(ordered.count - 1) * 0.012)
+        let points = ordered.map { Self.gridContainerLocalCellCenter(row: $0.row, column: $0.col) }
+        if reduced {
+            let flash = SKSpriteNode(color: BlomixNeonChrome.scoreDigit, size: CGSize(width: 22, height: 22))
+            flash.position = points[points.count / 2]
+            flash.alpha = 0.35
+            flash.zPosition = 40
+            flash.blendMode = .add
+            container.addChild(flash)
+            flash.run(.sequence([.fadeOut(withDuration: 0.12), .removeFromParent()]))
+            let emitter = BlomixNeonChrome.sparkEmitter(color: BlomixNeonChrome.scoreDigit, count: 4)
+            emitter.position = flash.position
+            emitter.zPosition = 41
+            container.addChild(emitter)
+            emitter.run(.sequence([.wait(forDuration: 0.45), .removeFromParent()]))
+            return
+        }
+        let bolt = SKShapeNode()
+        bolt.strokeColor = BlomixNeonChrome.scoreDigit
+        bolt.lineWidth = 2.5
+        bolt.lineCap = .round
+        bolt.zPosition = 40
+        bolt.alpha = 0.95
+        let path = CGMutablePath()
+        path.move(to: points[0])
+        bolt.path = path
+        container.addChild(bolt)
+        let step = span / Double(points.count - 1)
+        var actions: [SKAction] = []
+        for index in 1..<points.count {
+            let dest = points[index]
+            actions.append(.run { [weak bolt] in
+                path.addLine(to: dest)
+                bolt?.path = path
+            })
+            actions.append(.wait(forDuration: step))
+        }
+        let perCell = max(3, min(10, 4 + ordered.count / 2))
+        actions.append(.run { [weak container] in
+            guard let container else { return }
+            for (index, point) in points.enumerated() {
+                let address = ordered[index]
+                let block = self.grid[address.row][address.col]
+                let tint = Self.bloxTrailColor(for: block)
+                let flash = SKSpriteNode(color: .white, size: CGSize(width: 16, height: 16))
+                flash.position = point
+                flash.zPosition = 41
+                flash.alpha = min(0.8, 0.4 + CGFloat(ordered.count) * 0.03)
+                flash.blendMode = .add
+                container.addChild(flash)
+                flash.run(.sequence([.fadeOut(withDuration: 0.12), .removeFromParent()]))
+                let emitter = BlomixNeonChrome.sparkEmitter(color: tint, count: perCell)
+                emitter.position = point
+                emitter.zPosition = 42
+                container.addChild(emitter)
+                emitter.run(.sequence([.wait(forDuration: 0.55), .removeFromParent()]))
+            }
+        })
+        actions.append(.wait(forDuration: 0.16))
+        actions.append(.fadeOut(withDuration: 0.08))
+        actions.append(.removeFromParent())
+        bolt.run(.sequence(actions))
+    }
+
+    /// Onde circulaire de la bombe, en plus du flash déjà commun. Pas de second tremblement.
+    private func addNeonBombShock(at point: CGPoint) {
+        let reduced = Self.prefersReducedMotion
+        let ring = SKShapeNode(circleOfRadius: 14)
+        ring.strokeColor = BlomixNeonChrome.horizonSK
+        ring.fillColor = .clear
+        ring.lineWidth = reduced ? 1.5 : 3
+        ring.position = point
+        ring.zPosition = BombExplosionFeedback.flashZ + 1
+        ring.alpha = reduced ? 0.35 : 0.9
+        addChild(ring)
+        let grow = SKAction.scale(to: reduced ? 6 : 16, duration: reduced ? 0.18 : 0.32)
+        grow.timingMode = .easeOut
+        ring.run(.sequence([
+            .group([grow, .fadeOut(withDuration: reduced ? 0.18 : 0.32)]),
+            .removeFromParent(),
+        ]))
+        guard !reduced else { return }
+        let emitter = BlomixNeonChrome.sparkEmitter(color: BlomixNeonChrome.scoreDigit, count: 14)
+        emitter.position = point
+        emitter.zPosition = ring.zPosition
+        addChild(emitter)
+        emitter.run(.sequence([.wait(forDuration: 0.5), .removeFromParent()]))
+    }
+
+    /// Grille synthwave. Accueil : sur l’overlay, au-dessus du fond. Partie : sous les cases.
+    private func syncNeonAtmosphere() {
+        let names = ["blomixNeonFloor", "blomixNeonScan", "blomixNeonScroll"]
+        func strip(_ host: SKNode?) {
+            for name in names {
+                host?.childNode(withName: name)?.removeFromParent()
+            }
+        }
+        strip(self)
+        let overlay = childNode(withName: Self.startScreenOverlayName)
+        strip(overlay)
+        let home = isStartScreen && BlomixNeonChrome.isActive
+        let run = !isStartScreen && Self.visualStyleForRun == .neon
+        guard home || run, let host: SKNode = home ? overlay : self else { return }
+        let floor = SKSpriteNode(texture: BlomixNeonChrome.floorTexture(size: size), size: size)
+        floor.name = "blomixNeonFloor"
+        floor.anchorPoint = CGPoint(x: 0.5, y: 0.5)
+        floor.position = CGPoint(x: size.width / 2, y: size.height / 2)
+        floor.zPosition = home ? 0.15 : -9
+        host.addChild(floor)
+        if !Self.prefersReducedMotion {
+            let scroller = SKNode()
+            scroller.name = "blomixNeonScroll"
+            scroller.zPosition = home ? 0.16 : -8.9
+            scroller.position = floor.position
+            host.addChild(scroller)
+            let band = BlomixNeonChrome.scrollBandTexture()
+            for index in 0..<2 {
+                let stripSprite = SKSpriteNode(texture: band, size: size)
+                stripSprite.anchorPoint = CGPoint(x: 0.5, y: 0)
+                stripSprite.position = CGPoint(x: 0, y: CGFloat(index) * size.height - size.height / 2)
+                stripSprite.alpha = 0.32
+                scroller.addChild(stripSprite)
+            }
+            let distance = size.height
+            let move = SKAction.moveBy(x: 0, y: -distance, duration: 16)
+            let reset = SKAction.moveBy(x: 0, y: distance, duration: 0)
+            scroller.run(.repeatForever(.sequence([move, reset])))
+        }
+        let scan = SKSpriteNode(texture: BlomixNeonChrome.scanlineTexture(), size: size)
+        scan.name = "blomixNeonScan"
+        scan.anchorPoint = CGPoint(x: 0.5, y: 0.5)
+        scan.position = floor.position
+        scan.zPosition = home ? 0.17 : -8.8
+        scan.alpha = 0.05
+        host.addChild(scan)
+    }
+
+    /// Tube néon. Le halo est cuit dans la texture. Scintillement rare, jamais en boucle rapide.
+    private static func makeNeonTubeSprite(color: SKColor, size: CGSize) -> SKSpriteNode {
+        let sprite = SKSpriteNode(texture: BlomixNeonChrome.tubeTexture(color: color, pointSize: size), size: size)
+        sprite.anchorPoint = CGPoint(x: 0.5, y: 0.5)
+        if let flicker = BlomixNeonChrome.rareFlickerAction() {
+            sprite.run(.repeatForever(flicker), withKey: "neonFlicker")
+        }
+        return sprite
     }
 
     /// Paillettes de dissolution : cercles de la couleur du blox, éparpillés dans la case,
@@ -11548,7 +11860,9 @@ final class GameScene: SKScene {
         label.name = Self.scoreHudLabelName
         label.fontName = Self.displayFontName
         label.fontSize = 52
-        label.fontColor = BlomixAppearance.primaryTextSK
+        label.fontColor = Self.visualStyleForRun == .neon
+            ? BlomixNeonChrome.scoreDigit
+            : BlomixAppearance.primaryTextSK
         label.horizontalAlignmentMode = .center
         label.verticalAlignmentMode = .center
         label.zPosition = 12
@@ -15938,8 +16252,13 @@ final class GameScene: SKScene {
         completion: @escaping () -> Void
     ) {
         playMatchSound(.bomb)
-        shakeScreen(intensity: 2.5)
+        if !(Self.visualStyleForRun == .neon && Self.prefersReducedMotion) {
+            shakeScreen(intensity: 2.5)
+        }
         hapticHeavy()
+        if Self.visualStyleForRun == .neon {
+            addNeonBombShock(at: centerScenePoint)
+        }
 
         let occupiedSorted = bombOccupiedCellsInBlastSortedByDistance(centerRow: centerRow, centerCol: centerCol)
         spawnBombBlastScoreJuice(occupiedSorted: occupiedSorted, bombCenter: centerScenePoint)
@@ -16609,11 +16928,12 @@ final class GameScene: SKScene {
     }
 
     /// Met à jour la couleur du fond racine sans le reconstruire (ex. après toggle d'apparence).
-    /// Encre, en partie : papier washi. Accueil et Classique : thème chrome.
+    /// Encre, en partie : papier washi. Néon : papier #07060D plus la grille. Accueil et Classique : thème chrome.
     private func refreshFullscreenBackgroundColor() {
         let inkPaper = Self.visualStyleForRun == .new && !isStartScreen
         let sk: SKColor = inkPaper ? BlomixNewInkRenderer.paperSKColor : BlomixAppearance.sceneBackgroundSK
         (childNode(withName: Self.backgroundNodeName) as? SKSpriteNode)?.color = sk
+        syncNeonAtmosphere()
         guard inkPaper else { return }
         let ui = BlomixNewInkRenderer.paperUIColor(light: BlomixAppearance.isLight)
         view?.backgroundColor = ui
@@ -17481,6 +17801,7 @@ final class GameScene: SKScene {
         }
         Self.visualStyleForRun = BlomixVisualStyle.current
         BlomixVisualStyle.activeRunIsInk = Self.visualStyleForRun == .new
+        BlomixVisualStyle.activeRunIsNeon = Self.visualStyleForRun == .neon
         if Self.visualStyleForRun == .new {
             // Avant le premier drawGrid : les 64 tampons partent hors du fil.
             // Une chaîne ne peint rien, elle pose le masque déjà prêt.
@@ -17506,6 +17827,7 @@ final class GameScene: SKScene {
         cancelScrumblxVisualRun()
         Self.visualStyleForRun = .old
         BlomixVisualStyle.activeRunIsInk = false
+        BlomixVisualStyle.activeRunIsNeon = false
         inkPriksWarmupGeneration += 1
         childNode(withName: "//\(Self.priksInkShaderWarmupName)")?.removeFromParent()
         refreshFullscreenBackgroundColor()
@@ -17550,6 +17872,9 @@ final class GameScene: SKScene {
                     pointSize: newStyleGridBlockPointSize(requested: size)
                 )
             }
+            if visualStyleForRun == .neon {
+                return makeNeonTubeSprite(color: c, size: size)
+            }
             let s = SKSpriteNode(color: c, size: size)
             s.anchorPoint = CGPoint(x: 0.5, y: 0.5)
             return s
@@ -17568,6 +17893,13 @@ final class GameScene: SKScene {
                     pointSize: newStyleGridBlockPointSize(requested: size)
                 )
                 digit.zPosition = 3
+                s.addChild(digit)
+                return s
+            }
+            if visualStyleForRun == .neon {
+                digit.fontColor = SKColor(white: 0.08, alpha: 1)
+                let s = makeNeonTubeSprite(color: priksSolidFillColor(), size: size)
+                digit.zPosition = 2
                 s.addChild(digit)
                 return s
             }
@@ -21651,6 +21983,9 @@ final class GameScene: SKScene {
                         return
                     }
                     ScoreManager.shared.recordGameScore(self.score)
+                    if !self.isGameOver, !self.isTutorialMode {
+                        BlomixNeonUnlock.noteFinishedScore(self.score)
+                    }
                     if !self.isGameOver {
                         self.saveCurrentSoloGameState()
                     }

@@ -104,6 +104,26 @@ final class BlomixAmbientBlocksView: UIView {
         let distance = h + blockSize * 2
         let duration = TimeInterval(distance / speed)
 
+        if BlomixNeonChrome.isActive && !BlomixInkChrome.isActive {
+            let colorKey = colorKeys.randomElement() ?? "blue"
+            let color = BlomixSkinCatalog.shared.bloxUIColor(forNormalizedKey: colorKey)
+                ?? UIColor(red: 1, green: 0.3, blue: 0.7, alpha: 1)
+            let block = UIImageView(image: BlomixNeonChrome.sparkUIImage().withRenderingMode(.alwaysTemplate))
+            block.tintColor = color
+            let reduced = UIAccessibility.isReduceMotionEnabled
+            block.alpha = reduced ? 0.35 : 0.85
+            let side = blockSize * 0.7
+            block.bounds = CGRect(x: 0, y: 0, width: side, height: side)
+            block.center = CGPoint(x: x + blockSize / 2, y: h + side / 2)
+            addSubview(block)
+            UIView.animate(withDuration: duration, delay: 0, options: [.curveLinear]) {
+                block.center.y = -side * 1.5
+            } completion: { _ in
+                block.removeFromSuperview()
+            }
+            return
+        }
+
         if BlomixInkChrome.isActive {
             let variant = Int.random(in: 0..<BlomixInkChrome.confettiCount)
             let block = UIImageView(image: BlomixInkChrome.confettiImage(variant: variant).withRenderingMode(.alwaysTemplate))

@@ -319,12 +319,70 @@ final class InkDefaultSeedTests: XCTestCase {
         }
     }
 
+    func testNeonKeysDoNotBlockTheInkSeed() {
+        withEmptySuite { defaults in
+            defaults.set(1_000_000, forKey: "blomix_total_points")
+            defaults.set(true, forKey: "blomix_neon_unlocked")
+            XCTAssertTrue(BlomixLook.shouldSeedInk(defaults: defaults))
+        }
+    }
+
     func testThemeLightTrophyAloneStillCountsAsNew() {
         withEmptySuite { defaults in
             let trophy = #"{"items":{"theme_light":{"value":1}}}"#.data(using: .utf8)!
             defaults.set(trophy, forKey: "blomix_trophies_v1")
             XCTAssertTrue(BlomixLook.shouldSeedInk(defaults: defaults))
         }
+    }
+}
+
+/// Total de points et cadenas Néon. `announce: false` : pas de notification globale.
+final class NeonUnlockTests: XCTestCase {
+
+    private func suite() -> (String, UserDefaults) {
+        let name = "blomix-neon-\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: name)!
+        defaults.removePersistentDomain(forName: name)
+        return (name, defaults)
+    }
+
+    func testSeedCopiesArcadeTotalAndUnlocksAtTheThreshold() {
+        let (name, defaults) = suite()
+        defer { defaults.removePersistentDomain(forName: name) }
+        defaults.set(1_200_000, forKey: "BlomixAvgTotalScore")
+        XCTAssertTrue(BlomixNeonUnlock.seedIfNeeded(defaults: defaults, announce: false))
+        XCTAssertTrue(BlomixNeonUnlock.isUnlocked(defaults: defaults))
+        XCTAssertEqual(BlomixNeonUnlock.totalPoints(defaults: defaults), 1_200_000)
+        XCTAssertFalse(BlomixNeonUnlock.seedIfNeeded(defaults: defaults, announce: false))
+    }
+
+    func testSeedBelowTheThresholdStaysLocked() {
+        let (name, defaults) = suite()
+        defer { defaults.removePersistentDomain(forName: name) }
+        defaults.set(412_350, forKey: "BlomixAvgTotalScore")
+        XCTAssertFalse(BlomixNeonUnlock.seedIfNeeded(defaults: defaults, announce: false))
+        XCTAssertFalse(BlomixNeonUnlock.isUnlocked(defaults: defaults))
+        XCTAssertEqual(BlomixNeonUnlock.totalPoints(defaults: defaults), 412_350)
+    }
+
+    func testFinishedScoreOpensTheLockOnce() {
+        let (name, defaults) = suite()
+        defer { defaults.removePersistentDomain(forName: name) }
+        defaults.set(900_000, forKey: "BlomixAvgTotalScore")
+        XCTAssertFalse(BlomixNeonUnlock.seedIfNeeded(defaults: defaults, announce: false))
+        XCTAssertFalse(BlomixNeonUnlock.noteFinishedScore(50_000, defaults: defaults, announce: false))
+        XCTAssertTrue(BlomixNeonUnlock.noteFinishedScore(50_000, defaults: defaults, announce: false))
+        XCTAssertFalse(BlomixNeonUnlock.noteFinishedScore(10, defaults: defaults, announce: false))
+        XCTAssertEqual(BlomixNeonUnlock.totalPoints(defaults: defaults), 1_000_010)
+        XCTAssertTrue(BlomixNeonUnlock.isUnlocked(defaults: defaults))
+    }
+
+    func testZeroScoreIsIgnored() {
+        let (name, defaults) = suite()
+        defer { defaults.removePersistentDomain(forName: name) }
+        XCTAssertFalse(BlomixNeonUnlock.noteFinishedScore(0, defaults: defaults, announce: false))
+        XCTAssertEqual(BlomixNeonUnlock.totalPoints(defaults: defaults), 0)
+        XCTAssertFalse(BlomixNeonUnlock.isUnlocked(defaults: defaults))
     }
 }
 

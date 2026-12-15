@@ -173,6 +173,18 @@ final class GameViewController: UIViewController, @preconcurrency GKLocalPlayerL
             name: .blomixIncomingChallengeDetected,
             object: nil
         )
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(presentNeonUnlockIfNeeded),
+            name: .blomixNeonDidUnlock,
+            object: nil
+        )
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(presentNeonUnlockIfNeeded),
+            name: .blomixModalDidDismiss,
+            object: nil
+        )
         registerGameCenterInviteListenerIfNeeded()
     }
 
@@ -187,6 +199,20 @@ final class GameViewController: UIViewController, @preconcurrency GKLocalPlayerL
         view.backgroundColor = bg
         spriteKitView?.backgroundColor = bg
         setNeedsStatusBarAppearanceUpdate()
+        presentNeonUnlockIfNeeded()
+    }
+
+    /// Une fois, quand le total passe 1 000 000. Rien pendant le splash ou une modale.
+    @objc private func presentNeonUnlockIfNeeded() {
+        guard !isStudioSplashChromeActive else { return }
+        guard presentedViewController == nil else { return }
+        guard BlomixNeonUnlock.consumeCelebration() else { return }
+        let unlock = BlomixNeonUnlockViewController()
+        unlock.modalPresentationStyle = .overFullScreen
+        unlock.onActivate = {
+            BlomixLook.apply(.neon)
+        }
+        present(unlock, animated: !UIAccessibility.isReduceMotionEnabled)
     }
 
     /// Présente la share sheet système (accueil / game over). `sourceRect` en coordonnées du `view` (iPad popover).

@@ -58,8 +58,10 @@ enum BlomixAppearance {
 
     /// Clair effectif. Une partie Encre ignore un Sombre déjà choisi pour la suivante :
     /// le joueur ne joue pas l’Encre sur le papier sombre.
+    /// Néon reste sombre, y compris si le joueur a déjà choisi Clair pour la suivante.
     static var isLight: Bool {
         if BlomixVisualStyle.activeRunIsInk { return true }
+        if BlomixNeonChrome.isActive { return false }
         return mode.isLight
     }
     static var isDark: Bool { !isLight }
@@ -74,7 +76,8 @@ enum BlomixAppearance {
 
     /// Fond plein écran / scènes / modales.
     static var sceneBackground: UIColor {
-        isDark ? .black : UIColor(hexRGB: 0xF5EEDF)
+        if BlomixNeonChrome.isActive { return BlomixNeonChrome.paper }
+        return isDark ? .black : UIColor(hexRGB: 0xF5EEDF)
     }
 
     static var primaryText: UIColor {
@@ -104,13 +107,15 @@ enum BlomixAppearance {
 
     /// Pastilles boutons (repos).
     static var chipFill: UIColor {
-        isDark
+        if BlomixNeonChrome.isActive { return UIColor(hexRGB: 0x120E1C) }
+        return isDark
             ? UIColor(hexRGB: 0x232323)
             : UIColor(hexRGB: 0xE8E0D0)
     }
 
     static var chipBorder: UIColor {
-        isDark
+        if BlomixNeonChrome.isActive { return UIColor(hexRGB: 0xFF4AD8) }
+        return isDark
             ? UIColor(hexRGB: 0x444444)
             : UIColor(hexRGB: 0xC4BBA8)
     }
@@ -148,7 +153,8 @@ enum BlomixAppearance {
     /// Cases vides de la grille / file upcoming.
     /// Clair : trou à peine plus chaud que le fond `#F5EEDF`, contraste proche du Sombre.
     static var emptyCell: UIColor {
-        isDark
+        if BlomixNeonChrome.isActive { return UIColor(hexRGB: 0x161222) }
+        return isDark
             ? UIColor(white: 0.12, alpha: 1)
             : UIColor(hexRGB: 0xF0E6D2)
     }
@@ -441,7 +447,7 @@ enum BlomixAppearance {
 
 // MARK: - Hex helper
 
-private extension UIColor {
+extension UIColor {
     convenience init(hexRGB: UInt32, alpha: CGFloat = 1) {
         let r = CGFloat((hexRGB >> 16) & 0xff) / 255
         let g = CGFloat((hexRGB >> 8) & 0xff) / 255

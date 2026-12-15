@@ -5,6 +5,7 @@
 //  Typo figée v6.1 — deux associations, plus de picker joueur.
 //    Classique : Changa One (display / grille) + Nunito (chrome)
 //    Encre     : Chelsea Market (display / grille) + Pangolin (chrome)
+//    Néon      : Google Sans Regular (display / grille) + Nunito (chrome)
 //    Nunito
 //      Regular   — micro-captions (< 13 pt)
 //      Medium    — corps (réglages, HUD, lobby)
@@ -29,12 +30,17 @@ enum BlomixTypeRole: Sendable {
     static let nunitoMediumPostScriptName = "Nunito-Medium"
     static let nunitoSemiBoldPostScriptName = "Nunito-SemiBold"
     static let inkChromePostScriptName = "Pangolin-Regular"
+    /// Déjà dans le bundle (OFL). Le chrome Classique reste Nunito : le marcheur
+    /// de polices reconnaît Google Sans comme visage display, pas comme chrome.
+    static let neonDisplayPostScriptName = "GoogleSans-Regular"
 
     static var usesInkFaces: Bool { BlomixVisualStyle.current == .new }
+    static var usesNeonFaces: Bool { BlomixVisualStyle.current == .neon }
 
     var postScriptName: String {
         switch self {
         case .display, .grid:
+            if Self.usesNeonFaces { return Self.neonDisplayPostScriptName }
             return Self.usesInkFaces ? Self.inkPostScriptName : Self.changaPostScriptName
         case .chrome:
             return Self.usesInkFaces ? Self.inkChromePostScriptName : Self.nunitoMediumPostScriptName

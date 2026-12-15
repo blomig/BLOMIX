@@ -2,7 +2,7 @@
 
 > **Version de référence** : 8.8  
 > **Sources principales** : `GameScene.swift`, `BlomixProceduralSFX.swift`, `BlomixSKButtonNode.swift`, `BlomixAmbientBlocksView.swift`  
-> **Dernière mise à jour** : novembre 2026 (lots matière, cascade, ligne, mort, accueil, modaux, Clair, air — local 8.9, sans bump ; chiffre Brix Encre, local 9.4)  
+> **Dernière mise à jour** : décembre 2026 (Néon Arcade, local 10.0, sans bump : la 9.9 reste en review). Le reste de cette spec décrit Classique et Encre.  
 > Pistes d’amélioration (pas la spec) : [JUICE_PISTES.md](JUICE_PISTES.md)
 
 ---
@@ -906,6 +906,25 @@ En partie seulement. Enfants du conteneur de grille, z **0,4** (sur le trou, sou
 - `CAKeyframeAnimation` position.x, durée **0,14 s**
 - Valeurs : `[0, v, −v, 0,55v, −0,55v, 0,2v, −0,2v, 0]`
 - Intensités courantes : cascade vague 2 **1,4**, vague 3+ **2,0** (au début de la dissolution), bombe/GO **2,5**
+
+---
+
+## 13. Néon Arcade (local 10.0)
+
+Uniquement si `BlomixNeonChrome.isActive` ou `visualStyleForRun == .neon`. Classique et Encre ne lisent pas ces branches. Pas de nouveau son : `BlomixProceduralSFX` n’a pas de variante par style.
+
+| Déclencheur | Visuel | Audio | Timing | Réduire les animations |
+|---|---|---|---|---|
+| Accueil / partie | Grille perspective cuite, halo magenta, bandes horizontales qui descendent, scanlines fixes alpha 0,05 | — | défilement 16 s, boucle | pas de défilement |
+| Blox / Brix | Tube du skin, cœur clair, halo cuit (flou 6 pt dans le bitmap) | — | scintillement alpha 0,86 / 0,08 s toutes les 4,5–8 s | pas de scintillement. Chiffre Brix blanc 0,08 |
+| Chaîne | Trait 2,5 pt d’un bout à l’autre, un flash, étincelles `SKEmitterNode` du skin. Longueur → plus d’étincelles et un passage jusqu’à 0,25 s | son de chaîne inchangé | 0,15–0,25 s puis fondu des cases 0,16 s | un flash, 4 étincelles |
+| Bombe | Anneau `SKShapeNode` qui s’élargit, étincelles. Tremblement 2,5 et haptique lourd déjà présents | `bomb` inchangé | 0,32 s | pas de tremblement, anneau court |
+| Record perso | « RECORD » (`neon.record_word`) lettre par lettre, alpha 1 → 0,7 → 1, une fois | — | 0,07 s par lettre | titre entier, couleur cyan |
+| Score | Chiffres qui défilent déjà, teinte cyan | — | inchangé | inchangé |
+| Bouton | Contour dégradé du skin, fond `#07060D`. Appui : scale + flash du contour | tap inchangé | flash 0,04 + 0,08 s | un seul éclair |
+| Accueil, micro-blox | Étincelles additives qui montent. Le crop `blomixWellFill` les allume dans le bouton | — | même horloge que les carrés | spawns 1,6–3,2 s, alpha 0,4 |
+
+Textures : `BlomixNeonChrome` (tube, étincelle, anneau, sol, scanlines). Pas de `glowWidth`, pas de flou de scène.
 
 ---
 

@@ -1,1 +1,1 @@
-• Dans Scores, les lieux sont de grandes cartes à feuilleter, Monde en premier. Ton rang apparaît sur la carte.
+• Dans le Défi, un score en cours n’apparaît plus deux fois, dont une sous « Joueur inconnu ».

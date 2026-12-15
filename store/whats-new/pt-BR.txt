@@ -1,1 +1,1 @@
-• Em Score, os lugares são cartas grandes para folhear. Mundo abre primeiro, e sua posição aparece no cartão.
+• Em um Desafio, uma pontuação em andamento não aparece mais duas vezes, uma como Jogador desconhecido.

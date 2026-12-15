@@ -1,1 +1,1 @@
-• In Score, i luoghi sono carte grandi da sfogliare. Mondo si apre per primo, e il tuo posto compare sulla carta.
+• In una Sfida, un punteggio in corso non compare più due volte, una come Giocatore sconosciuto.

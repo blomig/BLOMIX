@@ -7,9 +7,18 @@ Versions alignées sur `MARKETING_VERSION` dans Xcode.
 
 ---
 
-## [9.8] — en review (branche `super`, `MARKETING_VERSION` 9.8, build 177, envoyé le 13/12/2026)
+## [9.9] — envoi App Store (branche `super`, `MARKETING_VERSION` 9.9, build 180)
 
-iPhone et Watch compagnon sont en 9.8, build 177. La review `eba62255-48a2-4e1e-918a-c89a3ac1d867` a été envoyée le 13 décembre 2026 (`submittedDate` 2026-12-13T21:28:47Z), publication automatique à l’approbation (`AFTER_APPROVAL`). La fiche est `5c99ba63-22c1-46a1-94a9-266724b4b86c`, le build `d4d06fc2-d419-40cd-9f0d-5e9e88ec5d7b`. Cette soumission ne contient que la version : aucun classement nouveau. Le popup de ce binaire est la campagne `9.8`. Les notes App Store disent l’écart depuis la 9.7. La 9.7 (build 176) est en vente.
+iPhone et Watch compagnon sont en 9.9, build 180. La 9.8 (build 177) reste la version en vente tant que cette fiche n’est pas approuvée. Publication automatique à l’approbation. Cette soumission ne contient que la version : aucun classement nouveau. Le popup est la campagne `9.9`. Les notes App Store disent l’écart depuis la 9.8.
+
+### Corrigé
+
+- **Défi, score en cours** : avant la connexion Game Center, l’identifiant est une chaîne de 64 hex et le nom est vide. La 9.7 et la 9.8 publient alors « Joueur inconnu », puis le vrai score à côté. Tout le monde voit les deux. Le hub ignore ces identifiants. L’appareil supprime ceux qu’il a créés. L’écriture attend un identifiant persistant et un nom.
+- **Nouveautés 9.9** : la popup (campagne `9.9`) et les notes App Store (6 langues) disent l’écart depuis la 9.8 : un score de Défi en cours n’apparaît plus deux fois, dont une sous un joueur inconnu. Les puces 9.8 restent dans les langues et ne s’affichent plus.
+
+## [9.8] — en vente (branche `super`, `MARKETING_VERSION` 9.8, build 177, envoyé le 13/12/2026)
+
+iPhone et Watch compagnon sont en 9.8, build 177, en vente au 14 décembre 2026. La review `eba62255-48a2-4e1e-918a-c89a3ac1d867` a été envoyée le 13 décembre 2026 (`submittedDate` 2026-12-13T21:28:47Z), publication automatique à l’approbation (`AFTER_APPROVAL`). La fiche est `5c99ba63-22c1-46a1-94a9-266724b4b86c`, le build `d4d06fc2-d419-40cd-9f0d-5e9e88ec5d7b`. Cette soumission ne contient que la version : aucun classement nouveau. Le popup de ce binaire est la campagne `9.8`. Les notes App Store disent l’écart depuis la 9.7. La 9.7 (build 176) était la version précédente.
 
 ### Modifié
 

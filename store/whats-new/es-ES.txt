@@ -1,1 +1,1 @@
-• En Score, los lugares son cartas grandes para pasar. Mundo se abre primero, y tu puesto aparece en la carta.
+• En un Desafío, una puntuación en curso ya no aparece dos veces, una como Jugador desconocido.

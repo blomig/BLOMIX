@@ -761,4 +761,90 @@ final class DailyHubLiveRowTests: XCTestCase {
         XCTAssertEqual(shown.map(\.score), [70])
         XCTAssertTrue(shown[0].isProvisional)
     }
+
+    func testAliasIDDoesNotDuplicateTheLocalSave() {
+        let shown = BlomixDailyChallenge.mergingLiveScores(
+            finished: [],
+            remoteLive: [row("T:_me", 957), row("other", 100)],
+            local: row("A:_me", 957),
+            localPlayerIDs: ["A:_me", "T:_me"]
+        )
+        XCTAssertEqual(shown.map(\.gamePlayerID), ["A:_me", "other"])
+        XCTAssertTrue(shown[0].isProvisional)
+        // L’autre joueur est aussi une partie sauvée : la ligne reste grise.
+        XCTAssertTrue(shown[1].isProvisional)
+    }
+
+    func testFinishedScoreHidesTheAliasLiveRow() {
+        let shown = BlomixDailyChallenge.mergingLiveScores(
+            finished: [row("A:_me", 1200)],
+            remoteLive: [row("T:_me", 957)],
+            local: nil,
+            localPlayerIDs: ["A:_me", "T:_me"]
+        )
+        XCTAssertEqual(shown.map(\.gamePlayerID), ["A:_me"])
+        XCTAssertEqual(shown.map(\.score), [1200])
+        XCTAssertFalse(shown[0].isProvisional)
+    }
+
+    func testPreAuthHexIDIsNotListed() {
+        let hex = String(repeating: "ab", count: 32)
+        XCTAssertTrue(BlomixDailyChallenge.isUnstableLivePlayerID(hex))
+        XCTAssertFalse(BlomixDailyChallenge.isUnstableLivePlayerID("A:_bae28e72bbdec25b1ad46450b9dfc2aa"))
+        XCTAssertFalse(BlomixDailyChallenge.isUnstableLivePlayerID("T:_bae28e72bbdec25b1ad46450b9dfc2aa"))
+        let shown = BlomixDailyChallenge.mergingLiveScores(
+            finished: [],
+            remoteLive: [
+                row(hex, 765),
+                row("A:_bae28e72bbdec25b1ad46450b9dfc2aa", 765),
+            ],
+            local: row("A:_me", 411)
+        )
+        XCTAssertEqual(
+            shown.map(\.gamePlayerID),
+            ["A:_bae28e72bbdec25b1ad46450b9dfc2aa", "A:_me"]
+        )
+    }
+
+    func testCloudUserMatchesOnRecordName() {
+        XCTAssertTrue(BlomixDailyChallenge.isSameCloudUser(
+            creatorRecordName: "_9abc",
+            userRecordName: "_9abc"
+        ))
+        XCTAssertFalse(BlomixDailyChallenge.isSameCloudUser(
+            creatorRecordName: "_9abc",
+            userRecordName: "_autre"
+        ))
+        XCTAssertFalse(BlomixDailyChallenge.isSameCloudUser(
+            creatorRecordName: nil,
+            userRecordName: "_9abc"
+        ))
+        XCTAssertFalse(BlomixDailyChallenge.isSameCloudUser(
+            creatorRecordName: "  ",
+            userRecordName: "_9abc"
+        ))
+    }
+
+    func testLiveRecordNameKeepsThePlayerID() {
+        XCTAssertEqual(
+            BlomixDailyChallenge.playerID(
+                fromLiveRecordName: "live_super_2026-12-14_A:_player_id",
+                kind: "super"
+            ),
+            "A:_player_id"
+        )
+        XCTAssertEqual(
+            BlomixDailyChallenge.playerID(
+                fromLiveRecordName: "live_arcade_2026-12-14_A:_ab_cd",
+                kind: "arcade"
+            ),
+            "A:_ab_cd"
+        )
+        XCTAssertNil(
+            BlomixDailyChallenge.playerID(
+                fromLiveRecordName: "super_2026-12-14_A:_player_id",
+                kind: "super"
+            )
+        )
+    }
 }

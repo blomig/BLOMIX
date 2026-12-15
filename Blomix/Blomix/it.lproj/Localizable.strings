@@ -395,6 +395,7 @@
 "whatsnew.scores_focus" = "La lista si apre sul tuo punteggio.";
 "whatsnew.daily_live" = "Le partite di Sfida ancora in corso degli altri compaiono nella classifica del giorno, in grigio, con «In corso».";
 "whatsnew.scores_cards" = "In Score, i luoghi sono carte grandi da sfogliare. Mondo si apre per primo, e il tuo posto compare sulla carta.";
+"whatsnew.live_once" = "In una Sfida, un punteggio in corso non compare più due volte, una come Giocatore sconosciuto.";
 "whatsnew.dont_show" = "Non mostrare più";
 
 /* Aspetto */

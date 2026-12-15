@@ -919,8 +919,10 @@ enum BlomixL10n {
     static var whatsNewScoresPlaces: String { tr("whatsnew.scores_places", comment: "9.6 — world, six continents, Today and Week lists") }
     static var whatsNewScoresFocus: String { tr("whatsnew.scores_focus", comment: "9.6 — the list opens on the player score") }
     static var whatsNewDailyLive: String { tr("whatsnew.daily_live", comment: "9.7 — other players’ saved Challenge games appear gray, labeled in progress") }
-    /// Campagne 9.8. Écart depuis la 9.7 seulement.
+    /// Campagne 9.8. Écart depuis la 9.7 seulement. Reste dans les lproj, plus affichée.
     static var whatsNewScoresCards: String { tr("whatsnew.scores_cards", comment: "9.8 — Scores places are large cards, World first, rank on the card") }
+    /// Campagne 9.9. Écart depuis la 9.8 seulement.
+    static var whatsNewLiveOnce: String { tr("whatsnew.live_once", comment: "9.9 — an in-progress Challenge score no longer appears twice, once as an unknown player") }
     /// Campagne 9.0, plus affichées.
     static var whatsNewInk: String { tr("whatsnew.ink", comment: "9.0 — Ink look, watercolor on paper, beside Dark and Light") }
     static var whatsNewHomeDoors: String { tr("whatsnew.home_doors", comment: "9.0 — home has Play, Challenges, and Duel, mode chosen underneath") }

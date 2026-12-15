@@ -1,1 +1,1 @@
-• In den Scores sind die Orte große Karten zum Blättern. Die Welt öffnet sich zuerst, und dein Rang steht auf der Karte.
+• In einer Challenge erscheint ein laufender Punktestand nicht mehr zweimal, einmal als Unbekannter Spieler.

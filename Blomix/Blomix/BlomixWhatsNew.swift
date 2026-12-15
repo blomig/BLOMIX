@@ -23,14 +23,15 @@ enum BlomixWhatsNew {
     /// `9.5` (build 174, en vente) dit l’écart depuis la 9.4 : maison, défi en pause.
     /// `9.6` (build 175, en vente) dit seulement l’écart depuis la 9.5 : écran Scores.
     /// `9.7` (build 176, en vente) dit seulement l’écart depuis la 9.6 : défis des autres encore en cours.
-    /// `9.8` (build 177, en review) dit seulement l’écart depuis la 9.7 : cartes de l’écran Scores.
-    static let campaignID = "9.8"
+    /// `9.9` (build 180) dit seulement l’écart depuis la 9.8 : le score de Défi en cours
+    /// n’apparaît plus deux fois, dont une sous un joueur inconnu.
+    static let campaignID = "9.9"
     private static let defaultsKey = "blomix_whatsnew_dont_show_\(campaignID)"
 
     /// Puces du dialogue. À réécrire avec la campagne, pas en dur dans la vue.
     static var factTexts: [String] {
         [
-            BlomixL10n.whatsNewScoresCards,
+            BlomixL10n.whatsNewLiveOnce,
         ]
     }
 

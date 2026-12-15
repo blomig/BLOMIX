@@ -408,6 +408,7 @@
 "whatsnew.scores_focus" = "A lista abre na sua pontuação.";
 "whatsnew.daily_live" = "As partidas de Desafio ainda em andamento de outros jogadores aparecem no ranking do dia, em cinza, com «Em andamento».";
 "whatsnew.scores_cards" = "Em Score, os lugares são cartas grandes para folhear. Mundo abre primeiro, e sua posição aparece no cartão.";
+"whatsnew.live_once" = "Em um Desafio, uma pontuação em andamento não aparece mais duas vezes, uma como Jogador desconhecido.";
 "whatsnew.dont_show" = "Não mostrar de novo";
 
 /* Appearance */

@@ -300,6 +300,7 @@ final class BlomixDailyChallenge {
     private var cachedCareerStandings: [BlomixDailyScoreEntry]?
     private var careerStandingsFetchedAt: Date?
     private var careerStandingsInFlight: Task<BlomixDailyScoresLoad, Never>?
+    private var cachedCloudUserRecordID: CKRecord.ID?
 
     private init(kind: BlomixDailyKind) {
         self.kind = kind
@@ -604,15 +605,21 @@ final class BlomixDailyChallenge {
 
     /// Liste du hub : scores finis, puis parties sauvées (autres joueurs + sauvegarde locale).
     /// Le joueur local garde son score sur l’appareil. Un joueur déjà fini n’est pas doublé.
-    /// `finished` reste la source des +5/+3/+1 : ce résultat ne sert qu’à l’affichage.
+    /// `localPlayerIDs` relie `gamePlayerID` et `teamPlayerID` : Game Center en donne deux
+    /// pour la même personne. `finished` reste la source des +5/+3/+1.
     nonisolated static func mergingLiveScores(
         finished: [BlomixDailyScoreEntry],
         remoteLive: [BlomixDailyScoreEntry],
-        local: BlomixDailyScoreEntry?
+        local: BlomixDailyScoreEntry?,
+        localPlayerIDs: [String] = []
     ) -> [BlomixDailyScoreEntry] {
         var bestRemote: [String: BlomixDailyScoreEntry] = [:]
         for remote in remoteLive {
+            // 64 hex : identifiant Game Center d’avant l’auth. La 9.7 / 9.8 l’a publié
+            // avec « Joueur inconnu ». Ce n’est pas un autre joueur.
+            if isUnstableLivePlayerID(remote.gamePlayerID) { continue }
             if let local, isSameListedPlayer(remote, local) { continue }
+            if matchesAnyPlayerID(remote.gamePlayerID, localPlayerIDs) { continue }
             let key = canonicalPlayerID(remote.gamePlayerID)
             guard !key.isEmpty else { continue }
             if let existing = bestRemote[key], existing.score >= remote.score { continue }
@@ -647,6 +654,43 @@ final class BlomixDailyChallenge {
         if x == y { return true }
         if x == "local" || y == "local" { return false }
         return false
+    }
+
+    nonisolated static func matchesAnyPlayerID(_ id: String, _ ids: [String]) -> Bool {
+        ids.contains { samePlayer(id, $0) }
+    }
+
+    /// Le nom du record utilisateur suffit. L’identifiant complet ne matche pas :
+    /// `userRecordID` et `creatorUserRecordID` n’ont pas le même propriétaire de zone.
+    nonisolated static func isSameCloudUser(creatorRecordName: String?, userRecordName: String) -> Bool {
+        let creator = creatorRecordName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let user = userRecordName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !creator.isEmpty, !user.isEmpty else { return false }
+        return creator == user
+    }
+
+    /// Valeur que `gamePlayerID` renvoie tant que Game Center n’est pas prêt : 64 hex, sans `A:_` ni `T:_`.
+    nonisolated static func isUnstableLivePlayerID(_ id: String) -> Bool {
+        let trimmed = id.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard trimmed.count == 64 else { return false }
+        return trimmed.allSatisfy(\.isHexDigit)
+    }
+
+    /// `live_{kind}_{YYYY-MM-DD}_{playerID}`. L’identifiant peut contenir des `_`.
+    nonisolated static func playerID(fromLiveRecordName name: String, kind raw: String) -> String? {
+        let marker = "live_\(raw)_"
+        guard name.hasPrefix(marker) else { return nil }
+        let rest = name.dropFirst(marker.count)
+        guard rest.count > 11, rest.dropFirst(10).first == "_" else { return nil }
+        let day = rest.prefix(10)
+        guard day.allSatisfy({ $0.isNumber || $0 == "-" }) else { return nil }
+        let id = String(rest.dropFirst(11))
+        return id.isEmpty ? nil : id
+    }
+
+    private static func isUsablePlayerID(_ id: String) -> Bool {
+        let trimmed = id.trimmingCharacters(in: .whitespacesAndNewlines)
+        return !trimmed.isEmpty && trimmed != "GKPlayerIDUnknown"
     }
 
     /// Clé stable (slash CloudKit / Game Center).
@@ -784,11 +828,129 @@ final class BlomixDailyChallenge {
             try BlomixPublicCloudGate.shared.throwIfBlocked()
             let records = try await queryLiveScores(day: day)
             BlomixPublicCloudGate.shared.noteSuccess()
-            return records.compactMap { liveEntry(from: $0, day: day) }
+            let visible = await repairingOwnLiveRecords(day: day, records: records)
+            return visible.compactMap { liveEntry(from: $0, day: day) }
         } catch {
             BlomixPublicCloudGate.shared.noteError(error)
             print("[Daily:\(kind.rawValue)] live fetch \(day) : \(error.localizedDescription)")
             return []
+        }
+    }
+
+    /// Retire les records live créés par cet iCloud.
+    /// Partie encore ouverte : on garde celui du `gamePlayerID` courant.
+    /// Partie finie : on les retire tous, y compris celui de l’identifiant courant.
+    private func repairingOwnLiveRecords(day: String, records: [CKRecord]) async -> [CKRecord] {
+        let userID = await cloudUserRecordID()
+        let keepID = stableLivePublishIdentity()?.playerID
+        let hasRun = loadRun()?.utcDay == day
+        var kept: [CKRecord] = []
+        var ownKept: CKRecord?
+        for record in records {
+            if Self.isUnstableLivePlayerID(livePlayerID(of: record)) {
+                _ = await deleteFetchedLiveRecord(record)
+                continue
+            }
+            guard let userID else {
+                kept.append(record)
+                continue
+            }
+            guard await isOwnCloudRecord(record, userRecordName: userID.recordName) else {
+                kept.append(record)
+                continue
+            }
+            let id = livePlayerID(of: record)
+            if hasRun, let keepID, Self.samePlayer(id, keepID) {
+                kept.append(record)
+                ownKept = record
+                continue
+            }
+            _ = await deleteFetchedLiveRecord(record)
+        }
+        if hasRun, let run = loadRun(), run.utcDay == day {
+            let storedName = (ownKept?["displayName"] as? String)?
+                .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            let realName = stableLivePublishIdentity()?.displayName ?? ""
+            if !realName.isEmpty, ownKept == nil || storedName != realName {
+                _ = await writeLiveScore(day: day, score: max(0, run.game.score))
+            }
+        }
+        return kept
+    }
+
+    /// `true` si ce record public a été créé par l’iCloud courant.
+    /// On compare le nom : l’égalité de `CKRecord.ID` échoue, la zone n’a pas le même propriétaire.
+    private func isOwnCloudRecord(_ record: CKRecord, userRecordName: String) async -> Bool {
+        if let creator = record.creatorUserRecordID?.recordName, !creator.isEmpty {
+            return Self.isSameCloudUser(creatorRecordName: creator, userRecordName: userRecordName)
+        }
+        guard let full = try? await publicDB.record(for: record.recordID) else { return false }
+        return Self.isSameCloudUser(
+            creatorRecordName: full.creatorUserRecordID?.recordName,
+            userRecordName: userRecordName
+        )
+    }
+
+    private func deleteFetchedLiveRecord(_ record: CKRecord) async -> Bool {
+        do {
+            try BlomixPublicCloudGate.shared.throwIfBlocked()
+            try await publicDB.deleteRecord(withID: record.recordID)
+            BlomixPublicCloudGate.shared.noteSuccess()
+            return true
+        } catch {
+            let code = (error as? CKError)?.code
+            if code == .unknownItem { return true }
+            // Record d’un autre iCloud : la suppression est refusée, la ligne reste masquée.
+            if code == .permissionFailure || code == .serverRejectedRequest { return false }
+            BlomixPublicCloudGate.shared.noteError(error)
+            print("[Daily:\(kind.rawValue)] live delete \(record.recordID.recordName) : \(error.localizedDescription)")
+            return false
+        }
+    }
+
+    /// Au game over : plus aucun record live de cet iCloud pour ce jour, quel que soit l’identifiant.
+    private func deleteEveryOwnLiveRecord(day: String) async -> Bool {
+        if BlomixPublicCloudGate.shared.isBlocked { return false }
+        guard let userID = await cloudUserRecordID() else { return false }
+        let records: [CKRecord]
+        do {
+            try BlomixPublicCloudGate.shared.throwIfBlocked()
+            records = try await queryLiveScores(day: day)
+            BlomixPublicCloudGate.shared.noteSuccess()
+        } catch {
+            BlomixPublicCloudGate.shared.noteError(error)
+            print("[Daily:\(kind.rawValue)] live delete query \(day) : \(error.localizedDescription)")
+            return false
+        }
+        var failed = false
+        for record in records {
+            if Self.isUnstableLivePlayerID(livePlayerID(of: record)) {
+                if await deleteFetchedLiveRecord(record) == false {
+                    let creator = record.creatorUserRecordID?.recordName
+                    if Self.isSameCloudUser(creatorRecordName: creator, userRecordName: userID.recordName) {
+                        failed = true
+                    }
+                }
+                continue
+            }
+            guard await isOwnCloudRecord(record, userRecordName: userID.recordName) else { continue }
+            if await deleteFetchedLiveRecord(record) == false {
+                failed = true
+            }
+        }
+        return !failed
+    }
+
+    private func cloudUserRecordID() async -> CKRecord.ID? {
+        if let cachedCloudUserRecordID { return cachedCloudUserRecordID }
+        do {
+            try BlomixPublicCloudGate.shared.throwIfBlocked()
+            let id = try await ckContainer.userRecordID()
+            cachedCloudUserRecordID = id
+            return id
+        } catch {
+            BlomixPublicCloudGate.shared.noteError(error)
+            return nil
         }
     }
 
@@ -1091,10 +1253,32 @@ final class BlomixDailyChallenge {
         }
     }
 
-    /// Écrit le record du joueur. Ne baisse pas un score déjà publié. `true` si le record est à jour.
+    /// Identifiants Game Center du joueur local, une fois qu’ils survivent au prochain lancement.
+    /// `gamePlayerID` et `teamPlayerID` désignent la même personne.
+    func localLiveIdentityIDs() -> [String] {
+        let local = GKLocalPlayer.local
+        guard local.isAuthenticated, local.scopedIDsArePersistent() else { return [] }
+        return [local.gamePlayerID, local.teamPlayerID].filter { Self.isUsablePlayerID($0) }
+    }
+
+    /// Pas d’écriture tant que l’identifiant est provisoire ou que le nom n’est pas là.
+    /// Sinon le record part sous un autre ID, avec « Joueur inconnu », et le game over ne le retrouve pas.
+    private func stableLivePublishIdentity() -> (playerID: String, displayName: String)? {
+        let local = GKLocalPlayer.local
+        guard local.isAuthenticated, local.scopedIDsArePersistent() else { return nil }
+        let playerID = local.gamePlayerID
+        guard Self.isUsablePlayerID(playerID) else { return nil }
+        let name = local.displayName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty else { return nil }
+        return (playerID, name)
+    }
+
+    /// Écrit le record du joueur. Ne baisse pas un score déjà publié. Met le nom à jour.
+    /// `true` si le record est à jour.
     private func writeLiveScore(day: String, score: Int) async -> Bool {
-        let playerID = GKLocalPlayer.local.gamePlayerID
-        guard !playerID.isEmpty, playerID != "GKPlayerIDUnknown", !day.isEmpty else { return false }
+        guard let identity = stableLivePublishIdentity(), !day.isEmpty else { return false }
+        let playerID = identity.playerID
+        let name = identity.displayName
         if BlomixPublicCloudGate.shared.isBlocked { return false }
         let recID = CKRecord.ID(recordName: liveRecordName(day: day, gamePlayerID: playerID))
         for attempt in 0..<2 {
@@ -1103,15 +1287,18 @@ final class BlomixDailyChallenge {
                 let record: CKRecord
                 if let existing = try? await publicDB.record(for: recID) {
                     let previous = (existing["score"] as? Int) ?? Int(existing["score"] as? Int64 ?? 0)
-                    if score <= previous { return true }
+                    let storedName = (existing["displayName"] as? String)?
+                        .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                    if score <= previous, storedName == name { return true }
                     record = existing
+                    record["score"] = max(score, previous) as CKRecordValue
                 } else {
                     record = CKRecord(recordType: Self.liveRecordType, recordID: recID)
+                    record["score"] = score as CKRecordValue
                 }
                 record["kind"] = kind.rawValue as CKRecordValue
                 record["day"] = day as CKRecordValue
-                record["score"] = score as CKRecordValue
-                record["displayName"] = displayName() as CKRecordValue
+                record["displayName"] = name as CKRecordValue
                 record["gamePlayerID"] = playerID as CKRecordValue
                 record["updatedAt"] = Date() as CKRecordValue
                 _ = try await publicDB.save(record)
@@ -1129,8 +1316,10 @@ final class BlomixDailyChallenge {
     }
 
     private func deleteLiveScore(day: String) async {
-        let removed = await removeLiveRecord(day: day)
-        guard removed else { return }
+        let swept = await deleteEveryOwnLiveRecord(day: day)
+        let named = await removeLiveRecord(day: day)
+        // Un échec laisse le drapeau : le prochain passage (lancement, hub) réessaie.
+        guard swept && named else { return }
         if UserDefaults.standard.string(forKey: livePublishedDayKey) == day {
             UserDefaults.standard.removeObject(forKey: livePublishedDayKey)
         }
@@ -1157,10 +1346,29 @@ final class BlomixDailyChallenge {
     private func liveEntry(from record: CKRecord, day: String) -> BlomixDailyScoreEntry? {
         guard (record["kind"] as? String) == kind.rawValue else { return nil }
         guard (record["day"] as? String) == day else { return nil }
-        var row = entry(from: record)
-        guard !row.gamePlayerID.isEmpty else { return nil }
-        row.isProvisional = true
-        return row
+        let base = entry(from: record)
+        let id = livePlayerID(of: record)
+        guard !id.isEmpty else { return nil }
+        return BlomixDailyScoreEntry(
+            gamePlayerID: id,
+            displayName: base.displayName,
+            score: base.score,
+            isProvisional: true
+        )
+    }
+
+    /// Champ `gamePlayerID`, sinon la fin du `recordName` live. Jamais le nom complet du record.
+    private func livePlayerID(of record: CKRecord) -> String {
+        let stored = (record["gamePlayerID"] as? String)?
+            .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        if Self.isUsablePlayerID(stored) { return stored }
+        if let parsed = Self.playerID(
+            fromLiveRecordName: record.recordID.recordName,
+            kind: kind.rawValue
+        ) {
+            return parsed
+        }
+        return ""
     }
 
     private func displayName() -> String {

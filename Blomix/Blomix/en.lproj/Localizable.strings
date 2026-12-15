@@ -408,6 +408,7 @@
 "whatsnew.scores_focus" = "The list opens on your score.";
 "whatsnew.daily_live" = "Other players' unfinished Challenge games appear in the day’s ranking, in gray, marked In progress.";
 "whatsnew.scores_cards" = "On Scores, places are large cards you swipe through. World opens first, and your rank shows on the card.";
+"whatsnew.live_once" = "In a Challenge, an in-progress score no longer shows twice, once as Unknown player.";
 "whatsnew.dont_show" = "Don’t show again";
 
 /* Appearance */

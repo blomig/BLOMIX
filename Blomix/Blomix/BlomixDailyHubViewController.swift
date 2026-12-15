@@ -290,12 +290,14 @@ final class BlomixDailyHubViewController: UIViewController, UITableViewDataSourc
                 self?.spinner.isHidden = true
             }
             let provisional = self.challenge.inProgressScoreEntry(forDay: day)
+            let identity = self.challenge.localLiveIdentityIDs()
             switch today {
             case .loaded(let rows):
                 let shown = BlomixDailyChallenge.mergingLiveScores(
                     finished: rows,
                     remoteLive: liveRows,
-                    local: provisional
+                    local: provisional,
+                    localPlayerIDs: identity
                 )
                 self.finishedEntries = rows
                 self.entries = shown
@@ -307,7 +309,8 @@ final class BlomixDailyHubViewController: UIViewController, UITableViewDataSourc
                 let shown = BlomixDailyChallenge.mergingLiveScores(
                     finished: [],
                     remoteLive: liveRows,
-                    local: provisional
+                    local: provisional,
+                    localPlayerIDs: identity
                 )
                 self.entries = shown
                 self.statusLabel.text = shown.isEmpty

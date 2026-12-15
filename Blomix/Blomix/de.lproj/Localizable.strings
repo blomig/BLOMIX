@@ -408,6 +408,7 @@
 "whatsnew.scores_focus" = "Die Liste öffnet sich auf deinen Score.";
 "whatsnew.daily_live" = "Laufende Challenge-Partien anderer Spieler erscheinen in der Tagesliste, grau, mit „Läuft noch“.";
 "whatsnew.scores_cards" = "In den Scores sind die Orte große Karten zum Blättern. Die Welt öffnet sich zuerst, und dein Rang steht auf der Karte.";
+"whatsnew.live_once" = "In einer Challenge erscheint ein laufender Punktestand nicht mehr zweimal, einmal als Unbekannter Spieler.";
 "whatsnew.dont_show" = "Nicht mehr anzeigen";
 
 /* Erscheinungsbild */

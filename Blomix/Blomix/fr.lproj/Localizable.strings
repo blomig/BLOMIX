@@ -408,6 +408,7 @@
 "whatsnew.scores_focus" = "La liste s’ouvre sur ton score.";
 "whatsnew.daily_live" = "Les parties de Défi encore en cours des autres joueurs apparaissent dans le classement du jour, en gris, avec « En cours ».";
 "whatsnew.scores_cards" = "Dans Scores, les lieux sont de grandes cartes à feuilleter, Monde en premier. Ton rang apparaît sur la carte.";
+"whatsnew.live_once" = "Dans le Défi, un score en cours n’apparaît plus deux fois, dont une sous « Joueur inconnu ».";
 "whatsnew.dont_show" = "Ne plus montrer";
 
 /* Apparence */

@@ -193,6 +193,10 @@
 "neon.unlocked_message" = "You can turn it on now.";
 "neon.activate" = "Turn on";
 "neon.not_now" = "Not now";
+"neon.alea_offer_title" = "Alea colors";
+"neon.alea_offer_message" = "Alea is easier to tell apart in Neon. When you leave Neon, the game returns to %@.";
+"neon.alea_offer_accept" = "Switch to Alea";
+"neon.alea_offer_keep" = "Keep mine";
 "neon.record_word" = "RECORD";
 "settings.section_font" = "Font";
 "settings.section_colors" = "Colors";
@@ -264,7 +268,8 @@
 "pvp.invite_accept" = "Accept";
 "pvp.invite_decline" = "Decline";
 
-"update.banner_available" = "Version %@ available — Update ↗";
+"update.banner_available" = "Version %@ available";
+"update.banner_action" = "Update";
 
 "pvp.leaderboard_invite_not_recent_player" = "Game Center only allows challenges between players who have recently played together. Use PvP auto-match to meet this player.";
 
@@ -417,6 +422,13 @@
 "whatsnew.daily_live" = "Other players' unfinished Challenge games appear in the day’s ranking, in gray, marked In progress.";
 "whatsnew.scores_cards" = "On Scores, places are large cards you swipe through. World opens first, and your rank shows on the card.";
 "whatsnew.live_once" = "In a Challenge, an in-progress score no longer shows twice, once as Unknown player.";
+"whatsnew.neon_look" = "Neon Arcade: a dark look, unlocked at 1,000,000 points. Blox are tinted glass tubes with a neon edge.";
+"whatsnew.neon_voice" = "In Neon, lightning follows the Blox, and the game has its own sounds. A waiting Magix grows louder until you throw it.";
+"whatsnew.neon_rest" = "Classic, Ink, and Dark stay the same.";
+"whatsnew.salon_super" = "Trophy lounge: a Super category, with Score and Energy. In Wild, Damnation.";
+"whatsnew.scores_super" = "Scores: under Normal, Super joins Arcade, Five, and Zen.";
+"whatsnew.neon_alea" = "Neon Arcade offers Alea colors, easier to tell apart. Leaving Neon brings the previous colors back.";
+"whatsnew.update_banner" = "The update banner matches the buttons.";
 "whatsnew.dont_show" = "Don’t show again";
 
 /* Appearance */
@@ -470,9 +482,9 @@
 "credits.section.code.title" = "Code";
 "credits.section.code.body" = "Grok.com & Cursor.com\nA big up to Max for his help!";
 "credits.section.fonts.title" = "Fonts";
-"credits.section.fonts.body" = "Google Fonts\nEduardo Tunni — Changa One\nVernon Adams, Cyreal, Jacques Le Bailly — Nunito\nCrystal Kluge, Font Diner — Chelsea Market\nKevin Burke — Pangolin";
+"credits.section.fonts.body" = "Google Fonts\nEduardo Tunni — Changa One\nVernon Adams, Cyreal, Jacques Le Bailly — Nunito\nCrystal Kluge, Font Diner — Chelsea Market\nKevin Burke — Pangolin\nThe Tilt Project — Tilt Neon\nMatt McInerney — Orbitron";
 "credits.section.sounds.title" = "Sounds";
-"credits.section.sounds.body" = "Freesound.org, vocalremover.org/pitch, pitchchanger.io\nThanks to: HelloIJustWantSomeSounds, Cat-Fox_alex, NoiseCollector, rhodesmas, Anomaex, HenryRichard, Moutain_Man, Rvgerxini, Squirrel_404, collwyn, ConManVD, cherrysylv, Navadaux, Repeal";
+"credits.section.sounds.body" = "Freesound.org, vocalremover.org/pitch, pitchchanger.io\nThanks to: HelloIJustWantSomeSounds, Cat-Fox_alex, NoiseCollector, rhodesmas, Anomaex, HenryRichard, Moutain_Man, Rvgerxini, Squirrel_404, collwyn, ConManVD, cherrysylv, Navadaux, Repeal, danielpodlovics, GabrielAraujo, Unknown_Audio";
 "credits.section.music.title" = "Music";
 "credits.section.music.body" = "\"Puzzle Game 2\" by Eric Matyas — Soundimage.org";
 "credits.section.palette.title" = "Colour palette";
@@ -578,6 +590,7 @@
 "trophy.wall.duel" = "Duel";
 "trophy.wall.folie" = "Wild";
 "trophy.wall.zen" = "Zen";
+"trophy.wall.super" = "Super";
 "trophy.secret.caption" = "???";
 "trophy.secret.title" = "Secret feat";
 "trophy.secret.hint" = "Keep playing. You'll find it.";
@@ -637,9 +650,12 @@
 "trophy.title.justesse" = "Accuracy";
 "trophy.title.zen_score" = "Score";
 "trophy.title.zen_pb" = "Record";
+"trophy.title.super_score" = "Score";
+"trophy.title.super_energy" = "Energy";
 "trophy.title.bomb_stock" = "Armory";
 "trophy.title.magix_combo" = "Magix combo";
 "trophy.title.color_clear" = "no color";
+"trophy.title.damnation" = "Damnation";
 "trophy.title.secret_high_low" = "High and low";
 "trophy.title.secret_no_chain" = "no chain";
 "trophy.title.secret_line_chain" = "chained line";
@@ -727,9 +743,12 @@
 "trophy.body.secret_share_pb" = "Share a GO with the record banner.";
 "trophy.body.zen_score" = "Best Zen score: 200, 2k, 10k.";
 "trophy.body.zen_pb" = "Open the Zen RECORD overlay.";
+"trophy.body.super_score" = "Best Super score: 200, 2k, 10k.";
+"trophy.body.super_energy" = "Bombs gained from a BOMBX in Super Challenge: 1, 3, 5.";
 "trophy.body.bomb_stock" = "Bomb stock: 6, 8, 10.";
 "trophy.body.magix_combo" = "Place two Magix in a row.";
 "trophy.body.color_clear" = "Clear a color without COLORX.";
+"trophy.body.damnation" = "Sum of the Brix digits on the board: 50, 80, 100.";
 "trophy.body.secret_high_low" = "An empty column and a full column.";
 "trophy.body.secret_no_chain" = "Lose without making a chain.";
 "trophy.body.secret_line_chain" = "The incoming line makes a chain.";
@@ -791,6 +810,8 @@
 "trophy.master.duel_streak" = "Destroyer";
 "trophy.master.zen_score" = "Supreme serenity";
 "trophy.master.zen_pb" = "Tough";
+"trophy.master.super_score" = "Beyond";
+"trophy.master.super_energy" = "Charged";
 "trophy.master.share_home" = "Promoter";
 "trophy.master.share_go" = "Broadcaster";
 "trophy.master.theme_light" = "Tester";
@@ -802,6 +823,7 @@
 "trophy.master.bomb_stock" = "Master of War";
 "trophy.master.magix_combo" = "Lucky";
 "trophy.master.color_clear" = "Colorist";
+"trophy.master.damnation" = "Damned";
 "trophy.master.secret_five_bombs" = "Gandhi";
 "trophy.master.secret_zero_bombs" = "Optimizer";
 "trophy.master.secret_timeout" = "Panic";

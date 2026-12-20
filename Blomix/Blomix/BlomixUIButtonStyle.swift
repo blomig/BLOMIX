@@ -120,6 +120,11 @@ enum BlomixUIDestinationButtonStyle {
         button.layer.shadowOpacity = 0
         button.layer.shadowRadius = 0
         button.layer.shadowPath = nil
+        if BlomixTypeRole.usesNeonFaces {
+            BlomixNeonTypography.applyButtonTitleHalo(to: button)
+        } else {
+            BlomixNeonTypography.clearButtonTitleHalo(on: button)
+        }
         if let blomix = button as? BlomixUIButton {
             blomix.installWellIfNeeded(cornerRadius: cr)
             blomix.refreshWellChrome()

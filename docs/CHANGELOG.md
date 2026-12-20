@@ -7,18 +7,69 @@ Versions alignées sur `MARKETING_VERSION` dans Xcode.
 
 ---
 
-## [10.0] — local, pas envoyé (branche `super`, `MARKETING_VERSION` reste 9.9, build 180)
+## [10.1] — prête pour la review (branche `super`, `MARKETING_VERSION` 10.1, build 182)
 
-Travail local pour tester Néon Arcade. La 9.9 (build 180) reste en review. Rien n’a été poussé vers App Store Connect, et les numéros de version Xcode n’ont pas bougé.
+iPhone et Watch sont en 10.1, build 182. La 10.0 (build 181) reste en vente. Le popup est la campagne `10.1`. Les notes App Store (6 langues) disent l’écart depuis la 10.0. La pastille 11 pt reste dans ce changelog et hors des notes joueur.
 
 ### Ajouté
 
-- **Néon Arcade** : quatrième apparence, sombre, débloquée à 1 000 000 points cumulés. Encre, Sombre et Clair ne changent pas de rendu. Détail : `docs/DA_NEON_ARCADE.md`.
+- **Salon, mur Super** : juste avant Folie. Score, mêmes seuils que Zen (200, 2 000, 10 000), sur le meilleur score Super déjà en local. Énergie : bombes gagnées par un BOMBX en Défi Super (1, 3, 5), en cumulé.
+- **Salon, Folie** : Damnation. Somme des chiffres des Brix encore sur la grille (50, 80, 100). Le pic est lu avant les dégâts de chaîne, donc un SAINTX recopié par un TwistX compte. Pas de réalisation Game Center.
+
+### Changé
+
+- **Écran Scores** : sous Normal, quatre onglets : Arcade, Five, Zen, Super. Super lit le classement déjà en vente `SuperMode` (meilleur score du Défi Super), avec les mêmes zones et les mêmes périodes que les autres records. Défi → Super garde le podium et ce record.
+- **Néon, couleurs** : choisir Néon propose Alea si le skin n’est pas déjà Alea. Accepter retient l’ancien skin (`BlomixNeonSkinRestoreId`) et le remet en quittant Néon. Un autre skin choisi pendant Néon annule ce retour. Le bouton ↺ ne retire pas de couleurs tout seul et n’annule pas le retour.
+- **Salon, pastille** : le point qui signale un trophée non vu passe de 9 à 11 pt. La place et la couleur ne changent pas.
+- **Bannière de mise à jour** : même puits et même capsule que les boutons de l’accueil, dans les quatre styles. Le bouton dit « Mettre à jour » (police des titres). La version est la légende en dessous. Fermer est un disque avec une croix. La bande plate et son souffle disparaissent.
+- **Nouveautés 10.1** : la popup (campagne `10.1`) et les notes App Store (6 langues) disent l’écart depuis la 10.0 : catégorie Super au Salon (Score, Énergie) et Damnation dans Folie ; onglet Super sous Normal ; couleurs Alea proposées en Néon, rendues en quittant Néon ; bannière de mise à jour au style des boutons. Les puces 10.0 restent dans les langues et ne s’affichent plus.
+
+## [10.0] — en vente (branche `super`, `MARKETING_VERSION` 10.0, build 181, envoyé le 18/12/2026)
+
+iPhone et Watch sont en 10.0, build 181, en vente au 20 décembre 2026. La review `e42ecab2-4b65-4f70-b7eb-291014c62dfa` a été envoyée le 18 décembre 2026 (`submittedDate` 2026-12-18T07:34:12.383Z), publication automatique à l’approbation (`AFTER_APPROVAL`). La fiche est `a0e1b7b2-ad49-4950-b897-fc593de83865`, le build `b19cc378-3419-44d8-87c4-ea1bdb1835cc`. Cette soumission ne contient que la version : aucun classement nouveau. Le popup est la campagne `10.0`. Les notes App Store (6 langues) disent l’écart depuis la 9.9 : Néon Arcade.
+
+### Ajouté
+
+- **Néon Arcade** : quatrième apparence, sombre, débloquée à 1 000 000 points cumulés. Encre, Sombre et Clair ne changent pas de rendu. Détail : `docs/DA_NEON_ARCADE.md`. Les planches `docs/design/neon-arcade/` donnent les tubes et les effets. La grille de jeu reste plate. La perspective est le fond.
+- **Néon, blox** : ils remplissent la case. L’intérieur est un verre sombre transparent, le néon n’est que le bord. Les barres de côté et les diagonales ne sont pas dessinées. Classique et Encre gardent les leurs.
+- **Néon, file et bombe** : la pièce à tirer, les prochains blox et la bombe (stock, pièce armée, pose) utilisent le même verre. La bombe est un disque à anneau rouge. Classique et Encre gardent le dégradé.
 - **Compteur** : `blomix_total_points`, semé une fois depuis la somme Arcade `BlomixAvgTotalScore`. Les sommes Zen, Five, Super, Défi Five, Défi Super et Duel d’avant ce binaire ne sont pas reconstruites (le jeu n’en gardait que le record).
 
-## [9.9] — en review (branche `super`, `MARKETING_VERSION` 9.9, build 180, envoyé le 15/12/2026)
+### Modifié
 
-iPhone et Watch compagnon sont en 9.9, build 180, en review. La review `5ec17ff7-61f8-409d-a88d-e76c5e0d0723` a été envoyée le 15 décembre 2026 (`submittedDate` 2026-12-15T14:22:18Z), publication automatique à l’approbation (`AFTER_APPROVAL`). La fiche est `d2201b1f-4181-4d48-8aaa-e28f99b1faa8`, le build `dc62f326-6e56-4d41-aeb5-83b122b3b29a`. Cette soumission ne contient que la version : aucun classement nouveau. Le popup est la campagne `9.9`. Les notes App Store disent l’écart depuis la 9.8. La 9.8 (build 177) reste la version en vente.
+- **Néon, blox** : le tour est plus épais (environ 4,6 pt sur une case de 40) et le halo néon rentre dans le verre. Le centre reste sombre. La bombe, les lettres et les boutons ne changent pas.
+- **Néon, verre** : le centre du tube prend la teinte du blox. Il reste sombre au milieu (luminosité ~0,18) et monte vers le bord intérieur du trait (~0,42), sous le néon. Le trait, la bombe, les lettres et les boutons ne changent pas. Classique et Encre gardent l’aplat.
+- **Néon, polices** : Tilt Neon pour les titres, Orbitron pour les chiffres (case de la largeur du 0) et pour le texte courant, sans halo. Halo seulement sur Tilt Neon, plus petit si Réduire les animations. Classique et Encre gardent Changa One, Chelsea Market, Nunito et Pangolin.
+- **Néon, score** : le gros score passe de 52 à 44 pt. Quatre chiffres et leur halo tiennent entre LIGNE et TEMPS. Le centre ne bouge pas. Classique et Encre restent à 52.
+- **Néon, paillettes** : traînée, impact, vol vers le score, orbites, gerbes, accueil et voile sont de courts arcs électriques (halo du skin, âme blanche). Les comptes et les durées ne changent pas. Classique, Encre et la Watch gardent leurs points. Les étoiles de présence d’un Brix restent des étoiles. Le fondu agit sur l’alpha du halo et de l’âme : le mode additif ignorait l’alpha du parent et la trace restait dans la grille. Un arc encore présent après 6 s est retiré. Le trait de chaîne, le flash et la couronne partent au redessin de la grille.
+- **Néon, décharge** : les arcs de la chaîne et de la bombe rampent sur le contour du blox. Ils ne jaillissent plus. Le trait, le flash, l’anneau, l’haptique et les durées restent. Classique et Encre ne changent pas.
+- **Néon, surfaces** : accueil, pose, orbites, gerbes, traînée, paliers et voile record font ramper les arcs sur le contour (boutons, pastilles, lettres, blox, chiffres). Le vol vers le score garde ses grains et ses durées. Les écrans UIKit gardent des arcs montants, moitié moins, plus faibles. Classique, Sombre et Encre ne changent pas.
+- **Néon, volume** : Magix et bombe gardent un arc sur le bord et ajoutent un ou deux méridiens qui traversent le disque. Le trait de chaîne est trois brins irréguliers sur le même trajet. Un groupe de 2, 3 ou 4 blox s’allume à la pose, au compactage ou à la ligne. Une chaîne de 5 garde la décharge.
+- **Néon, teinte** : les arcs posés sur un blox (début de chaîne, couronne, impact, voisins d’une bombe) et le trait de chaîne prennent la couleur de ce blox. La forme et la vitesse ne changent pas.
+- **Néon, sillage** : un blox, un Brix ou un Magix en vol laisse trois arcs fins de sa couleur sur une ou deux cases derrière lui. Ils s’éteignent avec l’avance. La durée du vol, les arcs sur la pièce et la bombe ne changent pas.
+- **Néon, sillage et score** : les trois arcs derrière une pièce en vol sont plus longs et plus lisibles. À la disparition d’une chaîne ou d’un Brix, une mini-explosion disperse des arcs vivants de la couleur du blox, qui filent vers le score en laissant un sillage. La durée du vol et le roulement ne changent pas.
+- **Néon, brins** : les arcs derrière une pièce qui monte gardent longueur, épaisseur et couleur. Chacun a une dizaine de courts segments. L’axe est vertical : le bout est aligné sous le départ, et seules les cassures partent sur le côté.
+- **Néon, axe score** : pendant l’éclat radial, chaque arc qui part vers le score tourne pour aligner son axe sur la droite qui le mène au score. La traînée reste derrière la tête. La durée du vol et le roulement ne changent pas.
+- **Néon, score** : le gros score n’alterne plus cyan, jaune et rouge. Tous les chiffres sont le tube cyan à cœur blanc. À l’arrivée des arcs ils prennent leur couleur le temps de l’arc, puis reviennent au cyan. Ces arcs rampent sur le contour de certains chiffres.
+- **Néon, ligne** : l’aperçu en demi-case montre le haut du tube. Le masque gardait le milieu du sprite, et seuls les flancs se voyaient. La montée part de ce nouveau centre. Classique et Encre ne bougent pas.
+- **Néon, sons** : une partie Néon joue la banque flipper `neon_*.wav` (`Sounds/`). Classique et Encre gardent les fichiers d’origine. Les curseurs de volume restent ceux des noms Classiques. La musique et les effets Magix procéduraux ne changent pas. La Watch n’embarque pas ces fichiers.
+- **Néon, écrans** : Scores, Réglages et les autres fonds UIKit ne laissent plus passer d’éclairs. Le papier reste plat. Classique garde ses carrés, Encre ses confettis. Le voile de record garde ses arcs montants.
+- **Néon, décor** : les rayons se rejoignent au même point, avec le même angle entre chacun sur tout le tour. Les bandes descendent sous ce point et montent au-dessus, en 16 s. La bande pâle ne change pas.
+- **Néon, cadres** : plus d’arc autour du titre de place (jour ou mondial) ni autour du titre de stage. Les arcs qui suivent les glyphes restent. Le slam garde le tremblement et l’haptique. Classique et Encre gardent le burst de points.
+- **Néon, frétillement** : une chaîne, un groupe de 2 à 4, une pose, et chaque arc de l’accueil (boutons, pastilles, icônes, lettres) jouent `neon_frizzle.wav`. Le fichier est nivelé à 0,80 (la coupe à 0,075 s ne gardait qu’une queue à 0,24). Le lecteur de la banque restait muet : le clip passe par le moteur des Magix, au douzième du volume maître, sans curseur. Le voile record reste sans ce son. Classique, Encre et la Watch ne l’embarquent pas. Crédit : danielpodlovics (Freesound 530356, CC0).
+- **Néon, titres d’écran** : Salon, Scores, Réglages et la même famille sont un aplat du dégradé, sans la lèvre noire qui mangeait les tubes Tilt Neon. Le halo magenta des autres titres est là. Les contreformes restent. Le mot de l’accueil reste un tube. Classique et Encre ne changent pas.
+- **Néon, arrivée d’un Magix** : la pose joue `neon_magix.wav`, Powerup/success (GabrielAraujo, Freesound 242501, CC0, 0,90 s, crête ramenée de 0,27 à 0,72). Un Magix posé juste après un autre joue le même clip. Classique et Encre gardent les accords de Repeal. Les ticks d’effet ne changent pas. La Watch ne l’embarque pas.
+- **Néon, Magix dans la file** : `neon_magix_queue.wav` boucle tant qu’un Magix attend (8 s, 2:22–2:30 de Deep Territory Exploration, Unknown_Audio, Freesound 841915, CC BY 4.0, crête 0,80). 0,10 du volume maître en 3ᵉ position, 0,25 en 2ᵉ, 0,50 sur la pièce visée. Le lancer éteint la nappe, ou la baisse s’il en reste un. Pas de curseur. L’arrivée dans la grille reste `neon_magix.wav`. Classique, Encre, l’accueil et la Watch ne la jouent pas.
+- **Néon, aperçu de ligne** : `neon_line_preview.wav` (la bande en bas) est deux octaves plus bas, durée gardée (~0,62 s), crête ~0,72. L’arrivée (`neon_line.wav`) reste l’esquisse. Classique et Encre gardent `line.mp3`.
+- **Néon, clic de bouton** : `neon_button.wav`, caoutchouc sourd de 0,22 s qui rebondit, le curseur de `connect_E` est doublé, et le fichier culmine à 0,80 (l’esquisse reste à 0,58). Au réglage par défaut, le volume atteint le plafond. Ce clic ne remplace pas le groupe de 2. Classique et Encre ne changent pas. La Watch ne l’embarque pas.
+- **Néon, groupes et chaînes** : les chimes 24 à 29 remplacent les groupes de 2, 3, 4 et les chaînes de 5, 6–8 et 9. La pose reste `neon_place`. Classique, Encre et la Watch ne changent pas.
+- **Néon, disparition d’un Brix** : le cling `14` ne joue plus. Néon reprend `prix.wav`, le même fichier que Classique et Encre. Le curseur reste « Disparition Brix ».
+- **Néon, pire coup** : la mini-grille, la ligne entrante et les trois blocs de la file reprennent les tubes, les cases vides sombres et les disques Magix de la partie. L’aperçu de ligne montre le haut du tube. Le voile et les textes restent ceux du sombre. Classique et Encre ne changent pas.
+- **Nouveautés 10.0** : la popup (campagne `10.0`) et les notes App Store (6 langues) disent l’écart depuis la 9.9 : Néon Arcade, tubes de verre teinté, éclairs et sons, Magix en attente de plus en plus audible. Classique, Encre et Sombre ne changent pas. Les puces 9.9 restent dans les langues et ne s’affichent plus.
+
+## [9.9] — en vente (branche `super`, `MARKETING_VERSION` 9.9, build 180, envoyé le 15/12/2026)
+
+iPhone et Watch compagnon sont en 9.9, build 180, en vente au 18 décembre 2026. La review `5ec17ff7-61f8-409d-a88d-e76c5e0d0723` a été envoyée le 15 décembre 2026 (`submittedDate` 2026-12-15T14:22:18Z), publication automatique à l’approbation (`AFTER_APPROVAL`). La fiche est `d2201b1f-4181-4d48-8aaa-e28f99b1faa8`, le build `dc62f326-6e56-4d41-aeb5-83b122b3b29a`. Cette soumission ne contient que la version : aucun classement nouveau. Le popup est la campagne `9.9`. Les notes App Store disent l’écart depuis la 9.8.
 
 ### Corrigé
 

@@ -190,6 +190,10 @@
 "neon.unlocked_message" = "Puoi attivarlo adesso.";
 "neon.activate" = "Attiva";
 "neon.not_now" = "Non ora";
+"neon.alea_offer_title" = "Colori Alea";
+"neon.alea_offer_message" = "Alea si distingue meglio in Neon. Uscendo da Neon, il gioco torna a %@.";
+"neon.alea_offer_accept" = "Passa ad Alea";
+"neon.alea_offer_keep" = "Tieni i miei";
 "neon.record_word" = "RECORD";
 "settings.section_font" = "Font";
 "settings.section_colors" = "Colori";
@@ -261,7 +265,8 @@
 "pvp.invite_accept" = "Accetta";
 "pvp.invite_decline" = "Rifiuta";
 
-"update.banner_available" = "Versione %@ disponibile — Aggiorna ↗";
+"update.banner_available" = "Versione %@ disponibile";
+"update.banner_action" = "Aggiorna";
 
 "pvp.leaderboard_invite_not_recent_player" = "Game Center consente sfide solo tra giocatori che hanno giocato insieme di recente. Usa PvP automatico per incontrare questo giocatore.";
 
@@ -404,6 +409,13 @@
 "whatsnew.daily_live" = "Le partite di Sfida ancora in corso degli altri compaiono nella classifica del giorno, in grigio, con «In corso».";
 "whatsnew.scores_cards" = "In Score, i luoghi sono carte grandi da sfogliare. Mondo si apre per primo, e il tuo posto compare sulla carta.";
 "whatsnew.live_once" = "In una Sfida, un punteggio in corso non compare più due volte, una come Giocatore sconosciuto.";
+"whatsnew.neon_look" = "Neon Arcade: un aspetto scuro, sbloccato a 1 000 000 punti. I Blox sono tubi di vetro colorato, con bordo neon.";
+"whatsnew.neon_voice" = "In Neon, i fulmini seguono i Blox e la partita ha i suoi suoni. Un Magix in attesa si fa sentire sempre di più, fino al lancio.";
+"whatsnew.neon_rest" = "Classico, Inchiostro e Scuro restano uguali.";
+"whatsnew.salon_super" = "Salone dei trofei: una categoria Super, con Punteggio ed Energia. In Follia, Dannazione.";
+"whatsnew.scores_super" = "Punteggi: sotto Normale, Super si aggiunge ad Arcade, Five e Zen.";
+"whatsnew.neon_alea" = "Neon Arcade propone i colori Alea, che si distinguono meglio. Uscendo da Neon, tornano i colori di prima.";
+"whatsnew.update_banner" = "L’avviso di aggiornamento ha lo stesso stile dei pulsanti.";
 "whatsnew.dont_show" = "Non mostrare più";
 
 /* Aspetto */
@@ -457,9 +469,9 @@
 "credits.section.code.title" = "Codice";
 "credits.section.code.body" = "Grok.com & Cursor.com\nUn grande grazie a Max per il suo aiuto.";
 "credits.section.fonts.title" = "Font";
-"credits.section.fonts.body" = "Google Fonts\nEduardo Tunni — Changa One\nVernon Adams, Cyreal, Jacques Le Bailly — Nunito\nCrystal Kluge, Font Diner — Chelsea Market\nKevin Burke — Pangolin";
+"credits.section.fonts.body" = "Google Fonts\nEduardo Tunni — Changa One\nVernon Adams, Cyreal, Jacques Le Bailly — Nunito\nCrystal Kluge, Font Diner — Chelsea Market\nKevin Burke — Pangolin\nThe Tilt Project — Tilt Neon\nMatt McInerney — Orbitron";
 "credits.section.sounds.title" = "Suoni";
-"credits.section.sounds.body" = "Freesound.org, vocalremover.org/pitch, pitchchanger.io\nGrazie a: HelloIJustWantSomeSounds, Cat-Fox_alex, NoiseCollector, rhodesmas, Anomaex, HenryRichard, Moutain_Man, Rvgerxini, Squirrel_404, collwyn, ConManVD, cherrysylv, Navadaux, Repeal";
+"credits.section.sounds.body" = "Freesound.org, vocalremover.org/pitch, pitchchanger.io\nGrazie a: HelloIJustWantSomeSounds, Cat-Fox_alex, NoiseCollector, rhodesmas, Anomaex, HenryRichard, Moutain_Man, Rvgerxini, Squirrel_404, collwyn, ConManVD, cherrysylv, Navadaux, Repeal, danielpodlovics, GabrielAraujo, Unknown_Audio";
 "credits.section.music.title" = "Musica";
 "credits.section.music.body" = "« Puzzle Game 2 » di Eric Matyas — Soundimage.org";
 "credits.section.palette.title" = "Palette colori";
@@ -565,6 +577,7 @@
 "trophy.wall.duel" = "Duello";
 "trophy.wall.folie" = "Follia";
 "trophy.wall.zen" = "Zen";
+"trophy.wall.super" = "Super";
 "trophy.secret.caption" = "???";
 "trophy.secret.title" = "Impresa segreta";
 "trophy.secret.hint" = "Continua a giocare. La troverai.";
@@ -624,9 +637,12 @@
 "trophy.title.justesse" = "Precisione";
 "trophy.title.zen_score" = "Punteggio";
 "trophy.title.zen_pb" = "Record";
+"trophy.title.super_score" = "Punteggio";
+"trophy.title.super_energy" = "Energia";
 "trophy.title.bomb_stock" = "Armeria";
 "trophy.title.magix_combo" = "Combo Magix";
 "trophy.title.color_clear" = "senza colore";
+"trophy.title.damnation" = "Dannazione";
 "trophy.title.secret_high_low" = "Alto e basso";
 "trophy.title.secret_no_chain" = "senza catena";
 "trophy.title.secret_line_chain" = "linea incatenata";
@@ -714,9 +730,12 @@
 "trophy.body.secret_share_pb" = "Condividi un GO con il banner record.";
 "trophy.body.zen_score" = "Miglior punteggio Zen: 200, 2k, 10k.";
 "trophy.body.zen_pb" = "Apri l’overlay RECORD in Zen.";
+"trophy.body.super_score" = "Miglior punteggio Super: 200, 2k, 10k.";
+"trophy.body.super_energy" = "Bombe guadagnate con un BOMBX nella Sfida Super: 1, 3, 5.";
 "trophy.body.bomb_stock" = "Scorte di bombe: 6, 8, 10.";
 "trophy.body.magix_combo" = "Piazza due Magix di seguito.";
 "trophy.body.color_clear" = "Elimina un colore senza COLORX.";
+"trophy.body.damnation" = "Somma delle cifre dei Brix sulla griglia: 50, 80, 100.";
 "trophy.body.secret_high_low" = "Una colonna vuota e una piena.";
 "trophy.body.secret_no_chain" = "Perdi senza aver fatto una catena.";
 "trophy.body.secret_line_chain" = "La linea crea una catena.";
@@ -778,6 +797,8 @@
 "trophy.master.duel_streak" = "Distruttore";
 "trophy.master.zen_score" = "Serenità suprema";
 "trophy.master.zen_pb" = "Tozzo";
+"trophy.master.super_score" = "Oltre";
+"trophy.master.super_energy" = "Carico";
 "trophy.master.share_home" = "Promotore";
 "trophy.master.share_go" = "Diffusore";
 "trophy.master.theme_light" = "Tester";
@@ -789,6 +810,7 @@
 "trophy.master.bomb_stock" = "Master of War";
 "trophy.master.magix_combo" = "Fortunato";
 "trophy.master.color_clear" = "Colorista";
+"trophy.master.damnation" = "Dannato";
 "trophy.master.secret_five_bombs" = "Gandhi";
 "trophy.master.secret_zero_bombs" = "Ottimizzatore";
 "trophy.master.secret_timeout" = "Panico";

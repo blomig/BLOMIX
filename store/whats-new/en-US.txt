@@ -1,1 +1,4 @@
-• In a Challenge, an in-progress score no longer shows twice, once as Unknown player.
+• Trophy lounge: a Super category, with Score and Energy. In Wild, Damnation.
+• Scores: under Normal, Super joins Arcade, Five, and Zen.
+• Neon Arcade offers Alea colors, easier to tell apart. Leaving Neon brings the previous colors back.
+• The update banner matches the buttons.

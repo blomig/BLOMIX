@@ -1,16 +1,16 @@
 # BLOMIX — Défi du jour (graine)
 
-> **Statut** : la source est **9.9 / 180** (correctif des scores en cours, popup campagne `9.9`, en review depuis le 15 décembre 2026, review `5ec17ff7-61f8-409d-a88d-e76c5e0d0723`, publication automatique). Le binaire en vente est **9.8 / 177** (envoyée le 13 décembre 2026, publication automatique, popup campagne `9.8`) tant que la 9.9 n’est pas approuvée. **9.7 / 176** était la version d’avant (popup campagne `9.7`). **9.6 / 175** l’était avant (envoyée le 10 décembre 2026, publication automatique). **9.5 / 174** est en vente.  
+> **Statut** : la source est **10.1 / 182** (popup campagne `10.1`). Le binaire en vente est **10.0 / 181** (Néon Arcade, popup campagne `10.0`, review `e42ecab2-4b65-4f70-b7eb-291014c62dfa`, envoyée le 18 décembre 2026, en vente au 20 décembre 2026). **9.9 / 180** (popup campagne `9.9`, envoyée le 15 décembre 2026, review `5ec17ff7-61f8-409d-a88d-e76c5e0d0723`, publication automatique). **9.8 / 177** était la version d’avant.  
 > **CloudKit** : `DailyScore`, `FiveDailyScore` et `SuperDailyScore` en **Production**. Parties sauvegardées : `DailyLiveScore` est en **Production** (déployé le 13 décembre 2026).  
 > **Game Center** : `dailywins_arc`, `dailywin_five`, `dailywin_super`, et `SuperMode` (record de run, en vente avec la 9.3).  
-> **Version de référence** : 9.9  
+> **Version de référence** : 10.1  
 > Voir aussi [MODE_PISTES.md](MODE_PISTES.md) § Graine du jour, [MAGIX.md](MAGIX.md), [RULES.md](RULES.md).
 
 Objectif : **tout le monde joue la même partie** ce jour-là (file, Magix, lignes). **Trois défis indépendants** : Arcade (ligne /10), Five (ligne /5, sans timer), Super (Zen, 0 bombe au départ). UX simple. Classement du **jour** à l’écran Game Over + un classement Game Center des **points podium** cumulés **par défi**.
 
 ### Défi Super (9.2)
 
-Même pipeline que les deux autres (`BlomixDailyKind.superDaily`, raw value `super`) : hub, save du jour, fantôme, podium +5/+3/+1 après minuit UTC + 2 h. La partie est un **Zen** (pas de timer, bombe 3×3, score ×1, ligne /10) avec `bombCount = 0` au départ. Les bombes gagnées en jeu restent. La file suit `blomix-super-v1` ; les effets Magix suivent `blomix-super-fx-v1`. Le score de la run **n’écrit pas** `ZenMode` ni `BlomixLocalZenHighScore`. Il va sur le classement `SuperMode` (`BlomixLocalSuperHighScore`, file `BlomixPendingSuperGCScore`). La pastille accueil **SUPER** et l’écran Scores (Défi → Super → Record) lisent ce classement. **S DÉFI** reste le podium (Défi → Super → Podium).
+Même pipeline que les deux autres (`BlomixDailyKind.superDaily`, raw value `super`) : hub, save du jour, fantôme, podium +5/+3/+1 après minuit UTC + 2 h. La partie est un **Zen** (pas de timer, bombe 3×3, score ×1, ligne /10) avec `bombCount = 0` au départ. Les bombes gagnées en jeu restent. La file suit `blomix-super-v1` ; les effets Magix suivent `blomix-super-fx-v1`. Le score de la run **n’écrit pas** `ZenMode` ni `BlomixLocalZenHighScore`. Il va sur le classement `SuperMode` (`BlomixLocalSuperHighScore`, file `BlomixPendingSuperGCScore`). La pastille accueil **SUPER** et l’écran Scores (Normal → Super, et Défi → Super → Record) lisent ce classement. **S DÉFI** reste le podium (Défi → Super → Podium).
 
 | | Défi Super |
 |---|---|

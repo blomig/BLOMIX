@@ -24,7 +24,7 @@ Rangée d’icônes accueil (aujourd’hui 5) : **6ᵉ** icône, SF Symbol `trop
 |---|---|
 | Place | Entre **Partager** et **Crédits** |
 | Caption | court (ex. **Pièce**) — titre d’écran = nom choisi |
-| Badge | Point orange du skin (blox **orange**), rayon 4,5 pt. **Accueil** : sur l’icône Salon tant qu’une cible allumée n’a pas été ouverte. **Salon** : le même point sur cette cible, jusqu’à l’ouverture de sa fiche. |
+| Badge | Point orange du skin (blox **orange**), rayon 5,5 pt. **Accueil** : sur l’icône Salon tant qu’une cible allumée n’a pas été ouverte. **Salon** : le même point sur cette cible, jusqu’à l’ouverture de sa fiche. |
 
 Si 6 icônes serrent le 40 mm : `iconStep` 56 → ~50, pas une 2ᵉ rangée.
 
@@ -291,6 +291,7 @@ On ne dédouble plus « chaîne 5 », « chaîne 8 », « chaîne 10 » en trois
 | **Défi** | Jour | Deux graines, podium, ghost |
 | **Duel** | ⚔️ | Humain, local, bots |
 | **Zen** | — | Score + record Zen |
+| **Super** | — | Score du Défi Super + bombes gagnées par un BOMBX |
 | **Folie** | Bombe | Style, partage, secrets |
 
 Hors v1 : toutes les skins, Watch.
@@ -414,7 +415,14 @@ Plus de pastilles séparées « 10 Arcade / 10 Five » : c’est `play_daily_*` 
 | `zen_score` | Score | Meilleur score Zen (200 → 2k → 10k) | Q |
 | `zen_pb` | Record | Overlay RECORD Zen | R |
 
-### Folie (11 visibles + 13 secrets)
+### Super (2) — 10.1, juste avant Folie
+
+| ID | Titre | Événement | C |
+|---|---|---|---|
+| `super_score` | Score | Meilleur score Défi Super (200 → 2k → 10k). Rétroactif sans toast depuis `BlomixLocalSuperHighScore` | Q |
+| `super_energy` | Énergie | Bombes gagnées par un BOMBX en Défi Super (1 → 3 → 5), cumul des parties | Q |
+
+### Folie (12 visibles + 13 secrets)
 
 **Visibles**
 
@@ -431,6 +439,7 @@ Plus de pastilles séparées « 10 Arcade / 10 Five » : c’est `play_daily_*` 
 | `bomb_stock` | Armurerie | Max de bombes en stock (6 → 8 → 10) | Q |
 | `magix_combo` | Combo Magix | Deux Magix d’affilée (1 → 5 → 50) | V |
 | `color_clear` | sans couleur | Une couleur disparaît sans COLORX | V |
+| `damnation` | Damnation | Pic de la somme des chiffres des Brix présents (50 → 80 → 100). Lu au début de `resolveChains`, avant les dégâts. Un SAINTX (max 63) recopié par un TwistX dépasse 63 | Q |
 
 **Secrets** (??? jusqu’au 1er, puis **Rare 1 / 3 / 10**)
 

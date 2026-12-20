@@ -121,6 +121,7 @@ enum BlomixLook {
             if !BlomixNeonUnlock.isUnlocked() {
                 BlomixVisualStyle.current = .old
                 BlomixAppearance.mode = .dark
+                BlomixNeonSkinOffer.restoreIfLeavingNeon()
                 return
             }
             if BlomixAppearance.mode != .dark {
@@ -133,6 +134,7 @@ enum BlomixLook {
     }
 
     static func apply(_ look: BlomixLook) {
+        let leavingNeon = current == .neon && look != .neon
         switch look {
         case .classicDark:
             // Classique d’abord, pour ne pas peindre l’Encre avec le papier sombre.
@@ -148,6 +150,9 @@ enum BlomixLook {
             guard BlomixNeonUnlock.isUnlocked() else { return }
             BlomixVisualStyle.current = .neon
             BlomixAppearance.mode = .dark
+        }
+        if leavingNeon {
+            BlomixNeonSkinOffer.restoreIfLeavingNeon()
         }
     }
 }

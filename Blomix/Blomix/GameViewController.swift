@@ -131,6 +131,8 @@ final class GameViewController: UIViewController, @preconcurrency GKLocalPlayerL
         if let url = Bundle.main.url(forResource: "Pangolin-Regular", withExtension: "ttf") {
             CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
         }
+        // Néon Arcade : Tilt Neon et Orbitron. Classique et Encre ne les demandent pas.
+        BlomixNeonTypography.registerIfNeeded()
 
         // Démarrage noir : le splash logo est toujours sur fond noir ; le thème
         // Clair/Sombre est appliqué ensuite par GameScene après le splash.
@@ -209,8 +211,10 @@ final class GameViewController: UIViewController, @preconcurrency GKLocalPlayerL
         guard BlomixNeonUnlock.consumeCelebration() else { return }
         let unlock = BlomixNeonUnlockViewController()
         unlock.modalPresentationStyle = .overFullScreen
-        unlock.onActivate = {
+        unlock.onActivate = { [weak self] in
             BlomixLook.apply(.neon)
+            guard let self else { return }
+            BlomixNeonSkinOffer.presentIfNeeded(from: self)
         }
         present(unlock, animated: !UIAccessibility.isReduceMotionEnabled)
     }

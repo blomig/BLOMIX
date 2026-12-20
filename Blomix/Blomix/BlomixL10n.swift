@@ -320,6 +320,12 @@ enum BlomixL10n {
     static var neonUnlockedMessage: String          { tr("neon.unlocked_message",       comment: "Offer to turn Neon Arcade on") }
     static var neonActivate: String                 { tr("neon.activate",               comment: "Turn Neon Arcade on now") }
     static var neonNotNow: String                   { tr("neon.not_now",                comment: "Keep the current look") }
+    static var neonAleaOfferTitle: String           { tr("neon.alea_offer_title",       comment: "Title of the offer to use Alea colors in Neon") }
+    static func neonAleaOfferMessage(_ skinName: String) -> String {
+        String(format: tr("neon.alea_offer_message", comment: "Alea is more contrasted in Neon; %@ is the skin that returns"), skinName)
+    }
+    static var neonAleaOfferAccept: String          { tr("neon.alea_offer_accept",      comment: "Switch the color skin to Alea while Neon is on") }
+    static var neonAleaOfferKeep: String            { tr("neon.alea_offer_keep",        comment: "Keep the current color skin in Neon") }
     static var neonRecordWord: String               { tr("neon.record_word",            comment: "Neon personal-best title, letter by letter") }
     static var settingsFontSection: String           { tr("settings.section_font",        comment: "Settings section heading (legacy)") }
     static var settingsColorsSection: String         { tr("settings.section_colors",      comment: "Settings section heading") }
@@ -750,7 +756,11 @@ enum BlomixL10n {
 
     // MARK: - App update banner
     static func updateBannerAvailable(_ version: String) -> String {
-        String(format: tr("update.banner_available", comment: "In-app update banner — new version on App Store; %@ = version number"), version)
+        String(format: tr("update.banner_available", comment: "Update banner caption under the button; %@ = App Store version"), version)
+    }
+
+    static var updateBannerAction: String {
+        tr("update.banner_action", comment: "Update banner button — opens the App Store")
     }
 
     // MARK: - Transition overlays
@@ -929,8 +939,17 @@ enum BlomixL10n {
     static var whatsNewDailyLive: String { tr("whatsnew.daily_live", comment: "9.7 — other players’ saved Challenge games appear gray, labeled in progress") }
     /// Campagne 9.8. Écart depuis la 9.7 seulement. Reste dans les lproj, plus affichée.
     static var whatsNewScoresCards: String { tr("whatsnew.scores_cards", comment: "9.8 — Scores places are large cards, World first, rank on the card") }
-    /// Campagne 9.9. Écart depuis la 9.8 seulement.
+    /// Campagne 9.9, plus affichée. Écart depuis la 9.8 seulement.
     static var whatsNewLiveOnce: String { tr("whatsnew.live_once", comment: "9.9 — an in-progress Challenge score no longer appears twice, once as an unknown player") }
+    /// Campagne 10.0. Écart depuis la 9.9 seulement.
+    static var whatsNewNeonLook: String { tr("whatsnew.neon_look", comment: "10.0 — Neon Arcade, tinted glass tubes, unlocked at one million points") }
+    static var whatsNewNeonVoice: String { tr("whatsnew.neon_voice", comment: "10.0 — Neon lightning and sounds, a waiting Magix grows louder") }
+    static var whatsNewNeonRest: String { tr("whatsnew.neon_rest", comment: "10.0 — Classic, Ink, and Dark stay the same") }
+    /// Campagne 10.1. Écart depuis la 10.0 seulement.
+    static var whatsNewSalonSuper: String { tr("whatsnew.salon_super", comment: "10.1 — Super trophy category, Score and Energy; Damnation on the wild wall") }
+    static var whatsNewScoresSuper: String { tr("whatsnew.scores_super", comment: "10.1 — Normal Scores gains a Super tab beside Arcade, Five, and Zen") }
+    static var whatsNewNeonAlea: String { tr("whatsnew.neon_alea", comment: "10.1 — Neon offers Alea colors and restores the previous skin on leave") }
+    static var whatsNewUpdateBanner: String { tr("whatsnew.update_banner", comment: "10.1 — the update banner matches the game buttons") }
     /// Campagne 9.0, plus affichées.
     static var whatsNewInk: String { tr("whatsnew.ink", comment: "9.0 — Ink look, watercolor on paper, beside Dark and Light") }
     static var whatsNewHomeDoors: String { tr("whatsnew.home_doors", comment: "9.0 — home has Play, Challenges, and Duel, mode chosen underneath") }

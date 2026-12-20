@@ -1,1 +1,4 @@
-• Em um Desafio, uma pontuação em andamento não aparece mais duas vezes, uma como Jogador desconhecido.
+• Salão de troféus: uma categoria Super, com Pontuação e Energia. Em Fúria, Danação.
+• Pontos: em Normal, Super se junta a Arcade, Five e Zen.
+• Neon Arcade propõe as cores Alea, mais fáceis de distinguir. Ao sair do Neon, as cores de antes voltam.
+• O aviso de atualização tem o mesmo estilo dos botões.

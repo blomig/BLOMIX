@@ -15,7 +15,10 @@ extension Notification.Name {
 // MARK: - Murs / courbes / rangs
 
 enum BlomixTrophyWall: String, CaseIterable, Sendable {
-    case seuil, chaines, magix, arcade, five, defi, duel, zen, folie
+    case seuil, chaines, magix, arcade, five, defi, duel, zen
+    /// Juste avant Folie. La clé joueur est `trophy.wall.super`.
+    case superMode = "super"
+    case folie
 }
 
 enum BlomixTrophyCurve: Equatable, Sendable {
@@ -242,6 +245,9 @@ enum BlomixTrophyCatalog {
         add("zen_score", .zen, .quality(s1: 200, s2: 2_000, s3: 10_000))
         add("zen_pb", .zen, .rare)
 
+        add("super_score", .superMode, .quality(s1: 200, s2: 2_000, s3: 10_000))
+        add("super_energy", .superMode, .quality(s1: 1, s2: 3, s3: 5))
+
         add("share_home", .folie, .rare)
         add("share_go", .folie, .rare)
         add("theme_light", .folie, .unique)
@@ -253,6 +259,7 @@ enum BlomixTrophyCatalog {
         add("bomb_stock", .folie, .quality(s1: 6, s2: 8, s3: 10))
         add("magix_combo", .folie, .volume(s2: 5, s3: 50))
         add("color_clear", .folie, .volumeDefault)
+        add("damnation", .folie, .quality(s1: 50, s2: 80, s3: 100))
 
         add("secret_five_bombs", .folie, .rare, secret: true)
         add("secret_zero_bombs", .folie, .volumeDefault, secret: true)
@@ -326,8 +333,10 @@ final class BlomixTrophyStore {
         load()
         retrofitIfNeeded()
         backfillZenScoreIfNeeded()
+        backfillSuperScoreIfNeeded()
         loadMagixB()
         baselineMagixBIfNeeded()
+        sealBackfilledSuperScoreRewardIfNeeded()
     }
 
     // MARK: Lecture
@@ -647,6 +656,31 @@ final class BlomixTrophyStore {
         suppressPromotionToasts = false
         save()
     }
+
+    /// Le record Super déjà en local allume le trophée sans toast.
+    private func backfillSuperScoreIfNeeded() {
+        guard progress(for: "super_score").value == 0 else { return }
+        let best = UserDefaults.standard.integer(forKey: "BlomixLocalSuperHighScore")
+        guard best > 0 else { return }
+        suppressPromotionToasts = true
+        _ = recordBest("super_score", best)
+        payload.pending.removeAll()
+        suppressPromotionToasts = false
+        save()
+    }
+
+    /// Un Super déjà à 3 étoiles avant ce trophée ne paie pas le BOMBX.
+    /// La baseline ne repasse pas : elle a déjà tourné sur l’ancien catalogue.
+    private func sealBackfilledSuperScoreRewardIfNeeded() {
+        guard magixB.baselineDone else { return }
+        let id = "super_score"
+        guard let def = BlomixTrophyCatalog.def(id: id) else { return }
+        let value = progress(for: id).value
+        guard BlomixTrophyMath.starCount(value: value, curve: def.curve) >= 3 else { return }
+        guard !magixB.creditedIDs.contains(id) else { return }
+        magixB.creditedIDs.append(id)
+        saveMagixB()
+    }
 }
 
 // MARK: - Hooks (GameScene)
@@ -773,6 +807,18 @@ enum BlomixTrophyHooks {
     @MainActor
     static func noteBombStock(_ count: Int) {
         _ = BlomixTrophyStore.shared.recordBest("bomb_stock", count)
+    }
+
+    /// Une bombe créditée par un BOMBX pendant un Défi Super. Cumul des parties.
+    @MainActor
+    static func noteSuperBombRecovered() {
+        _ = BlomixTrophyStore.shared.increment("super_energy")
+    }
+
+    /// Somme des chiffres des Brix encore sur la grille. On garde le pic.
+    @MainActor
+    static func noteBrixTotal(_ sum: Int) {
+        _ = BlomixTrophyStore.shared.recordBest("damnation", sum)
     }
 
     @MainActor

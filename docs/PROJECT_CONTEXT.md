@@ -147,7 +147,7 @@ Définis dans `MagixKind` et `MagixRules` (`GameScene.swift`). Catalogue joueur 
 | `.colorx` | COLORX | Roulette → efface une couleur (score chaîne) |
 | `.cleanx` | SAINTX | Vide la grille → Brix(N) ; +200 pts **via `addScore`** (donc × stage en Arcade) |
 | `.twistx` | TWISTX | Échange **automatique** (pas de tap joueur) : une couleur présente ↔ tous les Brix (valeur = min Brix, défaut 3) |
-| `.bombx` | BOMBX | Tâche 3 rangs sur cases occupées → chaînes → **+1 bombe** au stock (`grantBombxStockBonus`). Arcade / Zen / Five uniquement |
+| `.bombx` | BOMBX | Tâche 3 rangs sur cases occupées → chaînes → **+1 bombe** au stock (`grantBombxStockBonus`). Pas en Duel. Le Défi Super part de 0 bombe et en gagne aussi |
 
 Fractions de spawn (`MagixRules.spawnProbabilityByKind`) :
 
@@ -171,7 +171,7 @@ Le lookahead (`BlomixMoveAnalyzer`) **ignore** les Magix **et les bombes** (effe
 | Paramètre | Arcade / Zen / Five | Duel |
 |---|---|---|
 | Stock initial | 5 | 3 |
-| Gain en partie | **BOMBX** : +1 (garanti) | Pas de Magix |
+| Gain en partie | **BOMBX** : +1 (garanti), Défi Super compris | Pas de Magix |
 | Zone | Arcade : 3×3 + croix selon stage ; Zen / Five : 3×3 | Toujours 3×3 |
 
 `bombCrossArmLength` = `currentStageIndex` en solo stagé (0 au L1 … 5 à l’Ultime) ; 0 hors Arcade. Texture HUD `nuke` dès que `arm > 0`.
@@ -251,7 +251,7 @@ Timer relancé **à fond** après chaque coup stable et après overlay de stage.
 
 ### Défi du jour
 
-`isDailyChallengeMode` + `BlomixDailyKind` (`.arcade` | `.five` | `.superDaily`). Hub paramétré `BlomixDailyHubViewController(kind:)`. Graines **indépendantes**. Défi Arcade : même pipeline stage/timer/bombe qu’Arcade (`isInStagedSoloMode` reste vrai), slot **`blomix_daily_save_v1`**, CK `DailyScore`, GC `dailywins_arc` ; le score de la run va **aussi** sur Arcade, la moyenne et le total Arcade. Défi Five : `isFiveMode`, slot **`blomix_five_daily_save_v1`**, CK `FiveDailyScore` (Production), GC `dailywin_five` ; le score de la run va **seulement** sur `FiveMode`. Défi Super : `isZenMode` + `dailyChallengeKind == .superDaily`, slot **`blomix_super_daily_save_v1`**, `kindRaw` sur la save, CK `SuperDailyScore` (Production, champ `day`), podium GC `dailywin_super` ; le score de la run va sur `SuperMode` et **n’écrit pas** Zen. L’accueil n’a plus de pastilles de rang : la bulle Scores ouvre l’écran Scores (Normal / Défi / Duel). Le record Super est sous Défi → Super → Record. S DÉFI reste le podium (Défi → Super → Podium). Déblocage : 7 jours UTC avec Arcade et Five finis (`BlomixSuperUnlock`), clés locales, pas de KVS. Les slots solo et défi **coexistent**. Accueil : porte Jouer (pastilles rondes Arcade, Five, Zen) ; porte Défis (pastilles rondes Arcade, Five, Super) ; porte Duel. **Pas** d’abandon croisé. Duel depuis l’accueil = lobby (slots intacts). Entrée PvP **en run** : snapshot dans le slot du mode en cours. Hub UIKit (liste du **jour affiché** : save X pendant la grâce de 2 h après minuit UTC, sinon aujourd’hui). Les parties sauvegardées des autres joueurs viennent de `DailyLiveScore` (gris, « En cours ») ; les scores finis restent sur les trois types historiques. Voir [DAILY_CHALLENGE.md](DAILY_CHALLENGE.md).
+`isDailyChallengeMode` + `BlomixDailyKind` (`.arcade` | `.five` | `.superDaily`). Hub paramétré `BlomixDailyHubViewController(kind:)`. Graines **indépendantes**. Défi Arcade : même pipeline stage/timer/bombe qu’Arcade (`isInStagedSoloMode` reste vrai), slot **`blomix_daily_save_v1`**, CK `DailyScore`, GC `dailywins_arc` ; le score de la run va **aussi** sur Arcade, la moyenne et le total Arcade. Défi Five : `isFiveMode`, slot **`blomix_five_daily_save_v1`**, CK `FiveDailyScore` (Production), GC `dailywin_five` ; le score de la run va **seulement** sur `FiveMode`. Défi Super : `isZenMode` + `dailyChallengeKind == .superDaily`, slot **`blomix_super_daily_save_v1`**, `kindRaw` sur la save, CK `SuperDailyScore` (Production, champ `day`), podium GC `dailywin_super` ; le score de la run va sur `SuperMode` et **n’écrit pas** Zen. L’accueil n’a plus de pastilles de rang : la bulle Scores ouvre l’écran Scores (Normal / Défi / Duel). Le record Super est sous Normal → Super, et reste aussi sous Défi → Super → Record. S DÉFI reste le podium (Défi → Super → Podium). Déblocage : 7 jours UTC avec Arcade et Five finis (`BlomixSuperUnlock`), clés locales, pas de KVS. Les slots solo et défi **coexistent**. Accueil : porte Jouer (pastilles rondes Arcade, Five, Zen) ; porte Défis (pastilles rondes Arcade, Five, Super) ; porte Duel. **Pas** d’abandon croisé. Duel depuis l’accueil = lobby (slots intacts). Entrée PvP **en run** : snapshot dans le slot du mode en cours. Hub UIKit (liste du **jour affiché** : save X pendant la grâce de 2 h après minuit UTC, sinon aujourd’hui). Les parties sauvegardées des autres joueurs viennent de `DailyLiveScore` (gris, « En cours ») ; les scores finis restent sur les trois types historiques. Voir [DAILY_CHALLENGE.md](DAILY_CHALLENGE.md).
 
 ### Sauvegarde solo
 
@@ -336,7 +336,7 @@ Voir [EVAL.md](EVAL.md).
 
 ### Thème chrome Sombre / Clair (`BlomixAppearance`)
 
-Orthogonal aux skins de couleurs des blox. Persistance `UserDefaults` (`BlomixAppearanceMode`) ; notification `.blomixAppearanceDidChange`. Le joueur ne choisit pas ce thème seul : Réglages montre `BlomixLook`, dans l’ordre Encre, Sombre, Clair. Sombre et Clair écrivent le Classique plus ce thème. Encre écrit le clair plus le style `.new`. Une installation neuve est semée en Encre une fois (`BlomixLook.seedDefaultIfNeeded`, avant ScoreManager). Une installation déjà là garde son choix. Sans clé, le repli reste le Classique sombre.
+Orthogonal aux skins de couleurs des blox. Persistance `UserDefaults` (`BlomixAppearanceMode`) ; notification `.blomixAppearanceDidChange`. Le joueur ne choisit pas ce thème seul : Réglages montre `BlomixLook`, dans l’ordre Encre, Sombre, Clair. Sombre et Clair écrivent le Classique plus ce thème. Encre écrit le clair plus le style `.new`. Une installation neuve est semée en Encre une fois (`BlomixLook.seedDefaultIfNeeded`, avant ScoreManager). Une installation déjà là garde son choix. Sans clé, le repli reste le Classique sombre. Néon Arcade est `.neon` plus le sombre, débloqué à 1 000 000 points. À l’activation, si le skin n’est pas Alea, une alerte le propose. L’acceptation écrit `BlomixNeonSkinRestoreId` et le remet en quittant Néon. Un skin choisi à la main pendant Néon efface cette clé.
 
 | | Sombre *(repli sans clé)* | Clair |
 |---|---|---|
@@ -348,7 +348,7 @@ Orthogonal aux skins de couleurs des blox. Persistance `UserDefaults` (`BlomixAp
 | Transitions (contour) | Blanc | Gris foncé |
 | Game over / pire coup | Voile noir + textes clairs | Voile `#F5EEDF` @ 0,94 + textes foncés |
 
-- Apparence dans **Réglages** : trois boutons Encre, Sombre, Clair. Le chrome de la ligne suit le mode déjà choisi. Pas de soleil / lune à l’accueil. Pas de suivi du mode système iOS. Une partie Encre déjà lancée reste claire jusqu’au retour accueil, même si Sombre est choisi entre-temps. Le pire coup en Encre reprend le papier et les taches ; le voile reste celui du Clair.
+- Apparence dans **Réglages** : trois boutons Encre, Sombre, Clair. Le chrome de la ligne suit le mode déjà choisi. Pas de soleil / lune à l’accueil. Pas de suivi du mode système iOS. Une partie Encre déjà lancée reste claire jusqu’au retour accueil, même si Sombre est choisi entre-temps. Le pire coup en Encre reprend le papier et les taches ; le voile reste celui du Clair. En Néon, la mini-grille, la ligne et la file reprennent les tubes de la partie ; le voile reste celui du sombre.
 - Splash studio : toujours noir ; thème appliqué après
 - Boutons : puits (dégradé skin) + capsule chrome (`BlomixSKButtonNode`, `BlomixUIButton`) — voir [SPEC_6.7.md](SPEC_6.7.md)
 - Transitions stage / Zen / PvP / tutoriel : fill **orange skin** inchangé ; **contour seul** via `transitionOutlineColor` (pas de halo)
@@ -368,7 +368,7 @@ Rangée de six **icônes** en haut de l’accueil (`makeStartScreenChromeIcon`),
 
 - Rangée d’icônes SF Symbols, teinte `primaryText`, légende 8 pt sous chaque puits de 44 pt. Ordre : Réglages, Tutoriel, Partager, Salon, Scores, Crédits. Si une légende dépasse la largeur utile, seul le pas se resserre.
 - Trois portes sous BLOMIX, un peu moins larges que l’ancien hero, centrées : **Jouer**, **Défis**, **Duel**. Sous Jouer, trois pastilles rondes (Arcade, Five, Zen). Sous Défis, deux (Arcade, Five). Le rond a la hauteur d’encre du mot. Les rangées sont centrées sur l’écran, écart fixe, sans remplir la largeur du bouton. Le mot est en Pangolin 13, à droite du rond : encre sur la pastille choisie, gris sur les autres. Pastille active : disque plein, matière de la gouttière (dégradé du skin, creusé). Les autres : disque gris plein (`progressTrack`). Pas de capsule au centre. La pastille ne lance pas. Jouer lance le mode de la pastille (Arcade par défaut) : même chemins qu’avant (reprise, tuto Découvrir, partie neuve, Five, Zen). Défis ouvre `showDailyHub(kind:)` de la pastille. Duel ouvre le lobby. Caption sous la porte, le titre reste : Continuer, Découvrir, deadline, Classement. Duel : bonhomme `person.fill` vert si CloudKit liste ≥ 1 pair. Le choix de pastille tient le temps de la scène, il n’est pas enregistré. Détail défi : [DAILY_CHALLENGE.md](DAILY_CHALLENGE.md).
-- Écran Scores : portes **Normal** (Arcade / Five / Zen, record, et total pour Arcade), **Défi** (Arcade / Five / Super, podium, record en plus pour Super), **Duel** (Elo). Les listes montrent tous les joueurs. Période (Toujours / Semaine / Aujourd’hui) sur les records seulement. Toujours lit les boards historiques, y compris les zones. Aujourd’hui et Semaine lisent des boards à part, suffixe `_period`, monde et zones : ils ne reçoivent que le score d’une partie terminée. À l’ouverture, le record de toujours est copié une fois vers la zone de l’App Store, pas vers `_period` et pas une seconde fois vers le monde. Zones Monde + six continents sur record et total, selon le pays de l’App Store. Les lieux sont des cartes (silhouette, nom, rang déjà lu), Monde en tête. Le podium et l’Elo gardent une seule carte Monde. Record / Total et la période tiennent sur une ligne. Le menu de période est un panneau du jeu (fond, bord, police), pas le menu système. À l’ouverture, la liste se cale sur le rang du joueur s’il a un score, sinon elle part du 1er. Podium = carrière CloudKit, sans zone. L’accueil n’affiche plus les rangs. **5 DÉFI** = Défi → Five → Podium (`dailywin_five` / `FiveDailyScore`).
+- Écran Scores : portes **Normal** (Arcade / Five / Zen / Super, record, et total pour Arcade), **Défi** (Arcade / Five / Super, podium, record en plus pour Super), **Duel** (Elo). Les listes montrent tous les joueurs. Période (Toujours / Semaine / Aujourd’hui) sur les records seulement. Toujours lit les boards historiques, y compris les zones. Aujourd’hui et Semaine lisent des boards à part, suffixe `_period`, monde et zones : ils ne reçoivent que le score d’une partie terminée. À l’ouverture, le record de toujours est copié une fois vers la zone de l’App Store, pas vers `_period` et pas une seconde fois vers le monde. Zones Monde + six continents sur record et total, selon le pays de l’App Store. Les lieux sont des cartes (silhouette, nom, rang déjà lu), Monde en tête. Le podium et l’Elo gardent une seule carte Monde. Record / Total et la période tiennent sur une ligne. Le menu de période est un panneau du jeu (fond, bord, police), pas le menu système. À l’ouverture, la liste se cale sur le rang du joueur s’il a un score, sinon elle part du 1er. Podium = carrière CloudKit, sans zone. L’accueil n’affiche plus les rangs. **5 DÉFI** = Défi → Five → Podium (`dailywin_five` / `FiveDailyScore`).
 - Cold launch accueil : intro wordmark d’abord (`playPunchIntro`, six poinçons L→R, son `place`) ; à `punchIntroChromeDelay`, tagline + Jouer et ses trois pastilles, tenue 0,85 s, puis nom, icônes (0,05 s), Défis, ses pastilles et Duel. Retours ☰ / GO : Jouer d’abord.
 - Modaux Salon / scores / réglages / guide / crédits / sondage / hub Défi : montée 0,25 s depuis le bas, sortie vers le bas (`RiseModalTransition`). Réduire les animations : 0,01 s.
 - En partie : air de gravité, jusqu’à 6 grains lents dans les trous (z 0,4, sous les blox), sans score. Un grain figé repart. Absent si Réduire les animations. Toast de palier = anneau + point + Nunito (même Y).
@@ -383,7 +383,7 @@ Rangée de six **icônes** en haut de l’accueil (`makeStartScreenChromeIcon`),
 - Crédits : bouton chrome **Laisser un avis** → `?action=write-review` (pas de pop-up custom, guideline 5.6.1)
 - **Sondage 8.8** (`BlomixPlayerSurvey`) : compteur local `blomix_survey_8_8_*`, seuil 10 parties solo (Arcade / Zen / Five / Défi Arcade / Défi Five — pas Duel, pas tuto). Amorcé une fois avec le compteur avis Arcade/Zen/Five. Offre à l’accueil (après GO, pas pendant splash / Nouveautés / autre modal). Oui → Q1 modes multi, Q2 texte 200, Q3 barre 0…10 + texte 200 ; Plus tard → +10 ; Ne plus demander / réponses envoyées → plus jamais. Record Public `PlayerSurvey` `survey88_{gamePlayerID}`, campagne `"8.8"`. Pas de `displayName`. Échec CK : JSON pending, retry au prochain accueil. Schéma Production à créer avant la vente (voir [RELEASE_8.8.md](RELEASE_8.8.md)).
 - GO Arcade/Zen : après ≥ 3 parties terminées, 1× par `MARKETING_VERSION`, `AppStore.requestReview` (pause 2,5 s, pas pendant overlay record) ; hors tuto / Duel
-- **Conseil du jour** : ancré à 10 % de la hauteur. Si l’iTunes Lookup signale une MAJ, une bannière (lien App Store) **prend ce slot et masque les conseils** ; ✕ rétablit les conseils pour la session.
+- **Conseil du jour** : ancré à 10 % de la hauteur. Si l’iTunes Lookup signale une MAJ, ce slot devient la même rangée que Duel : un bouton puits + capsule (« Mettre à jour », police display, légende chrome « Version x disponible ») et un disque `xmark`. Sombre, Clair, Encre et Néon passent par `BlomixSKButtonNode`. Le disque ferme pour la session et rend les conseils. Pas de souffle sur la rangée.
 
 ### Partage (accueil + game over)
 
@@ -401,12 +401,14 @@ Rangée de six **icônes** en haut de l’accueil (`makeStartScreenChromeIcon`),
 
 ### Police (`BlomixTypography`)
 
-Deux visages figés (plus de picker joueur) :
+Visages figés (plus de picker joueur). Néon Arcade en ajoute deux, seulement si le style courant est `.neon` :
 
 | Rôle | Police | Usage |
 |---|---|---|
-| Display / grille | Changa One, ou Chelsea Market si le style visuel est Encre | Titres, gros score, overlays, record, Brix, Magix, COMBO, `+N` |
+| Display / grille | Changa One, ou Chelsea Market si le style est Encre | Titres, gros score, overlays, record, Brix, Magix, COMBO, `+N` |
 | Chrome | Nunito Regular / Medium / SemiBold, ou Pangolin Regular si le style est Encre | Micro-captions / corps / chips |
+| Néon, titres | Tilt Neon (`TiltNeon-Regular`) | Logo, RECORD, COMBO, CONNECT, boutons, fin, guide |
+| Néon, chiffres et texte | Orbitron (`Orbitron-Regular`) | Score, records, minuteurs, ligne, Brix, `+N`. Case = largeur du 0. Menus, réglages, légendes : même visage, pas de halo |
 
 Licences lues dans la table `name` des fichiers (13 nov. 2026), pas d’un catalogue externe :
 
@@ -415,11 +417,13 @@ Licences lues dans la table `name` des fichiers (13 nov. 2026), pas d’un catal
 | `ChangaOne-Regular.ttf` | PostScript `ChangaOne`, enregistré à la main (`GameViewController`) | SIL OFL 1.1. Copyright 2011 Eduardo Tunni. Reserved Font Name « Changa ». |
 | `ChangaOne-Italic.ttf` | `UIAppFonts` | SIL OFL 1.1, même auteur et même nom réservé. |
 | `Nunito-Regular.ttf`, `Nunito-Medium.ttf`, `Nunito-SemiBold.ttf` | `UIAppFonts`. Corps : Regular sous 13 pt, SemiBold si graisse ≥ semibold, sinon Medium | SIL OFL 1.1. Copyright 2014 The Nunito Project Authors. Vernon Adams. |
-| `GoogleSans-Regular.ttf` | `UIAppFonts` seulement. `BlomixTypography` ne demande pas ce visage (le chrome est Nunito) | SIL OFL 1.1. Copyright 2025 The Google Sans Project Authors (`github.com/googlefonts/googlesans`). |
+| `GoogleSans-Regular.ttf` | `UIAppFonts`. Plus le visage Néon. Le marcheur le reconnaît encore comme un ancien titre | SIL OFL 1.1. Copyright 2025 The Google Sans Project Authors (`github.com/googlefonts/googlesans`). |
+| `TiltNeon-Variable.ttf` | `UIAppFonts` + enregistrement manuel. Titres **seulement** en Néon Arcade. PostScript `TiltNeon-Regular` | SIL OFL 1.1. Copyright 2019 The Tilt Project Authors. Licence : `TiltNeon-OFL.txt`. |
+| `Orbitron-Variable.ttf` | `UIAppFonts` + enregistrement manuel. Chiffres et texte **seulement** en Néon. PostScript `Orbitron-Regular`. Pas de `tnum` : la case est la largeur du 0 | SIL OFL 1.1. Copyright 2018 The Orbitron Project Authors. Nom réservé « Orbitron ». Matt McInerney. Licence : `Orbitron-OFL.txt`. |
 | `ChelseaMarket-Regular.ttf` | PostScript `ChelseaMarket-Regular`, enregistré à la main (`GameViewController`). Display et grille **seulement** si `BlomixVisualStyle.current == .new` | SIL OFL 1.1. Copyright 2011 Font Diner (Tart Workshop). Crystal Kluge. Nom réservé « Chelsea Market ». Licence copiée : `ChelseaMarket-OFL.txt`. |
 | `Pangolin-Regular.ttf` | PostScript `Pangolin-Regular`, enregistré à la main. Chrome **seulement** en Encre (les trois graisses Nunito). Un seul Regular | SIL OFL 1.1. Copyright 2016 The Pangolin Project Authors. Kevin Burke. Licence copiée : `Pangolin-OFL.txt`. |
 
-Retirés du target et du dépôt, parce qu’aucun code, aucun `UIAppFonts` et aucun `BlomixTypography` ne les chargeait : Alfa Slab One, Bitcount Grid Single Ink, DynaPuff (ils étaient encore copiés dans le bundle), Londrina Shadow et Early GameBoy (`gameboy.ttf`, absents du projet Xcode). L’archive `old_web_code/priks.html` cite encore `gameboy.ttf` à côté d’elle ; ce fichier n’y est pas. Les clés `settings.font.*` restent : plus aucun écran ne les lit.
+Exo 2 (`Exo2-Variable.ttf`, `Exo2-OFL.txt`) est sorti du target : le texte Néon est Orbitron. Retirés plus tôt du target et du dépôt, parce qu’aucun code, aucun `UIAppFonts` et aucun `BlomixTypography` ne les chargeait : Alfa Slab One, Bitcount Grid Single Ink, DynaPuff (ils étaient encore copiés dans le bundle), Londrina Shadow et Early GameBoy (`gameboy.ttf`, absents du projet Xcode). L’archive `old_web_code/priks.html` cite encore `gameboy.ttf` à côté d’elle ; ce fichier n’y est pas. Les clés `settings.font.*` restent : plus aucun écran ne les lit.
 
 ### Skins couleur
 

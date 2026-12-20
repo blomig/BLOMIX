@@ -25,7 +25,7 @@ private enum ScoreDoor: String, CaseIterable, Sendable {
 
     var modes: [ScoreMode] {
         switch self {
-        case .normal: return [.arcade, .five, .zen]
+        case .normal: return [.arcade, .five, .zen, .superMode]
         case .daily: return [.arcade, .five, .superMode]
         case .duel: return []
         }
@@ -117,7 +117,7 @@ private struct ScoreBrowse: Equatable, Sendable {
         case .fiveScore:
             browse.mode = .five
         case .superScore:
-            browse.door = .daily
+            browse.door = .normal
             browse.mode = .superMode
             browse.metric = .record
         case .elo:
@@ -2903,6 +2903,10 @@ final class SettingsViewController: UIViewController, UIColorPickerViewControlle
         } else {
             view.window?.rootViewController?.setNeedsStatusBarAppearanceUpdate()
         }
+        guard look == .neon else { return }
+        BlomixNeonSkinOffer.presentIfNeeded(from: self) { [weak self] in
+            self?.rebuildSkinRows()
+        }
     }
 
     private func rebuildSkinRows() {
@@ -2913,7 +2917,9 @@ final class SettingsViewController: UIViewController, UIColorPickerViewControlle
             let isPerso = skin.id == BlomixSkinCatalog.persoSkinId || skin.id == BlomixSkinCatalog.persoSkin2Id
             let persoTap: ((BlomixPersoColorSlot) -> Void)? = isPerso
                 ? { [weak self, skinId = skin.id] slot in
+                    let changing = BlomixSkinCatalog.shared.selectedSkinId != skinId
                     BlomixSkinCatalog.shared.selectedSkinId = skinId
+                    if changing { BlomixNeonSkinOffer.keepUserSkinChoice() }
                     self?.presentPersoColorPicker(slot: slot, skinId: skinId)
                 }
                 : nil
@@ -2928,7 +2934,9 @@ final class SettingsViewController: UIViewController, UIColorPickerViewControlle
                 skin: skin,
                 isSelected: skin.id == selected,
                 onSelect: { [weak self] id in
+                    let changing = BlomixSkinCatalog.shared.selectedSkinId != id
                     BlomixSkinCatalog.shared.selectedSkinId = id
+                    if changing { BlomixNeonSkinOffer.keepUserSkinChoice() }
                     self?.rebuildSkinRows()
                 },
                 onPersoSwatchTapped: persoTap,

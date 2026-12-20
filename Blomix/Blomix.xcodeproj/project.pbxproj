@@ -43,6 +43,27 @@
 		10000000000000000000015A /* line.wav in Resources */ = {isa = PBXBuildFile; fileRef = 10000000000000000000008A /* line.wav */; };
 		10000000000000000000015B /* line_new.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = 10000000000000000000008B /* line_new.mp3 */; };
 		10000000000000000000015C /* place.wav in Resources */ = {isa = PBXBuildFile; fileRef = 10000000000000000000008C /* place.wav */; };
+		N5F0B0012F10000100A00001 /* neon_begin.wav in Resources */ = {isa = PBXBuildFile; fileRef = N5F0A0012F10000100A00001 /* neon_begin.wav */; };
+		N5F0B0022F10000100A00001 /* neon_place.wav in Resources */ = {isa = PBXBuildFile; fileRef = N5F0A0022F10000100A00001 /* neon_place.wav */; };
+		N5F0B0032F10000100A00001 /* neon_connect_e.wav in Resources */ = {isa = PBXBuildFile; fileRef = N5F0A0032F10000100A00001 /* neon_connect_e.wav */; };
+		N5F0B0042F10000100A00001 /* neon_connect_f.wav in Resources */ = {isa = PBXBuildFile; fileRef = N5F0A0042F10000100A00001 /* neon_connect_f.wav */; };
+		N5F0B0052F10000100A00001 /* neon_connect_gb.wav in Resources */ = {isa = PBXBuildFile; fileRef = N5F0A0052F10000100A00001 /* neon_connect_gb.wav */; };
+		N5F0B0062F10000100A00001 /* neon_chain.wav in Resources */ = {isa = PBXBuildFile; fileRef = N5F0A0062F10000100A00001 /* neon_chain.wav */; };
+		N5F0B0072F10000100A00001 /* neon_chain_1.wav in Resources */ = {isa = PBXBuildFile; fileRef = N5F0A0072F10000100A00001 /* neon_chain_1.wav */; };
+		N5F0B0082F10000100A00001 /* neon_chain_2.wav in Resources */ = {isa = PBXBuildFile; fileRef = N5F0A0082F10000100A00001 /* neon_chain_2.wav */; };
+		N5F0B0092F10000100A00001 /* neon_bomb.wav in Resources */ = {isa = PBXBuildFile; fileRef = N5F0A0092F10000100A00001 /* neon_bomb.wav */; };
+		N5F0B00A2F10000100A00001 /* neon_line_preview.wav in Resources */ = {isa = PBXBuildFile; fileRef = N5F0A00A2F10000100A00001 /* neon_line_preview.wav */; };
+		N5F0B00B2F10000100A00001 /* neon_line.wav in Resources */ = {isa = PBXBuildFile; fileRef = N5F0A00B2F10000100A00001 /* neon_line.wav */; };
+		N5F0B00C2F10000100A00001 /* neon_bomb_load.wav in Resources */ = {isa = PBXBuildFile; fileRef = N5F0A00C2F10000100A00001 /* neon_bomb_load.wav */; };
+		N5F0B00D2F10000100A00001 /* neon_magix.wav in Resources */ = {isa = PBXBuildFile; fileRef = N5F0A00D2F10000100A00001 /* neon_magix.wav */; };
+		N5F0B0102F10000100A00001 /* neon_wrong.wav in Resources */ = {isa = PBXBuildFile; fileRef = N5F0A0102F10000100A00001 /* neon_wrong.wav */; };
+		N5F0B0112F10000100A00001 /* neon_empty.wav in Resources */ = {isa = PBXBuildFile; fileRef = N5F0A0112F10000100A00001 /* neon_empty.wav */; };
+		N5F0B0122F10000100A00001 /* neon_transition.wav in Resources */ = {isa = PBXBuildFile; fileRef = N5F0A0122F10000100A00001 /* neon_transition.wav */; };
+		N5F0B0132F10000100A00001 /* neon_end.wav in Resources */ = {isa = PBXBuildFile; fileRef = N5F0A0132F10000100A00001 /* neon_end.wav */; };
+		N5F0B0142F10000100A00001 /* neon_victory.wav in Resources */ = {isa = PBXBuildFile; fileRef = N5F0A0142F10000100A00001 /* neon_victory.wav */; };
+		N5F0B0152F10000100A00001 /* neon_frizzle.wav in Resources */ = {isa = PBXBuildFile; fileRef = N5F0A0152F10000100A00001 /* neon_frizzle.wav */; };
+		N5F0B0162F10000100A00001 /* neon_button.wav in Resources */ = {isa = PBXBuildFile; fileRef = N5F0A0162F10000100A00001 /* neon_button.wav */; };
+		N5F0B0172F10000100A00001 /* neon_magix_queue.wav in Resources */ = {isa = PBXBuildFile; fileRef = N5F0A0172F10000100A00001 /* neon_magix_queue.wav */; };
 		10000000000000000000015D /* place_new.wav in Resources */ = {isa = PBXBuildFile; fileRef = 10000000000000000000008D /* place_new.wav */; };
 		100000000000000000000165 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000096 /* SceneDelegate.swift */; };
 		100000000000000000000171 /* GameCenterManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 100000000000000000000170 /* GameCenterManager.swift */; };
@@ -136,6 +157,12 @@
 		C4A7E0042FFCE001003991E1 /* ChelseaMarket-OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = C4A7E0032FFCE001003991E1 /* ChelseaMarket-OFL.txt */; };
 		C4A7E0082FFCE002003991E1 /* Pangolin-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = C4A7E0072FFCE002003991E1 /* Pangolin-Regular.ttf */; };
 		C4A7E00A2FFCE002003991E1 /* Pangolin-OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = C4A7E0092FFCE002003991E1 /* Pangolin-OFL.txt */; };
+		N3F000112FFCF101003991E1 /* TiltNeon-Variable.ttf in Resources */ = {isa = PBXBuildFile; fileRef = N3F000012FFCF101003991E1 /* TiltNeon-Variable.ttf */; };
+		N3F000122FFCF101003991E1 /* TiltNeon-OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = N3F000022FFCF101003991E1 /* TiltNeon-OFL.txt */; };
+		N3F000132FFCF101003991E1 /* Orbitron-Variable.ttf in Resources */ = {isa = PBXBuildFile; fileRef = N3F000032FFCF101003991E1 /* Orbitron-Variable.ttf */; };
+		N3F000142FFCF101003991E1 /* Orbitron-OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = N3F000042FFCF101003991E1 /* Orbitron-OFL.txt */; };
+		N3F000172FFCF101003991E1 /* BlomixNeonTypography.swift in Sources */ = {isa = PBXBuildFile; fileRef = N3F000072FFCF101003991E1 /* BlomixNeonTypography.swift */; };
+		N3F000182FFCF101003991E1 /* NeonFontTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = N3F000082FFCF101003991E1 /* NeonFontTests.swift */; };
 		C4A7E0062FFCE001003991E1 /* BlomixNewInkRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4A7E0052FFCE001003991E1 /* BlomixNewInkRenderer.swift */; };
 		E3C8961B2FFCC2EF003991E8 /* ChangaOne-Italic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E3C8961A2FFCC2EF003991E8 /* ChangaOne-Italic.ttf */; };
 /* End PBXBuildFile section */
@@ -164,6 +191,27 @@
 		10000000000000000000008B /* line_new.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = line_new.mp3; sourceTree = "<group>"; };
 		10000000000000000000008C /* place.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = place.wav; sourceTree = "<group>"; };
 		10000000000000000000008D /* place_new.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = place_new.wav; sourceTree = "<group>"; };
+		N5F0A0012F10000100A00001 /* neon_begin.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = neon_begin.wav; sourceTree = "<group>"; };
+		N5F0A0022F10000100A00001 /* neon_place.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = neon_place.wav; sourceTree = "<group>"; };
+		N5F0A0032F10000100A00001 /* neon_connect_e.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = neon_connect_e.wav; sourceTree = "<group>"; };
+		N5F0A0042F10000100A00001 /* neon_connect_f.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = neon_connect_f.wav; sourceTree = "<group>"; };
+		N5F0A0052F10000100A00001 /* neon_connect_gb.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = neon_connect_gb.wav; sourceTree = "<group>"; };
+		N5F0A0062F10000100A00001 /* neon_chain.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = neon_chain.wav; sourceTree = "<group>"; };
+		N5F0A0072F10000100A00001 /* neon_chain_1.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = neon_chain_1.wav; sourceTree = "<group>"; };
+		N5F0A0082F10000100A00001 /* neon_chain_2.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = neon_chain_2.wav; sourceTree = "<group>"; };
+		N5F0A0092F10000100A00001 /* neon_bomb.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = neon_bomb.wav; sourceTree = "<group>"; };
+		N5F0A00A2F10000100A00001 /* neon_line_preview.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = neon_line_preview.wav; sourceTree = "<group>"; };
+		N5F0A00B2F10000100A00001 /* neon_line.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = neon_line.wav; sourceTree = "<group>"; };
+		N5F0A00C2F10000100A00001 /* neon_bomb_load.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = neon_bomb_load.wav; sourceTree = "<group>"; };
+		N5F0A00D2F10000100A00001 /* neon_magix.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = neon_magix.wav; sourceTree = "<group>"; };
+		N5F0A0102F10000100A00001 /* neon_wrong.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = neon_wrong.wav; sourceTree = "<group>"; };
+		N5F0A0112F10000100A00001 /* neon_empty.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = neon_empty.wav; sourceTree = "<group>"; };
+		N5F0A0122F10000100A00001 /* neon_transition.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = neon_transition.wav; sourceTree = "<group>"; };
+		N5F0A0132F10000100A00001 /* neon_end.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = neon_end.wav; sourceTree = "<group>"; };
+		N5F0A0142F10000100A00001 /* neon_victory.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = neon_victory.wav; sourceTree = "<group>"; };
+		N5F0A0152F10000100A00001 /* neon_frizzle.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = neon_frizzle.wav; sourceTree = "<group>"; };
+		N5F0A0162F10000100A00001 /* neon_button.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = neon_button.wav; sourceTree = "<group>"; };
+		N5F0A0172F10000100A00001 /* neon_magix_queue.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = neon_magix_queue.wav; sourceTree = "<group>"; };
 		100000000000000000000096 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		10000000000000000000009F /* 5251__noisecollector__bloopa01.aiff */ = {isa = PBXFileReference; lastKnownFileType = audio.aiff; path = 5251__noisecollector__bloopa01.aiff; sourceTree = "<group>"; };
 		1000000000000000000000A0 /* chain_new-1.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "chain_new-1.wav"; sourceTree = "<group>"; };
@@ -281,6 +329,12 @@
 		C4A7E0032FFCE001003991E1 /* ChelseaMarket-OFL.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "ChelseaMarket-OFL.txt"; sourceTree = "<group>"; };
 		C4A7E0072FFCE002003991E1 /* Pangolin-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Pangolin-Regular.ttf"; sourceTree = "<group>"; };
 		C4A7E0092FFCE002003991E1 /* Pangolin-OFL.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "Pangolin-OFL.txt"; sourceTree = "<group>"; };
+		N3F000012FFCF101003991E1 /* TiltNeon-Variable.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "TiltNeon-Variable.ttf"; sourceTree = "<group>"; };
+		N3F000022FFCF101003991E1 /* TiltNeon-OFL.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "TiltNeon-OFL.txt"; sourceTree = "<group>"; };
+		N3F000032FFCF101003991E1 /* Orbitron-Variable.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Orbitron-Variable.ttf"; sourceTree = "<group>"; };
+		N3F000042FFCF101003991E1 /* Orbitron-OFL.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "Orbitron-OFL.txt"; sourceTree = "<group>"; };
+		N3F000072FFCF101003991E1 /* BlomixNeonTypography.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlomixNeonTypography.swift; sourceTree = "<group>"; };
+		N3F000082FFCF101003991E1 /* NeonFontTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NeonFontTests.swift; sourceTree = "<group>"; };
 		C4A7E0052FFCE001003991E1 /* BlomixNewInkRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlomixNewInkRenderer.swift; sourceTree = "<group>"; };
 		E3C8961A2FFCC2EF003991E8 /* ChangaOne-Italic.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "ChangaOne-Italic.ttf"; sourceTree = "<group>"; };
 
@@ -374,6 +428,11 @@
 				C4A7E0032FFCE001003991E1 /* ChelseaMarket-OFL.txt */,
 				C4A7E0072FFCE002003991E1 /* Pangolin-Regular.ttf */,
 				C4A7E0092FFCE002003991E1 /* Pangolin-OFL.txt */,
+				N3F000012FFCF101003991E1 /* TiltNeon-Variable.ttf */,
+				N3F000022FFCF101003991E1 /* TiltNeon-OFL.txt */,
+				N3F000032FFCF101003991E1 /* Orbitron-Variable.ttf */,
+				N3F000042FFCF101003991E1 /* Orbitron-OFL.txt */,
+				N3F000072FFCF101003991E1 /* BlomixNeonTypography.swift */,
 				C4A7E0052FFCE001003991E1 /* BlomixNewInkRenderer.swift */,
 				E3C896162FFC301E003991E8 /* BlomixProceduralSFX.swift */,
 				100000000000000000000001 /* AppDelegate.swift */,
@@ -466,6 +525,7 @@
 				T10000000000000000000010 /* ActivePlayClockTests.swift */,
 				T10000000000000000000002 /* AnalyzerReferenceTests.swift */,
 				T10000000000000000000012 /* ScoreZoneReferenceTests.swift */,
+				N3F000082FFCF101003991E1 /* NeonFontTests.swift */,
 			);
 			path = BlomixReferenceTests;
 			sourceTree = "<group>";
@@ -517,6 +577,27 @@
 				10000000000000000000008B /* line_new.mp3 */,
 				10000000000000000000008C /* place.wav */,
 				10000000000000000000008D /* place_new.wav */,
+				N5F0A0012F10000100A00001 /* neon_begin.wav */,
+				N5F0A0022F10000100A00001 /* neon_place.wav */,
+				N5F0A0032F10000100A00001 /* neon_connect_e.wav */,
+				N5F0A0042F10000100A00001 /* neon_connect_f.wav */,
+				N5F0A0052F10000100A00001 /* neon_connect_gb.wav */,
+				N5F0A0062F10000100A00001 /* neon_chain.wav */,
+				N5F0A0072F10000100A00001 /* neon_chain_1.wav */,
+				N5F0A0082F10000100A00001 /* neon_chain_2.wav */,
+				N5F0A0092F10000100A00001 /* neon_bomb.wav */,
+				N5F0A00A2F10000100A00001 /* neon_line_preview.wav */,
+				N5F0A00B2F10000100A00001 /* neon_line.wav */,
+				N5F0A00C2F10000100A00001 /* neon_bomb_load.wav */,
+				N5F0A00D2F10000100A00001 /* neon_magix.wav */,
+				N5F0A0102F10000100A00001 /* neon_wrong.wav */,
+				N5F0A0112F10000100A00001 /* neon_empty.wav */,
+				N5F0A0122F10000100A00001 /* neon_transition.wav */,
+				N5F0A0132F10000100A00001 /* neon_end.wav */,
+				N5F0A0142F10000100A00001 /* neon_victory.wav */,
+				N5F0A0152F10000100A00001 /* neon_frizzle.wav */,
+				N5F0A0162F10000100A00001 /* neon_button.wav */,
+				N5F0A0172F10000100A00001 /* neon_magix_queue.wav */,
 				10000000000000000000009F /* 5251__noisecollector__bloopa01.aiff */,
 				1000000000000000000001CA /* Puzzle Game 2.mp3 */,
 			);
@@ -761,11 +842,36 @@
 				C4A7E0042FFCE001003991E1 /* ChelseaMarket-OFL.txt in Resources */,
 				C4A7E0082FFCE002003991E1 /* Pangolin-Regular.ttf in Resources */,
 				C4A7E00A2FFCE002003991E1 /* Pangolin-OFL.txt in Resources */,
+				N3F000112FFCF101003991E1 /* TiltNeon-Variable.ttf in Resources */,
+				N3F000122FFCF101003991E1 /* TiltNeon-OFL.txt in Resources */,
+				N3F000132FFCF101003991E1 /* Orbitron-Variable.ttf in Resources */,
+				N3F000142FFCF101003991E1 /* Orbitron-OFL.txt in Resources */,
 				100000000000000000000159 /* line.mp3 in Resources */,
 				10000000000000000000015A /* line.wav in Resources */,
 				10000000000000000000015B /* line_new.mp3 in Resources */,
 				10000000000000000000015C /* place.wav in Resources */,
 				10000000000000000000015D /* place_new.wav in Resources */,
+				N5F0B0012F10000100A00001 /* neon_begin.wav in Resources */,
+				N5F0B0022F10000100A00001 /* neon_place.wav in Resources */,
+				N5F0B0032F10000100A00001 /* neon_connect_e.wav in Resources */,
+				N5F0B0042F10000100A00001 /* neon_connect_f.wav in Resources */,
+				N5F0B0052F10000100A00001 /* neon_connect_gb.wav in Resources */,
+				N5F0B0062F10000100A00001 /* neon_chain.wav in Resources */,
+				N5F0B0072F10000100A00001 /* neon_chain_1.wav in Resources */,
+				N5F0B0082F10000100A00001 /* neon_chain_2.wav in Resources */,
+				N5F0B0092F10000100A00001 /* neon_bomb.wav in Resources */,
+				N5F0B00A2F10000100A00001 /* neon_line_preview.wav in Resources */,
+				N5F0B00B2F10000100A00001 /* neon_line.wav in Resources */,
+				N5F0B00C2F10000100A00001 /* neon_bomb_load.wav in Resources */,
+				N5F0B00D2F10000100A00001 /* neon_magix.wav in Resources */,
+				N5F0B0102F10000100A00001 /* neon_wrong.wav in Resources */,
+				N5F0B0112F10000100A00001 /* neon_empty.wav in Resources */,
+				N5F0B0122F10000100A00001 /* neon_transition.wav in Resources */,
+				N5F0B0132F10000100A00001 /* neon_end.wav in Resources */,
+				N5F0B0142F10000100A00001 /* neon_victory.wav in Resources */,
+				N5F0B0152F10000100A00001 /* neon_frizzle.wav in Resources */,
+				N5F0B0162F10000100A00001 /* neon_button.wav in Resources */,
+				N5F0B0172F10000100A00001 /* neon_magix_queue.wav in Resources */,
 				100000000000000000000174 /* 5251__noisecollector__bloopa01.aiff in Resources */,
 				100000000000000000000176 /* rules.txt in Resources */,
 				10000000000000000000017B /* gameover_quotes.json in Resources */,
@@ -828,6 +934,7 @@
 				100000000000000000000221 /* BlomixSKButtonNode.swift in Sources */,
 				100000000000000000000341 /* BlomixInkChrome.swift in Sources */,
 				A1B2C3D52FFCE010003991E1 /* BlomixNeon.swift in Sources */,
+				N3F000172FFCF101003991E1 /* BlomixNeonTypography.swift in Sources */,
 				1000000000000000000002C1 /* BlomixSkinGradient.swift in Sources */,
 				1000000000000000000001B5 /* BlomixUIButtonStyle.swift in Sources */,
 				1000000000000000000001B7 /* BlomixEloManager.swift in Sources */,
@@ -895,6 +1002,7 @@
 				T10000000000000000000011 /* ActivePlayClockTests.swift in Sources */,
 				T10000000000000000000003 /* AnalyzerReferenceTests.swift in Sources */,
 				T10000000000000000000013 /* ScoreZoneReferenceTests.swift in Sources */,
+				N3F000182FFCF101003991E1 /* NeonFontTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1133,7 +1241,7 @@
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_ENTITLEMENTS = Blomix/Blomix.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 180;
+				CURRENT_PROJECT_VERSION = 182;
 				DEVELOPMENT_TEAM = 337CZP5VR7;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Blomix/Info.plist;
@@ -1143,7 +1251,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 9.9;
+				MARKETING_VERSION = 10.1;
 				PRODUCT_BUNDLE_IDENTIFIER = blomig.BLOMIX;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -1164,7 +1272,7 @@
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_ENTITLEMENTS = Blomix/BlomixRelease.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 180;
+				CURRENT_PROJECT_VERSION = 182;
 				DEVELOPMENT_TEAM = 337CZP5VR7;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Blomix/Info.plist;
@@ -1174,7 +1282,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 9.9;
+				MARKETING_VERSION = 10.1;
 				PRODUCT_BUNDLE_IDENTIFIER = blomig.BLOMIX;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -1194,7 +1302,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = ../Watch/BLOMIXWatch.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 180;
+				CURRENT_PROJECT_VERSION = 182;
 				DEVELOPMENT_TEAM = 337CZP5VR7;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = ../Watch/Info.plist;
@@ -1202,7 +1310,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 9.9;
+				MARKETING_VERSION = 10.1;
 				PRODUCT_BUNDLE_IDENTIFIER = blomig.BLOMIX.watchkitapp;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
@@ -1220,7 +1328,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = ../Watch/BLOMIXWatch.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 180;
+				CURRENT_PROJECT_VERSION = 182;
 				DEVELOPMENT_TEAM = 337CZP5VR7;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = ../Watch/Info.plist;
@@ -1228,7 +1336,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 9.9;
+				MARKETING_VERSION = 10.1;
 				PRODUCT_BUNDLE_IDENTIFIER = blomig.BLOMIX.watchkitapp;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;

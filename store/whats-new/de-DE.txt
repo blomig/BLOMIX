@@ -1,1 +1,4 @@
-• In einer Challenge erscheint ein laufender Punktestand nicht mehr zweimal, einmal als Unbekannter Spieler.
+• Trophäen-Salon: eine Kategorie Super, mit Punktzahl und Energie. In Wild: Verdammnis.
+• Scores: unter Normal steht Super neben Arcade, Five und Zen.
+• Neon-Arcade schlägt die Alea-Farben vor, in Neon leichter zu unterscheiden. Beim Verlassen gelten wieder die vorherigen Farben.
+• Der Hinweis auf ein Update hat denselben Stil wie die Schaltflächen.

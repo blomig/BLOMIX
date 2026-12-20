@@ -10,7 +10,7 @@ Instructions pour les agents (et humains) qui travaillent sur ce dépôt.
 
 | | |
 |---|---|
-| Version courante | **9.9** (build 180, en review) — **9.8** (build 177) en vente |
+| Version courante | **10.1** (build 182, popup `10.1`) — **10.0** (build 181) en vente |
 | Plateforme | iOS 18+, portrait |
 | Stack | Swift 6, UIKit + SpriteKit, Game Center, CloudKit |
 | Bundle ID | `blomig.BLOMIX` |
@@ -116,7 +116,7 @@ La logique gameplay est concentrée dans :
 | `BlomixAppearance.swift` | Thème chrome Sombre / Clair |
 | `BlomixSkinGradient.swift` | Dégradé skin des puits de boutons |
 | `BlomixSKButtonNode.swift` | Boutons SpriteKit (puits + capsule) |
-| `BlomixTypography.swift` | Typo : Classique Changa One + Nunito, Encre Chelsea Market + Pangolin |
+| `BlomixTypography.swift` | Typo : Classique Changa One + Nunito, Encre Chelsea Market + Pangolin, Néon Tilt Neon + Orbitron |
 | `BlomixProceduralSFX.swift` | SFX Magix procéduraux |
 | `BlomixMusicPlayer.swift` | Musique par stage |
 | `GameViewController.swift` | Root UIKit, invitations, tutoriel |

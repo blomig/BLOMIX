@@ -2,7 +2,7 @@
 
 > **Version de référence** : 8.8  
 > **Sources principales** : `GameScene.swift`, `BlomixProceduralSFX.swift`, `BlomixSKButtonNode.swift`, `BlomixAmbientBlocksView.swift`  
-> **Dernière mise à jour** : décembre 2026 (Néon Arcade, local 10.0, sans bump : la 9.9 reste en review). Le reste de cette spec décrit Classique et Encre.  
+> **Dernière mise à jour** : décembre 2026 (Néon Arcade, version 10.0). Le reste de cette spec décrit Classique et Encre.  
 > Pistes d’amélioration (pas la spec) : [JUICE_PISTES.md](JUICE_PISTES.md)
 
 ---
@@ -55,9 +55,11 @@ Ce document suit le format **Juice Spec** / **VFX Bible**, utilisé en game dev 
 | `cleanx` | `cleanx.wav` | Animation SAINTX (cleanx) |
 | `scrumblx` | `scrumblx.wav` | Déclenchement SCRUMBLX |
 
+En Néon, `playMatchSound` joue le `neon_*.wav` du même événement (`BlomixMatchSFX.neonFilename`). Le curseur de volume reste celui du nom Classique. `cleanx`, `scrumblx` et la disparition d’un Brix n’ont pas de fichier Néon : un Brix à 0 joue `prix.wav`. Un fichier absent rejoue le Classique. La sélection (groupe 2/3/4, taille de chaîne, cascade) ne change pas. Ces six fichiers sont les chimes 24 à 29. La pose reste `neon_place.wav`. `neon_line_preview.wav` (aperçu) est deux octaves plus bas que l’esquisse, durée gardée ; l’injection `neon_line.wav` ne change pas. L’arrivée d’un Magix joue `neon_magix.wav` (Powerup/success, GabrielAraujo, Freesound 242501, CC0, 0,90 s, crête ramenée à 0,72). Le Magix qui suit joue le même clip. Classique et Encre gardent `magix.wav` et `magix_follow.wav`. Tant qu’un Magix est dans la file, `neon_magix_queue.wav` boucle (8 s, 2:22–2:30, Unknown_Audio, Freesound 841915, CC BY 4.0, crête 0,80) : 0,10 / 0,25 / 0,50 du volume maître selon la 3ᵉ place, la 2ᵉ ou la pièce visée. Le lancer éteint la nappe, ou la baisse s’il en reste un. Pas de curseur. Classique, Encre, l’accueil et la Watch ne la jouent pas. `neon_frizzle.wav` est à part : fichier nivelé à 0,80 (la coupe culminait à 0,24), joué par `BlomixProceduralSFX` au douzième du volume maître, sans curseur, coalescence 0,20 s. Chaîne, groupe 2–4, pose, et chaque arc de l’accueil.
+
 ### Sons procéduraux (`BlomixProceduralSFX`)
 
-Synthèse PCM en mémoire (44,1 kHz, pool de 14 `AVAudioPlayerNode`). Volume modulé par `BlomixMatchAudioSettings.shared.masterVolume`.
+Synthèse PCM en mémoire (44,1 kHz, pool de 14 `AVAudioPlayerNode`). Le frétillement Néon a un quinzième nœud, réservé, qui joue `neon_frizzle.wav` au douzième du volume maître. Les ticks Magix restent au volume maître (`BlomixMatchAudioSettings.shared.masterVolume`).
 
 | Fonction | Déclencheur | Durée | Pitch / timbre | Gain |
 |---|---|---|---|---|
@@ -139,6 +141,7 @@ Fichiers `Puzzle Game 2*.mp3` — un par stage solo (voir § Transitions).
 - Rayon dots : 1,8–3,0 pt (centre), 1,0–2,0 pt (latérales) — pas les rayons d’orbite (lisibilité à 1280 pt/s)
 - Fade-out : **0,38 s**
 - Couleur : blox = couleur skin ; brix = `priksSolidFillColor()` ; **Magix** = `bloxSKColors` aléatoire ; **bombe** (pose) = rouge / jaune / quasi-noir
+- **Néon** : 1 ou 2 arcs rampent sur le contour de la pièce (carré arrondi, disque pour un Magix ou une bombe) et suivent sa position. Ils s’éteignent en 0,15 s à la pose. Derrière un blox, un Brix ou un Magix, trois arcs (environ 32–58 pt, halo 4 pt, âme 1,85 pt) de la couleur des arcs de cette pièce restent dans l’air sur 1 ou 2 cases et fondent avec la distance parcourue. Chaque arc de traînée est vertical (le bout sous le départ) et fait une dizaine de courts segments. La bombe n’a pas ce sillage. La durée de montée ne change pas. Classique et Encre gardent l’intervalle 0,04 s et les ronds
 
 **Atterrissage** (`playLandingBounce`) — profil selon le type posé :
 
@@ -154,6 +157,7 @@ Fichiers `Puzzle Game 2*.mp3` — un par stage solo (voir § Transitions).
 - Blox — éjection : 12 ronds, **0,22 s**, rayon 0,8–1,8 pt, drift 12–26 pt
 - Brix — éjection : **6–8 micro-carrés**, côté 1,5–2,5 pt, même drift / durée ; **pas** de vol HUD (≠ mort)
 - Poudre (les deux) : 38 ronds, **0,80 s**, rayon 0,5–1,2 pt, drift 1–5 pt
+- **Néon** : éjection et poudre sont des arcs électriques. Mêmes comptes, mêmes durées. Les étoiles de présence d’un Brix qui meurt restent des étoiles
 
 **Gerbe Magix** (`spawnMagixLandingBurst`) — **à la place** de l’impact blanc, tous Magix identiques :
 - 40–48 ronds r **1,0–1,8 pt** (même matière que l’orbite preview)
@@ -299,6 +303,8 @@ Fichiers `Puzzle Game 2*.mp3` — un par stage solo (voir § Transitions).
 | 0 | ≥ 9 | `chainNewCascade2` |
 | 1 | * | `chainNewCascade1` |
 | ≥ 2 | * | `chainNewCascade2` |
+
+En Néon, les trois lignes deviennent `neon_chain.wav`, `neon_chain_1.wav` et `neon_chain_2.wav` : les chimes `27`, `28` et `29`. Les groupes de 2, 3 et 4 sont les chimes `24`, `25` et `26`. La pose ne change pas. Le débit (`playbackRate` sur `chainNew` seulement) reste disponible.
 
 ### 3.3 Compactage (`CompactRiseAnimation`)
 
@@ -542,11 +548,11 @@ Même pipeline que CROSSX (`applyMagixAxisPaint`) : une couleur, pop, `playCrosx
 | | |
 |---|---|
 | **Déclencheur** | Dernier coup de la période (`% 10 == 9`, ou `% 5 == 4` en Five) ou attaque PvP |
-| **Visuel** | 8 demi-cases masquées (crop 50 % bas) sous la grille |
+| **Visuel** | 8 demi-cases masquées (crop 50 % bas) sous la grille. Néon : le sprite est descendu pour que le haut du tube reste dans la fenêtre (au centre, seuls les flancs passaient). La montée part de ce centre. Classique et Encre restent au milieu de la demi-case |
 | **Jitter** | cycle **0,85 s**, X ±1,6 / Y ±0,9 pt (sin/cos), sur la bande |
 | **Respiration** | chaque case 1,0↔**1,08**, **0,21 s**/phase. Le nœud bande reste à l’origine scène (un scale dessus déformerait la ligne) |
 | **Réduire les animations** | bande et son inchangés ; pas de jitter, pas de respiration |
-| **Son** | `pendingRandomLineBloopa` (une fois par apparition) |
+| **Son** | `pendingRandomLineBloopa` (une fois par apparition). En Néon, `neon_line_preview.wav` est deux octaves plus bas, durée gardée (~0,62 s) |
 
 ### 7.2 Injection (`addRandomLinePushingGridUp`)
 
@@ -557,7 +563,7 @@ Même pipeline que CROSSX (`applyMagixAxisPaint`) : une couleur, pop, `playCrosx
 | **Visuel** | 8 sprites montent depuis bas grille. Classique : stretch proportionnel à la distance, taille case − 4. Encre : Blox et Brix sans étirement, taille de la case |
 | **Vitesse** | Référence ≈ 1280 pts/s (identique chute blox). Classique : une durée commune (la plus longue, plancher 0,10 s) et `easeOut` (vitesse nulle à l’arrivée). Encre : chaque colonne dure `distance / 1280` (plancher une frame), interpolation linéaire jusqu’au centre, puis pose exacte. Les colonnes courtes attendent les longues déjà sur leur case. Une frame de plus est montrée posée avant `drawGrid` : le redessin ne fige pas l’image d’un cran trop bas |
 | **Strip fade** | **0,15 s** dès le départ (pendant la montée du plateau) |
-| **Son** | `line` + `hapticHeavy()` |
+| **Son** | `line` + `hapticHeavy()`. En Néon, `neon_line.wav` reste à sa hauteur d’origine. L’aperçu du bas (`neon_line_preview.wav`) est deux octaves plus bas |
 | **Bounce** | `playLandingBounce(for:)` par case, stagger **0,018 s**/colonne. Encre : gonflement simultané (le décalage se lisait comme un retard). Délai post-ligne = max bounce selon types présents **+ stagger**, aussi en Encre |
 | **Suite** | `resolveChains()` après durée bounce max + stagger. Encre : l’injection attend en plus une frame (1/60 s) après le vol le plus long |
 
@@ -706,7 +712,7 @@ Stage 1 **conservé** (démarrage) + chaque palier. Copy glyphe, identique au ba
 | **Titre** | `L1`…`L5` / `L★` (Ultime) — **92 pt** |
 | **Stats** | une ligne `16s · ×2` (`stage.overlay.stats_format`) — **28 pt** |
 | **Slam** | Scale **×2,4 → ×0,90** en **0,20 s** (`easeIn`), settle **×1,0** en **0,12 s** (`easeOut`) |
-| **Impact** | `shakeScreen(2,3)` + `hapticHeavy` + burst (14 dots orange + 4 étoiles 4 branches) |
+| **Impact** | `shakeScreen(2,3)` + `hapticHeavy` + burst (14 dots orange + 4 étoiles 4 branches). Néon : pas de burst, pas d’arc de cadre |
 | **Stats** | tick après l’impact (**0,18 s**, 0 → ×1,08 → ×1) |
 | **Pause** | **0,50 s** |
 | **Fade out** | **0,32 s** |
@@ -804,7 +810,7 @@ Stage 1 : `L1` déjà affiché, grow/settle sans swap. Pas de pulse après l’o
 
 ### 11.2 Boutons (`BlomixSKButtonNode` / `BlomixUIButton`)
 
-Puits (dégradé skin, `wellTimeScale` 0,035) immobile. Capsule chrome seule animée. Gouttière 6 pt (4 pt compact). Liseré haut + ombre bas sur la capsule ; ombre sous le rebord du puits et ombre de contact sous la capsule (alpha réduite à l’appui). Son `connectE`. Police Changa One.
+Puits (dégradé skin, `wellTimeScale` 0,035) immobile. Capsule chrome seule animée. Gouttière 6 pt (4 pt compact). Liseré haut + ombre bas sur la capsule ; ombre sous le rebord du puits et ombre de contact sous la capsule (alpha réduite à l’appui). Son `connectE`. En Néon, le clic est `neon_button.wav` (caoutchouc sourd, 0,22 s, deux rebonds, le curseur `connect_E` doublé, fichier à crête 0,80). Le groupe de 2 garde `neon_connect_e`. Classique et Encre gardent `connect_E`. Police Changa One.
 
 Ombre de contact (`BlomixButtonRelief`) : Sombre **0,32** (appui **0,10**). Clair **0,11** (appui **0,04**). Décalage Y **2,5** pt. Le thème chrome ne change pas les skins.
 
@@ -911,20 +917,23 @@ En partie seulement. Enfants du conteneur de grille, z **0,4** (sur le trou, sou
 
 ## 13. Néon Arcade (local 10.0)
 
-Uniquement si `BlomixNeonChrome.isActive` ou `visualStyleForRun == .neon`. Classique et Encre ne lisent pas ces branches. Pas de nouveau son : `BlomixProceduralSFX` n’a pas de variante par style.
+Uniquement si `BlomixNeonChrome.isActive` ou `visualStyleForRun == .neon`. Classique et Encre ne lisent pas ces branches. Le pire coup reprend les tubes, les cases vides sombres et les disques Magix ; la ligne entrante montre le haut du tube. Les événements de partie jouent la banque `neon_*.wav` (flipper doux). Le frétillement `neon_frizzle.wav` est nivelé à 0,80 et joué par `BlomixProceduralSFX` au douzième du volume maître, sans curseur. Un Magix dans la file lance la boucle `neon_magix_queue.wav` (0,10 / 0,25 / 0,50 du maître) ; le lancer l’éteint ou la baisse. Les titres d’écran UIKit sont un aplat : le canal Tilt Neon est bouché, sans lèvre noire, avec le halo magenta. Le mot BLOMIX reste un tube. L’aperçu du bas est deux octaves plus bas ; l’arrivée de ligne Néon ne change pas. La musique n’a pas de variante par style. La grille de jeu reste plate. La perspective et les étoiles sont le fond (`docs/design/neon-arcade/`).
 
 | Déclencheur | Visuel | Audio | Timing | Réduire les animations |
 |---|---|---|---|---|
-| Accueil / partie | Grille perspective cuite, halo magenta, bandes horizontales qui descendent, scanlines fixes alpha 0,05 | — | défilement 16 s, boucle | pas de défilement |
-| Blox / Brix | Tube du skin, cœur clair, halo cuit (flou 6 pt dans le bitmap) | — | scintillement alpha 0,86 / 0,08 s toutes les 4,5–8 s | pas de scintillement. Chiffre Brix blanc 0,08 |
-| Chaîne | Trait 2,5 pt d’un bout à l’autre, un flash, étincelles `SKEmitterNode` du skin. Longueur → plus d’étincelles et un passage jusqu’à 0,25 s | son de chaîne inchangé | 0,15–0,25 s puis fondu des cases 0,16 s | un flash, 4 étincelles |
-| Bombe | Anneau `SKShapeNode` qui s’élargit, étincelles. Tremblement 2,5 et haptique lourd déjà présents | `bomb` inchangé | 0,32 s | pas de tremblement, anneau court |
-| Record perso | « RECORD » (`neon.record_word`) lettre par lettre, alpha 1 → 0,7 → 1, une fois | — | 0,07 s par lettre | titre entier, couleur cyan |
-| Score | Chiffres qui défilent déjà, teinte cyan | — | inchangé | inchangé |
-| Bouton | Contour dégradé du skin, fond `#07060D`. Appui : scale + flash du contour | tap inchangé | flash 0,04 + 0,08 s | un seul éclair |
-| Accueil, micro-blox | Étincelles additives qui montent. Le crop `blomixWellFill` les allume dans le bouton | — | même horloge que les carrés | spawns 1,6–3,2 s, alpha 0,4 |
+| Accueil / partie | Fond : rayons violets réunis à 58 % de la hauteur, écart angulaire constant sur 360°. Horizontales au-dessus seulement. Étoiles fixes, halo magenta. Bandes qui descendent sous le point de fuite et montent au-dessus. Bande pâle alpha 0,05. Grille de jeu inchangée, vue de face | — | défilement 16 s, boucle, même vitesse dans les deux sens | pas de défilement |
+| Blox / Brix | Case entière. Verre teinté de la couleur du blox, sombre au centre et plus lisible vers le bord, bord néon du skin ~4,6 pt, halo cuit vers l’intérieur. Pas de barres H/V ni de diagonales. L’aperçu en demi-case montre le haut du tube, pas seulement les flancs | — | scintillement alpha 0,86 / 0,08 s toutes les 4,5–8 s | pas de scintillement. Chiffre Brix blanc 0,96 |
+| Lettres | Tilt Neon en tube creux, halo 3 couches (1 si Réduire les animations) : mot BLOMIX cyan, boutons une couleur, COMBO / CONNECT, RECORD or. Chiffres et texte courant en Orbitron. Halo serré sur les chiffres, pas sur le texte | — | mot : 0,18 s par lettre à l’accueil | halo serré, mot déjà allumé |
+| Chaîne | Trois brins de la couleur du blox, âme 2,2 pt sur halo 7 pt, irréguliers, qui se rejoignent au centre de chaque blox. Puis un flash et des arcs de couronne de la même couleur (halo 4–5 pt, âme 1,2–1,6 pt). 1 à 2 par blox, plafond 24 partagé, parfois un pont entre voisins. Pas d’émetteur | `neon_chain` / `_1` / `_2`, plus `neon_frizzle` léger | trajet 150–250 ms, brins redessinés toutes les 50–80 ms, arcs 0,25–0,45 s, effet ≤ 0,7 s, fondu des cases 0,16 s | un flash, un arc fixe 0,15 s, pas de trait |
+| Début de chaîne | Pose, compactage ou ligne entrante : groupe 8-connexe de 2, 3 ou 4 blox, un arc de surface de leur couleur (deux à 4, plus longs). Une chaîne de 5 ne reçoit pas ce préavis | haptique connect déjà là, plus `neon_frizzle` léger | 0,32–0,42 s à 2, jusqu’à 0,48–0,62 s à 4 | un arc fixe, plus long si le groupe est plus grand |
+| Paillettes | Chaîne et Brix : mini-explosion radiale de petits arcs vivants, couleur du blox ou du Brix, puis vol vers le score avec un sillage du même genre que la traînée de vol. La durée du vol ne change pas. 1 ou 2 arcs rampent sur le contour de certains chiffres à l’arrivée (0,2–0,35 s) sans retarder le roulement. Le score, un seul tube cyan à cœur blanc, prend la couleur de ces arcs pendant leur vie, puis y revient en 0,30 s. Pose, gerbe et palier rampent sur le contour. Le slam de stage n’a pas d’arc de cadre. Magix et bombe : bord du disque plus un ou deux méridiens sur la face. En vol, trois arcs plus longs (32–58 pt) derrière la pièce, verticaux, une dizaine de courts segments. Pendant l’éclat radial, chaque arc vers le score tourne pour suivre sa droite de vol ; les miettes gardent cet axe. Les grains figés qui volent encore s’effacent par l’alpha du halo et de l’âme. Un grain encore là après 6 s est retiré | pose : `neon_frizzle` léger | horloges de vol inchangées. Éclat radial inclus dans la durée, pas ajouté. Pose 0,35–0,5 s, palier 0,4–0,6 s | explosion sans redessin, un sillage. Arc fixe (alpha 0,35), pas de rampe. Magix et bombe : le bord seulement |
+| Bombe | Icône, pièce armée et pose : disque de verre sombre, anneau rouge, halo magenta cuit. L’explosion ajoute un anneau magenta, un anneau blanc, 3 à 5 arcs collés au contour, au plus 4 étincelles, et au plus un arc sur chaque blox voisin touché (6 au plus). Tremblement 2,5 et haptique déjà présents | `neon_bomb`, armement `neon_bomb_load` | anneaux 0,32 s, arcs 0,25–0,35 s | pas de tremblement, anneau court, pas d’arcs |
+| Record perso | « RECORD » en tubes or, lettre par lettre, alpha 1 → 0,7 → 1, une fois. 2 à 4 arcs rampent sur les boutons du game over et sur les glyphes du mot. Une place du jour ou mondiale n’a pas de cadre autour du titre. Les grains qui dérivent et la pluie d’arcs ne partent plus. Un feu reste, avec deux fois moins d’étincelles. Les arcs montants du fond sont moitié moins nombreux et plus faibles | — | 0,07 s par lettre. Arcs 0,6–1,4 s | un arc fixe sur un bouton. Feu réduit |
+| Score | Le défilement existant. Tous les chiffres : un tube cyan, cœur blanc. 44 pt (Classique et Encre restent à 52). Le centre ne bouge pas. L’arrivée d’arcs teinte ce tube, puis retour au cyan | — | teinte = vie de l’arc, retour 0,30 s | inchangé |
+| Bouton | Enseigne d’une couleur, fond `#07060D`, lettres en tube. Appui : scale + flash du contour | `neon_button`, caoutchouc sourd | flash 0,04 + 0,08 s | un seul éclair |
+| Accueil | Plus d’arcs qui montent, ni dans les puits. Des arcs rampent sur les boutons (anneau réduit de 4 pt), les icônes (disque 44 pt), les pastilles (le disque) et chaque lettre de BLOMIX. 1 par élément, 8 au plus. Scores, Réglages et les autres écrans UIKit n’ont plus d’éclairs qui traversent : papier plat | `neon_frizzle` à chaque arc posé | après l’entrée. 0,6–1,4 s, fondu 0,15 s | un arc fixe (alpha 0,35), pas de rampe |
 
-Textures : `BlomixNeonChrome` (tube, étincelle, anneau, sol, scanlines). Pas de `glowWidth`, pas de flou de scène.
+Textures : `BlomixNeonChrome` (tube, arc, âme, anneau, sol, scanlines). Pas de `glowWidth`, pas de flou de scène. Classique, Encre et la Watch gardent leurs points.
 
 ---
 

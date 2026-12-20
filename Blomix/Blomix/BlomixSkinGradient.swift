@@ -511,6 +511,35 @@ enum BlomixButtonRelief {
         }
     }
 
+    /// Masque plein pour les titres d’écran Néon. Tilt Neon est un tube ouvert :
+    /// le glyphe laisse un canal, et la lèvre noire (réglée pour Changa One) le mange.
+    /// Un trait rond de 1,8 pt à 26 pt, centré sur le contour, ferme ce canal.
+    /// Le contre d’un o, d’un e ou d’un a reste ouvert. Le mot BLOMIX SpriteKit n’utilise pas ceci.
+    static func cutoutSolidMaskImage(text: String, fontSize: CGFloat, pad: CGFloat = wordmarkPad) -> UIImage {
+        let layout = cutoutLayout(text: text, fontSize: fontSize, pad: pad)
+        let stroke = fontSize * (1.8 / 26)
+        let format = UIGraphicsImageRendererFormat()
+        format.opaque = false
+        format.scale = 3
+        return UIGraphicsImageRenderer(size: layout.canvas, format: format).image { ctx in
+            (text as NSString).draw(
+                at: layout.drawOrigin,
+                withAttributes: [
+                    .font: layout.font,
+                    .foregroundColor: UIColor.white,
+                ]
+            )
+            let (path, _) = cutoutGlyphPath(text: text, fontSize: fontSize, pad: pad)
+            let cg = ctx.cgContext
+            cg.setStrokeColor(UIColor.white.cgColor)
+            cg.setLineWidth(stroke)
+            cg.setLineJoin(.round)
+            cg.setLineCap(.round)
+            cg.addPath(path)
+            cg.strokePath()
+        }
+    }
+
     static func wordmarkGlyphPath(fontSize: CGFloat) -> (path: CGPath, canvas: CGSize) {
         cutoutGlyphPath(text: wordmarkText, fontSize: fontSize, pad: wordmarkPad)
     }
@@ -953,6 +982,7 @@ final class BlomixCutoutWordmarkNode: SKNode {
 // MARK: - Titre trou UIKit (Réglages / Guide / Crédits / Score / Multijoueur)
 
 /// Même matière que `BlomixCutoutWordmarkNode` : masque glyphe + dégradé skin + ombre interne.
+/// En Néon le tube est bouché, la lèvre est ôtée, et un halo magenta suit la lettre.
 @MainActor
 final class BlomixCutoutTitleView: UIView {
     private var text: String
@@ -961,6 +991,8 @@ final class BlomixCutoutTitleView: UIView {
     private let gradient = BlomixSkinGradientLayer()
     private let lip = CALayer()
     private let maskLayer = CALayer()
+    /// Porte le halo. Le masque est sur le dégradé, pas sur la vue : un masque avalerait l’ombre.
+    private let glow = CALayer()
     private var lastSize: CGSize = .zero
 
     init(text: String, fontSize: CGFloat, pad: CGFloat = 6) {
@@ -975,11 +1007,28 @@ final class BlomixCutoutTitleView: UIView {
         accessibilityTraits = .header
         accessibilityLabel = text
         translatesAutoresizingMaskIntoConstraints = false
+        clipsToBounds = false
+        layer.masksToBounds = false
         setContentHuggingPriority(.required, for: .horizontal)
         setContentHuggingPriority(.required, for: .vertical)
         // Largeur : se comprime si le titre (ex. « Joueurs disponibles ») chevauche Fermer.
         setContentCompressionResistancePriority(.defaultHigh, for: .horizontal)
         setContentCompressionResistancePriority(.required, for: .vertical)
+
+        glow.contentsGravity = .resize
+        glow.isHidden = true
+        glow.actions = [
+            "contents": NSNull(),
+            "bounds": NSNull(),
+            "position": NSNull(),
+            "hidden": NSNull(),
+            "shadowOpacity": NSNull(),
+            "shadowRadius": NSNull(),
+            "shadowColor": NSNull(),
+            "shadowOffset": NSNull(),
+            "shadowPath": NSNull(),
+        ]
+        layer.addSublayer(glow)
 
         gradient.actions = ["contents": NSNull()]
         layer.addSublayer(gradient)
@@ -991,7 +1040,8 @@ final class BlomixCutoutTitleView: UIView {
 
         maskLayer.contentsGravity = .resize
         maskLayer.actions = ["contents": NSNull()]
-        layer.mask = maskLayer
+        // Le remplissage seul est masqué. L’ombre de `glow` doit dépasser la lettre.
+        gradient.mask = maskLayer
 
         _ = NotificationCenter.default.addObserver(
             forName: .blomixAppearanceDidChange,
@@ -1053,17 +1103,37 @@ final class BlomixCutoutTitleView: UIView {
         let drawFrame = CGRect(origin: .zero, size: drawn)
         gradient.frame = drawFrame
         lip.frame = drawFrame
-        maskLayer.frame = drawFrame
-        maskLayer.contents = BlomixButtonRelief.cutoutMaskImage(
-            text: text,
-            fontSize: drawFont,
-            pad: drawPad
-        ).cgImage
-        lip.contents = BlomixButtonRelief.cutoutInnerShadowImage(
-            text: text,
-            fontSize: drawFont,
-            pad: drawPad
-        ).cgImage
+        maskLayer.frame = CGRect(origin: .zero, size: drawn)
+        let neon = BlomixNeonChrome.isActive
+        let mask = neon
+            ? BlomixButtonRelief.cutoutSolidMaskImage(text: text, fontSize: drawFont, pad: drawPad)
+            : BlomixButtonRelief.cutoutMaskImage(text: text, fontSize: drawFont, pad: drawPad)
+        maskLayer.contents = mask.cgImage
+        if neon {
+            lip.isHidden = true
+            lip.contents = nil
+            let reduced = BlomixNeonChrome.prefersReducedMotion
+            glow.isHidden = false
+            glow.frame = drawFrame
+            glow.contents = nil
+            let (path, _) = BlomixButtonRelief.cutoutGlyphPath(text: text, fontSize: drawFont, pad: drawPad)
+            glow.shadowPath = path
+            glow.shadowColor = BlomixNeonChrome.tubeMagenta.cgColor
+            glow.shadowOffset = .zero
+            glow.shadowOpacity = reduced ? 0.55 : 0.9
+            glow.shadowRadius = reduced ? 3 : 8
+        } else {
+            lip.isHidden = false
+            lip.contents = BlomixButtonRelief.cutoutInnerShadowImage(
+                text: text,
+                fontSize: drawFont,
+                pad: drawPad
+            ).cgImage
+            glow.isHidden = true
+            glow.contents = nil
+            glow.shadowPath = nil
+            glow.shadowOpacity = 0
+        }
     }
 }
 

@@ -29,6 +29,13 @@ final class BlomixProceduralSFX: @unchecked Sendable {
     private var nextIdx  = 0
     private let poolSize = 14
     private let sr: Double = 44_100
+    /// Frétillement Néon. Hors du pool : un Magix en cours n’est pas coupé.
+    /// Le `AVAudioPlayer` de la banque restait muet pour ce fichier.
+    private let frizzleNode = AVAudioPlayerNode()
+    private var frizzleBuffer: AVAudioPCMBuffer?
+    private var frizzleStartedAt: TimeInterval = -.greatestFiniteMagnitude
+    /// Une pose ou une ligne qui allume plusieurs cases ne relance pas le clip.
+    private static let frizzleCoalesce: TimeInterval = 0.20
 
     private init() {
         setupEngine()
@@ -42,6 +49,8 @@ final class BlomixProceduralSFX: @unchecked Sendable {
             engine.connect(node, to: engine.mainMixerNode, format: mono)
             players.append(node)
         }
+        engine.attach(frizzleNode)
+        engine.connect(frizzleNode, to: engine.mainMixerNode, format: mono)
         engine.mainMixerNode.outputVolume = 1.0
 
         // Redémarrage automatique sur changement de config (route audio, interruption…)
@@ -60,6 +69,7 @@ final class BlomixProceduralSFX: @unchecked Sendable {
         do {
             try engine.start()
             for node in players where !node.isPlaying { node.play() }
+            if !frizzleNode.isPlaying { frizzleNode.play() }
         } catch {
             // L'engine redémarrera au prochain appel via restartIfNeeded()
         }
@@ -69,6 +79,51 @@ final class BlomixProceduralSFX: @unchecked Sendable {
     func restartIfNeeded() {
         guard !engine.isRunning else { return }
         startEngine()
+    }
+
+    // MARK: - Frétillement Néon
+
+    /// Le fichier culmine à 0,80. À plein volume maître il couvre les autres sons.
+    /// Un sixième restait trop fort : le gain est un douzième.
+    private static let frizzleGain: Float = 1.0 / 12.0
+
+    /// `neon_frizzle.wav`, un douzième du volume maître, sans curseur. Un départ dans les 0,20 s est ignoré.
+    func playNeonFrizzle() {
+        let now = CACurrentMediaTime()
+        if now - frizzleStartedAt < Self.frizzleCoalesce { return }
+        restartIfNeeded()
+        guard engine.isRunning, let buffer = loadFrizzleBuffer() else { return }
+        frizzleStartedAt = now
+        frizzleNode.volume = masterVol * Self.frizzleGain
+        if !frizzleNode.isPlaying { frizzleNode.play() }
+        frizzleNode.scheduleBuffer(buffer, at: nil, options: [.interrupts], completionHandler: nil)
+    }
+
+    private func loadFrizzleBuffer() -> AVAudioPCMBuffer? {
+        if let frizzleBuffer { return frizzleBuffer }
+        let raw = "neon_frizzle.wav" as NSString
+        guard let url = Bundle.main.url(
+            forResource: raw.deletingPathExtension,
+            withExtension: raw.pathExtension
+        ) else { return nil }
+        guard let file = try? AVAudioFile(forReading: url) else { return nil }
+        let format = AVAudioFormat(standardFormatWithSampleRate: sr, channels: 1)!
+        let frames = AVAudioFrameCount(file.length)
+        guard frames > 0,
+              file.processingFormat.sampleRate == format.sampleRate,
+              file.processingFormat.channelCount == format.channelCount,
+              file.processingFormat.commonFormat == format.commonFormat,
+              file.processingFormat.isInterleaved == format.isInterleaved,
+              let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frames)
+        else { return nil }
+        do {
+            try file.read(into: buffer)
+        } catch {
+            return nil
+        }
+        guard buffer.frameLength > 0 else { return nil }
+        frizzleBuffer = buffer
+        return buffer
     }
 
     // MARK: - Helpers

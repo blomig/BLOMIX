@@ -439,7 +439,7 @@ private final class TrophyCell: UIView {
         caption.translatesAutoresizingMaskIntoConstraints = false
         unseenDot.isUserInteractionEnabled = false
         unseenDot.clipsToBounds = true
-        unseenDot.layer.cornerRadius = 4.5
+        unseenDot.layer.cornerRadius = 5.5
         unseenDot.translatesAutoresizingMaskIntoConstraints = false
         addSubview(cible)
         addSubview(stars)
@@ -461,8 +461,8 @@ private final class TrophyCell: UIView {
             caption.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 2),
             caption.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -2),
             caption.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -2),
-            unseenDot.widthAnchor.constraint(equalToConstant: 9),
-            unseenDot.heightAnchor.constraint(equalToConstant: 9),
+            unseenDot.widthAnchor.constraint(equalToConstant: 11),
+            unseenDot.heightAnchor.constraint(equalToConstant: 11),
             unseenDot.topAnchor.constraint(equalTo: cible.topAnchor, constant: 4),
             unseenDot.trailingAnchor.constraint(equalTo: cible.trailingAnchor, constant: -4),
         ])

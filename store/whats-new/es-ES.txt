@@ -1,1 +1,4 @@
-• En un Desafío, una puntuación en curso ya no aparece dos veces, una como Jugador desconocido.
+• Salón de trofeos: una categoría Super, con Puntos y Energía. En Locura, Condena.
+• Puntuaciones: en Normal, Super se une a Arcade, Five y Zen.
+• Neón Arcade propone los colores Alea, que se distinguen mejor. Al salir de Neón, vuelven los colores de antes.
+• El aviso de actualización tiene el mismo estilo que los botones.

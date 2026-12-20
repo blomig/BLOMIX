@@ -48,6 +48,30 @@ final class BlomixSKButtonNode: SKNode {
     /// Figé à la construction. Encre et Classique ne passent pas par le chemin Néon.
     private var usesNeonChrome = false
     private weak var neonRingNode: SKSpriteNode?
+    /// Couleur de l’enseigne, figée au texte de construction.
+    private var neonSignColor: UIColor = BlomixNeonChrome.tubeMagenta
+
+    /// Légende sous le titre, même néon. Nil en Classique et en Encre.
+    var neonCaptionColor: SKColor? {
+        guard usesNeonChrome else { return nil }
+        return SKColor(cgColor: neonSignColor.cgColor)
+    }
+
+    /// Couleur de l’enseigne, pour un arc posé sur le contour.
+    var neonSignSKColor: SKColor {
+        SKColor(cgColor: neonSignColor.cgColor)
+    }
+
+    /// Anneau de l’enseigne : `buttonSize` réduit de 4 pt de chaque côté, comme `signRingTexture`.
+    func neonRingLoop() -> BlomixNeonCoronaNode.Loop? {
+        guard usesNeonChrome else { return nil }
+        let width = buttonSize.width - 8
+        let height = buttonSize.height - 8
+        guard width > 2, height > 2 else { return nil }
+        let stored = wellNode?.userData?["cornerRadius"] as? CGFloat
+        let radius = stored ?? Self.cornerRadius
+        return .roundedRect(width: width, height: height, corner: min(radius, height / 2))
+    }
     /// `false` : la gouttière est la piste neutre. `true` : le dégradé du skin.
     private var wellShowsSkin = true
     private var skinObserver: NSObjectProtocol?
@@ -363,6 +387,7 @@ final class BlomixSKButtonNode: SKNode {
     ) {
         usesNeonChrome = true
         buttonSize = size
+        neonSignColor = BlomixNeonChrome.signColor(for: text)
         let well = BlomixSkinGradient.makeWellNode(
             size: size,
             cornerRadius: cornerRadius,
@@ -380,7 +405,7 @@ final class BlomixSKButtonNode: SKNode {
         wellNode = well
 
         let ring = SKSpriteNode(
-            texture: BlomixNeonChrome.signRingTexture(size: size, cornerRadius: cornerRadius),
+            texture: BlomixNeonChrome.signRingTexture(size: size, cornerRadius: cornerRadius, color: neonSignColor),
             size: size
         )
         ring.name = "blomixNeonRing"
@@ -399,13 +424,15 @@ final class BlomixSKButtonNode: SKNode {
             label.name = labelName
             label.fontName = BlomixTypography.fontName(.display)
             label.fontSize = fontSize
-            label.fontColor = .white
+            // Le tube est un sprite. Le label reste pour le texte et VoiceOver.
+            label.fontColor = .clear
             label.horizontalAlignmentMode = .center
             label.verticalAlignmentMode = .center
             label.position = CGPoint(x: 0, y: 1)
             label.zPosition = 1
             inner.addChild(label)
             labelNode = label
+            installNeonSign(on: label)
         }
 
         if let systemName {
@@ -434,7 +461,37 @@ final class BlomixSKButtonNode: SKNode {
             fill.colorBlendFactor = 1
         }
         let radius = (wellNode?.userData?["cornerRadius"] as? CGFloat) ?? Self.cornerRadius
-        neonRingNode?.texture = BlomixNeonChrome.signRingTexture(size: buttonSize, cornerRadius: radius)
+        neonRingNode?.texture = BlomixNeonChrome.signRingTexture(
+            size: buttonSize,
+            cornerRadius: radius,
+            color: neonSignColor
+        )
+    }
+
+    /// Tube creux par-dessus le label invisible.
+    private func installNeonSign(on label: SKLabelNode) {
+        label.childNode(withName: "blomixNeonSign")?.removeFromParent()
+        let text = label.text ?? ""
+        guard !text.isEmpty else { return }
+        var pointSize = label.fontSize
+        let face = BlomixNeonTypography.font(role: .display, size: pointSize)
+        let inner = max(44, buttonSize.width - Self.padH * 2)
+        var width = (text as NSString).size(withAttributes: [.font: face]).width
+        while width > inner, pointSize > label.fontSize * 0.7 {
+            pointSize -= 0.5
+            let shrunk = BlomixNeonTypography.font(role: .display, size: pointSize)
+            width = (text as NSString).size(withAttributes: [.font: shrunk]).width
+        }
+        let sign = BlomixNeonChrome.signTexture(
+            text: text,
+            pointSize: pointSize,
+            tube: neonSignColor,
+            glow: neonSignColor
+        )
+        let sprite = SKSpriteNode(texture: sign.texture, size: sign.size)
+        sprite.name = "blomixNeonSign"
+        sprite.zPosition = 2
+        label.addChild(sprite)
     }
 
     /// Un éclair, pas une boucle. Photosensibilité : 0,12 s, une seule fois.
@@ -575,7 +632,8 @@ final class BlomixSKButtonNode: SKNode {
     func refreshChrome() {
         if usesNeonChrome {
             labelNode?.fontName = BlomixTypeRole.neonDisplayPostScriptName
-            labelNode?.fontColor = .white
+            labelNode?.fontColor = .clear
+            if let labelNode { installNeonSign(on: labelNode) }
             refreshNeonRing()
             return
         }
@@ -736,6 +794,9 @@ final class BlomixSKButtonNode: SKNode {
 
     func setText(_ text: String) {
         labelNode?.text = text
+        if usesNeonChrome, let labelNode {
+            installNeonSign(on: labelNode)
+        }
     }
 
     static func fittingSize(for text: String, fontSize: CGFloat, maxWidth: CGFloat = .greatestFiniteMagnitude) -> CGSize {

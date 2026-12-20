@@ -1,1 +1,4 @@
-• Dans le Défi, un score en cours n’apparaît plus deux fois, dont une sous « Joueur inconnu ».
+• Salon : une catégorie Super, avec Score et Énergie. Dans Folie, Damnation.
+• Scores : sous Normal, Super rejoint Arcade, Five et Zen.
+• Néon Arcade propose les couleurs Alea, plus contrastées. En quittant Néon, les couleurs d’avant reviennent.
+• La bannière de mise à jour a le même style que les boutons.

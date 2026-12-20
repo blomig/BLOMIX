@@ -121,7 +121,19 @@ final class BlomixRulesGuideViewController: UIViewController {
             ?? UIColor(red: 1.0, green: 0.45, blue: 0.0, alpha: 1)
         titleLabel.font = BlomixTypography.displayFont(size: 17)
         titleLabel.numberOfLines = 1
+        if BlomixTypeRole.usesNeonFaces {
+            titleLabel.adjustsFontSizeToFitWidth = true
+            titleLabel.minimumScaleFactor = 0.7
+            titleLabel.lineBreakMode = .byTruncatingTail
+        }
         textStack.addArrangedSubview(titleLabel)
+        if BlomixTypeRole.usesNeonFaces {
+            BlomixNeonTypography.applyTitleHalo(
+                to: titleLabel,
+                tube: titleLabel.textColor ?? BlomixNeonChrome.tubeCyan,
+                compact: true
+            )
+        }
 
         if kind == .magix {
             let intro = UILabel()

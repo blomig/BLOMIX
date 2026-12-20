@@ -1,1 +1,4 @@
-• In una Sfida, un punteggio in corso non compare più due volte, una come Giocatore sconosciuto.
+• Salone dei trofei: una categoria Super, con Punteggio ed Energia. In Follia, Dannazione.
+• Punteggi: sotto Normale, Super si aggiunge ad Arcade, Five e Zen.
+• Neon Arcade propone i colori Alea, che si distinguono meglio. Uscendo da Neon, tornano i colori di prima.
+• L’avviso di aggiornamento ha lo stesso stile dei pulsanti.

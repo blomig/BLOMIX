@@ -49,7 +49,7 @@ Blocs spéciaux rares (~**3 %** de probabilité cumulée) déclenchant un effet 
 | **COLORX** | O | Roulette de couleur : efface tous les blocs de la couleur choisie (score chaîne) |
 | **SAINTX** (cleanx) | ∞ | Efface toute la grille et laisse un Brix valant le nombre de cases supprimées ; **+200 pts** bonus (en Arcade : × le multiplicateur du stage) |
 | **TWISTX** | § | Échange **automatique** : une couleur aléatoire présente sur la grille ↔ tous les Brix (valeur = minimum des Brix existants, défaut 3) |
-| **BOMBX** | B | Peint (cases **déjà occupées** seulement) : atterrissage + voisins 8-connexes + 1 hop aléatoire par voisin + **encore 1 hop** (tâche 3 rangs) en une couleur ; chaînes ; puis **+1 bombe** au stock (garanti même sans clear). Rareté ≈ SAINTX. **Arcade / Zen / Five** uniquement |
+| **BOMBX** | B | Peint (cases **déjà occupées** seulement) : atterrissage + voisins 8-connexes + 1 hop aléatoire par voisin + **encore 1 hop** (tâche 3 rangs) en une couleur ; chaînes ; puis **+1 bombe** au stock (garanti même sans clear). Rareté ≈ SAINTX. **Pas en Duel.** Le Défi Super part de 0 bombe et en gagne aussi |
 
 Les fractions exactes par variante sont dans [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) §7. Catalogue et pistes : [MAGIX.md](MAGIX.md).
 
@@ -285,7 +285,7 @@ Détail appariement / défis : [PVP_MATCHING.md](PVP_MATCHING.md). Bots : [BOT_D
 
 ## 10. Analyse des coups
 
-En fin de partie Arcade / Zen / Five, un récapitulatif indique la **justesse** des placements et permet de revoir le **pire coup**. Il n’y a plus de bouton hint en cours de partie. Absent en Défi. En **Encre**, cette revue (mini-grille, ligne entrante, trois blocs de la file) reprend le papier et les taches de la partie. Le voile et les textes restent ceux du Clair. En Classique, les aplats de cette revue ne changent pas.
+En fin de partie Arcade / Zen / Five, un récapitulatif indique la **justesse** des placements et permet de revoir le **pire coup**. Il n’y a plus de bouton hint en cours de partie. Absent en Défi. En **Encre**, cette revue (mini-grille, ligne entrante, trois blocs de la file) reprend le papier et les taches de la partie. Le voile et les textes restent ceux du Clair. En **Néon**, la même revue reprend les tubes, les cases vides sombres et les disques Magix ; l’aperçu de ligne montre le haut du tube. Le voile et les textes restent ceux du sombre. En Classique, les aplats de cette revue ne changent pas.
 
 Le pourcentage **ne compte pas** les Magix ni les bombes : seuls les placements de Blox / Brix sont évalués, sur un horizon de 3 blocs visibles (P0, P1, P2). Sous le chiffre, la phrase affichée est « Les Magix ne sont pas notés » (les bombes sont aussi hors calcul, la phrase ne les cite pas).
 

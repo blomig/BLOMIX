@@ -596,6 +596,26 @@ Noms propres **non traduits**. `magix_all_nine` et `magix_saintx_ultime` n’en 
 - phrase : Ouvre l'overlay RECORD en Zen
 - notes :
 
+### Super
+
+#### `super_score`
+- courbe : quality
+- seuils : 0 · **200** · **2000** · **10000**
+- aujourd’hui : Score
+- nom : …
+- maître : Hors limite
+- phrase : Meilleur score Super : 200, 2k, 10k.
+- notes : même courbe que `zen_score`. Rétroactif depuis le record local, sans toast. Un score déjà à 3 étoiles ne paie pas le BOMBX.
+
+#### `super_energy`
+- courbe : quality
+- seuils : 0 · **1** · **3** · **5**
+- aujourd’hui : Énergie
+- nom : …
+- maître : Chargé
+- phrase : Bombes gagnées par un BOMBX en Défi Super : 1, 3, 5.
+- notes : cumul des parties. Pas de rétroactif.
+
 ### Folie
 
 #### `share_home`
@@ -696,6 +716,15 @@ Noms propres **non traduits**. `magix_all_nine` et `magix_saintx_ultime` n’en 
 - maître : Coloriste
 - phrase : Se débarrasser d'une couleur sans COLORX
 - notes : 
+
+#### `damnation`
+- courbe : quality
+- seuils : 0 · **50** · **80** · **100**
+- aujourd’hui : Damnation
+- nom : …
+- maître : Damné
+- phrase : Somme des chiffres des Brix sur la grille : 50, 80, 100.
+- notes : pic avant les dégâts de chaîne. 50 peut être un SAINTX seul (max 63). 80 et 100 demandent un TwistX qui recopie ce chiffre. Pas de rétroactif.
 ---
 
 ### Secrets (mur Folie, caption `???` tant que 0)

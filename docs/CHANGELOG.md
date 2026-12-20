@@ -7,9 +7,9 @@ Versions alignées sur `MARKETING_VERSION` dans Xcode.
 
 ---
 
-## [10.1] — prête pour la review (branche `super`, `MARKETING_VERSION` 10.1, build 182)
+## [10.1] — en review (branche `super`, `MARKETING_VERSION` 10.1, build 182, envoyé le 20/12/2026)
 
-iPhone et Watch sont en 10.1, build 182. La 10.0 (build 181) reste en vente. Le popup est la campagne `10.1`. Les notes App Store (6 langues) disent l’écart depuis la 10.0. La pastille 11 pt reste dans ce changelog et hors des notes joueur.
+iPhone et Watch sont en 10.1, build 182. La review `02a8ff81-2c85-4bf5-9b81-659b62ca5065` a été envoyée le 20 décembre 2026 (`submittedDate` 2026-12-20T08:21:28.476Z), publication automatique à l’approbation (`AFTER_APPROVAL`). La fiche est `a4609774-c819-44a7-97dd-710ccbcdb033`, le build `dcd47a3e-db70-4c6c-826b-1424a17e16cd`. Cette soumission ne contient que la version : aucun classement nouveau. Le popup est la campagne `10.1`. Les notes App Store (6 langues) disent l’écart depuis la 10.0. La 10.0 (build 181) reste en vente. La pastille 11 pt reste dans ce changelog et hors des notes joueur.
 
 ### Ajouté
 

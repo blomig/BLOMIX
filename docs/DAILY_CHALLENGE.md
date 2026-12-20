@@ -1,6 +1,6 @@
 # BLOMIX — Défi du jour (graine)
 
-> **Statut** : la source est **10.1 / 182** (popup campagne `10.1`). Le binaire en vente est **10.0 / 181** (Néon Arcade, popup campagne `10.0`, review `e42ecab2-4b65-4f70-b7eb-291014c62dfa`, envoyée le 18 décembre 2026, en vente au 20 décembre 2026). **9.9 / 180** (popup campagne `9.9`, envoyée le 15 décembre 2026, review `5ec17ff7-61f8-409d-a88d-e76c5e0d0723`, publication automatique). **9.8 / 177** était la version d’avant.  
+> **Statut** : la source est **10.1 / 182**, en review (popup campagne `10.1`, review `02a8ff81-2c85-4bf5-9b81-659b62ca5065`, envoyée le 20 décembre 2026, publication automatique). Le binaire en vente est **10.0 / 181** (Néon Arcade, popup campagne `10.0`, review `e42ecab2-4b65-4f70-b7eb-291014c62dfa`, envoyée le 18 décembre 2026, en vente au 20 décembre 2026). **9.9 / 180** (popup campagne `9.9`, envoyée le 15 décembre 2026, review `5ec17ff7-61f8-409d-a88d-e76c5e0d0723`, publication automatique). **9.8 / 177** était la version d’avant.  
 > **CloudKit** : `DailyScore`, `FiveDailyScore` et `SuperDailyScore` en **Production**. Parties sauvegardées : `DailyLiveScore` est en **Production** (déployé le 13 décembre 2026).  
 > **Game Center** : `dailywins_arc`, `dailywin_five`, `dailywin_super`, et `SuperMode` (record de run, en vente avec la 9.3).  
 > **Version de référence** : 10.1  

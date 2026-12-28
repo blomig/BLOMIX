@@ -7,9 +7,22 @@ Versions alignées sur `MARKETING_VERSION` dans Xcode.
 
 ---
 
-## [10.1] — en review (branche `super`, `MARKETING_VERSION` 10.1, build 182, envoyé le 20/12/2026)
+## [10.2] — notes prêtes (branche `super`, `MARKETING_VERSION` 10.2, build 183)
 
-iPhone et Watch sont en 10.1, build 182. La review `02a8ff81-2c85-4bf5-9b81-659b62ca5065` a été envoyée le 20 décembre 2026 (`submittedDate` 2026-12-20T08:21:28.476Z), publication automatique à l’approbation (`AFTER_APPROVAL`). La fiche est `a4609774-c819-44a7-97dd-710ccbcdb033`, le build `dcd47a3e-db70-4c6c-826b-1424a17e16cd`. Cette soumission ne contient que la version : aucun classement nouveau. Le popup est la campagne `10.1`. Les notes App Store (6 langues) disent l’écart depuis la 10.0. La 10.0 (build 181) reste en vente. La pastille 11 pt reste dans ce changelog et hors des notes joueur.
+iPhone et Watch sont en 10.2, build 183. La 10.1 (build 182) est en vente. Le popup de ce binaire est la campagne `10.2`. Les notes App Store (6 langues) disent l’écart depuis la 10.1.
+
+### Ajouté
+
+- **Missions du jour** : trois cartes entre le nom et le titre, dans le puits du skin et la police du style. Une facile, une moyenne, une dure, les mêmes pour tout le monde ce jour UTC (23 / 24 / 25, le trio ne se répète qu’au bout de 13 800 jours). La progression reste sur l’appareil (`blomix_daily_missions_v1`). Une mission remplie crédite un BOMBX, même file qu’un trophée qui atteint 3 étoiles. Une partie Arcade, Zen ou Five neuve n’en pose qu’une, en B. Le stock (Salon + missions) s’affiche à côté du nom, « B ×N », seulement s’il en reste. Sous les cartes : « Remplissez les 3 missions et gagnez une bombe ! ». Une carte de score avance aussi quand on quitte une partie sauvegardée : le meilleur score du jour, pas seulement le game over. Jusqu’à trois crédits de mission par jour. Rien au tutoriel, en Duel comme récompense posée, au Défi, ni sur une reprise. La coche est verte. La barre n’apparaît que si la cible dépasse 1. SAINTX et BOMBX ne sont que dans le lot dur.
+
+### Changé
+
+- **Néon, couleurs** : la proposition Alea et le message « Néon verrouillé » passent par le dialogue du jeu (`BlomixInAppDialogView`). Puits du skin, capsule et police du style courant. Plus d’alerte système.
+- **Nouveautés 10.2** : la popup (campagne `10.2`) et les notes App Store (6 langues) disent l’écart depuis la 10.1 : trois missions du jour entre le nom et le titre ; chaque mission remplie ajoute un BOMBX, une partie Arcade, Five ou Zen neuve en pose un, le stock est à côté du nom ; les dialogues Néon suivent le style du jeu. Les puces 10.1 restent dans les langues et ne s’affichent plus.
+
+## [10.1] — en vente (branche `super`, `MARKETING_VERSION` 10.1, build 182, envoyé le 20/12/2026)
+
+iPhone et Watch sont en 10.1, build 182. La review `02a8ff81-2c85-4bf5-9b81-659b62ca5065` a été envoyée le 20 décembre 2026 (`submittedDate` 2026-12-20T08:21:28.476Z), publication automatique à l’approbation (`AFTER_APPROVAL`). La fiche est `a4609774-c819-44a7-97dd-710ccbcdb033`, le build `dcd47a3e-db70-4c6c-826b-1424a17e16cd`. Cette soumission ne contient que la version : aucun classement nouveau. Le popup est la campagne `10.1`. Les notes App Store (6 langues) disent l’écart depuis la 10.0. Elle est en vente. La 10.0 (build 181) reste en vente. La pastille 11 pt reste dans ce changelog et hors des notes joueur.
 
 ### Ajouté
 

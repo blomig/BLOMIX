@@ -1,4 +1,3 @@
-• Salon : une catégorie Super, avec Score et Énergie. Dans Folie, Damnation.
-• Scores : sous Normal, Super rejoint Arcade, Five et Zen.
-• Néon Arcade propose les couleurs Alea, plus contrastées. En quittant Néon, les couleurs d’avant reviennent.
-• La bannière de mise à jour a le même style que les boutons.
+• Missions du jour, entre le nom et le titre : trois cartes, une phrase, une barre ou une coche verte.
+• Chaque mission remplie ajoute un BOMBX. Une partie Arcade, Five ou Zen neuve en pose un, en B. Le stock s’affiche à côté du nom.
+• Les dialogues Néon suivent le style du jeu.

@@ -162,6 +162,7 @@
 		N3F000132FFCF101003991E1 /* Orbitron-Variable.ttf in Resources */ = {isa = PBXBuildFile; fileRef = N3F000032FFCF101003991E1 /* Orbitron-Variable.ttf */; };
 		N3F000142FFCF101003991E1 /* Orbitron-OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = N3F000042FFCF101003991E1 /* Orbitron-OFL.txt */; };
 		N3F000172FFCF101003991E1 /* BlomixNeonTypography.swift in Sources */ = {isa = PBXBuildFile; fileRef = N3F000072FFCF101003991E1 /* BlomixNeonTypography.swift */; };
+		D4A11A172FFCF201003991E1 /* BlomixDailyMissions.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4A11A072FFCF201003991E1 /* BlomixDailyMissions.swift */; };
 		N3F000182FFCF101003991E1 /* NeonFontTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = N3F000082FFCF101003991E1 /* NeonFontTests.swift */; };
 		C4A7E0062FFCE001003991E1 /* BlomixNewInkRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4A7E0052FFCE001003991E1 /* BlomixNewInkRenderer.swift */; };
 		E3C8961B2FFCC2EF003991E8 /* ChangaOne-Italic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E3C8961A2FFCC2EF003991E8 /* ChangaOne-Italic.ttf */; };
@@ -334,6 +335,7 @@
 		N3F000032FFCF101003991E1 /* Orbitron-Variable.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Orbitron-Variable.ttf"; sourceTree = "<group>"; };
 		N3F000042FFCF101003991E1 /* Orbitron-OFL.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "Orbitron-OFL.txt"; sourceTree = "<group>"; };
 		N3F000072FFCF101003991E1 /* BlomixNeonTypography.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlomixNeonTypography.swift; sourceTree = "<group>"; };
+		D4A11A072FFCF201003991E1 /* BlomixDailyMissions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlomixDailyMissions.swift; sourceTree = "<group>"; };
 		N3F000082FFCF101003991E1 /* NeonFontTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NeonFontTests.swift; sourceTree = "<group>"; };
 		C4A7E0052FFCE001003991E1 /* BlomixNewInkRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlomixNewInkRenderer.swift; sourceTree = "<group>"; };
 		E3C8961A2FFCC2EF003991E8 /* ChangaOne-Italic.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "ChangaOne-Italic.ttf"; sourceTree = "<group>"; };
@@ -433,6 +435,7 @@
 				N3F000032FFCF101003991E1 /* Orbitron-Variable.ttf */,
 				N3F000042FFCF101003991E1 /* Orbitron-OFL.txt */,
 				N3F000072FFCF101003991E1 /* BlomixNeonTypography.swift */,
+				D4A11A072FFCF201003991E1 /* BlomixDailyMissions.swift */,
 				C4A7E0052FFCE001003991E1 /* BlomixNewInkRenderer.swift */,
 				E3C896162FFC301E003991E8 /* BlomixProceduralSFX.swift */,
 				100000000000000000000001 /* AppDelegate.swift */,
@@ -935,6 +938,7 @@
 				100000000000000000000341 /* BlomixInkChrome.swift in Sources */,
 				A1B2C3D52FFCE010003991E1 /* BlomixNeon.swift in Sources */,
 				N3F000172FFCF101003991E1 /* BlomixNeonTypography.swift in Sources */,
+				D4A11A172FFCF201003991E1 /* BlomixDailyMissions.swift in Sources */,
 				1000000000000000000002C1 /* BlomixSkinGradient.swift in Sources */,
 				1000000000000000000001B5 /* BlomixUIButtonStyle.swift in Sources */,
 				1000000000000000000001B7 /* BlomixEloManager.swift in Sources */,
@@ -1241,7 +1245,7 @@
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_ENTITLEMENTS = Blomix/Blomix.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 182;
+				CURRENT_PROJECT_VERSION = 183;
 				DEVELOPMENT_TEAM = 337CZP5VR7;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Blomix/Info.plist;
@@ -1251,7 +1255,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 10.1;
+				MARKETING_VERSION = 10.2;
 				PRODUCT_BUNDLE_IDENTIFIER = blomig.BLOMIX;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -1272,7 +1276,7 @@
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_ENTITLEMENTS = Blomix/BlomixRelease.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 182;
+				CURRENT_PROJECT_VERSION = 183;
 				DEVELOPMENT_TEAM = 337CZP5VR7;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Blomix/Info.plist;
@@ -1282,7 +1286,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 10.1;
+				MARKETING_VERSION = 10.2;
 				PRODUCT_BUNDLE_IDENTIFIER = blomig.BLOMIX;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -1302,7 +1306,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = ../Watch/BLOMIXWatch.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 182;
+				CURRENT_PROJECT_VERSION = 183;
 				DEVELOPMENT_TEAM = 337CZP5VR7;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = ../Watch/Info.plist;
@@ -1310,7 +1314,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 10.1;
+				MARKETING_VERSION = 10.2;
 				PRODUCT_BUNDLE_IDENTIFIER = blomig.BLOMIX.watchkitapp;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
@@ -1328,7 +1332,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = ../Watch/BLOMIXWatch.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 182;
+				CURRENT_PROJECT_VERSION = 183;
 				DEVELOPMENT_TEAM = 337CZP5VR7;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = ../Watch/Info.plist;
@@ -1336,7 +1340,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 10.1;
+				MARKETING_VERSION = 10.2;
 				PRODUCT_BUNDLE_IDENTIFIER = blomig.BLOMIX.watchkitapp;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;

@@ -92,6 +92,8 @@ Au **premier** chargement du store après cette règle, chaque trophée déjà �
 
 Le crédit est consommé au début d’une **nouvelle** partie **Arcade, Zen ou Five** : `currentBlock` devient un BOMBX (MAGIX B). Les deux blocs suivants restent tirés comme d’habitude. Les taux `MagixRules` ne changent pas (D9).
 
+Une mission du jour remplie ajoute **1** au même `pending`, sans `creditedIDs` (elle peut revenir un autre jour). `pendingSources` dit si le crédit est un trophée ou une mission, pour la note sous le mot-marque. Les crédits déjà en file avant ce champ restent des trophées. Une partie neuve n’en consomme qu’un, même si le stock en contient plusieurs. L’accueil affiche le reste à côté du nom (`mission.stock_count`, « B ×N ») seulement si le compte est au moins 1.
+
 Pas de crédit consommé pour : reprise de sauvegarde, tutoriel (file scriptée), Duel / PvP, Défi Arcade et Défi Five (file seedée commune, classements partagés). Une note discrète (`trophy.magix_b_reward`, 6 langues) explique d’où vient le bloc.
 
 Persistance : `UserDefaults` `blomix_trophy_magix_b_v1`, à part de `blomix_trophies_v1`, pour que l’ancien JSON reste lisible.

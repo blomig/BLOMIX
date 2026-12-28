@@ -1,4 +1,3 @@
-• Salão de troféus: uma categoria Super, com Pontuação e Energia. Em Fúria, Danação.
-• Pontos: em Normal, Super se junta a Arcade, Five e Zen.
-• Neon Arcade propõe as cores Alea, mais fáceis de distinguir. Ao sair do Neon, as cores de antes voltam.
-• O aviso de atualização tem o mesmo estilo dos botões.
+• Missões do dia, entre o nome e o título: três cartas, uma frase, uma barra ou um visto verde.
+• Cada missão cumprida adiciona um BOMBX. Uma partida nova de Arcade, Five ou Zen coloca um, como B. O estoque aparece ao lado do nome.
+• Os diálogos Neon seguem o estilo do jogo.

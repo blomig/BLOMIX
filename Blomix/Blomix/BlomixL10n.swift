@@ -950,6 +950,10 @@ enum BlomixL10n {
     static var whatsNewScoresSuper: String { tr("whatsnew.scores_super", comment: "10.1 — Normal Scores gains a Super tab beside Arcade, Five, and Zen") }
     static var whatsNewNeonAlea: String { tr("whatsnew.neon_alea", comment: "10.1 — Neon offers Alea colors and restores the previous skin on leave") }
     static var whatsNewUpdateBanner: String { tr("whatsnew.update_banner", comment: "10.1 — the update banner matches the game buttons") }
+    /// Campagne 10.2.
+    static var whatsNewMissions: String { tr("whatsnew.missions", comment: "10.2 — daily missions between the name and the title") }
+    static var whatsNewMissionBomb: String { tr("whatsnew.mission_bomb", comment: "10.2 — a finished mission adds a BOMBX; one B opens the next new game") }
+    static var whatsNewNeonDialog: String { tr("whatsnew.neon_dialog", comment: "10.2 — Neon dialogs match the game style") }
     /// Campagne 9.0, plus affichées.
     static var whatsNewInk: String { tr("whatsnew.ink", comment: "9.0 — Ink look, watercolor on paper, beside Dark and Light") }
     static var whatsNewHomeDoors: String { tr("whatsnew.home_doors", comment: "9.0 — home has Play, Challenges, and Duel, mode chosen underneath") }
@@ -1003,6 +1007,25 @@ enum BlomixL10n {
     /// Premier bloc d’une partie solo neuve, après un trophée nouvellement maxé (3 étoiles).
     static var trophyMagixBReward: String {
         tr("trophy.magix_b_reward", comment: "Discreet note: this BOMBX is the reward for a newly maxed trophy")
+    }
+    /// Carte d’une mission du jour. `id` = clé `mission.<id>`.
+    static func dailyMission(_ id: String) -> String {
+        tr("mission.\(id)", comment: "Daily mission card, between the player name and the title")
+    }
+    /// Même BOMBX que le trophée, quand la mission du jour vient d’être créditée.
+    static var dailyMissionBombReward: String {
+        tr("mission.bomb_reward", comment: "Discreet note: this BOMBX is the reward for a completed daily mission")
+    }
+    /// Compte court à côté du nom. La lettre B ne se traduit pas.
+    static func magixBStockCount(_ count: Int) -> String {
+        String(format: tr("mission.stock_count", comment: "Home, beside the player name; %lld = pending BOMBX. Letter B stays."), count)
+    }
+    static func magixBStockAccessibility(_ count: Int) -> String {
+        String(format: tr("mission.stock_a11y", comment: "VoiceOver for the pending BOMBX count; %lld = count. BOMBX stays untranslated."), count)
+    }
+    /// Phrase sous les trois cartes. Le français est fixé par le mainteneur.
+    static var dailyMissionPrompt: String {
+        tr("mission.prompt", comment: "Line under the three daily mission cards")
     }
 
     // MARK: - Sondage 8.8

@@ -1,4 +1,3 @@
-• Trophäen-Salon: eine Kategorie Super, mit Punktzahl und Energie. In Wild: Verdammnis.
-• Scores: unter Normal steht Super neben Arcade, Five und Zen.
-• Neon-Arcade schlägt die Alea-Farben vor, in Neon leichter zu unterscheiden. Beim Verlassen gelten wieder die vorherigen Farben.
-• Der Hinweis auf ein Update hat denselben Stil wie die Schaltflächen.
+• Tagesmissionen, zwischen Name und Titel: drei Karten, ein Satz, ein Balken oder ein grünes Häkchen.
+• Jede erledigte Mission gibt ein BOMBX. Eine neue Partie Arcade, Five oder Zen legt eines, als B. Der Vorrat steht neben dem Namen.
+• Die Neon-Dialoge haben denselben Stil wie das Spiel.

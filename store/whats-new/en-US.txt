@@ -1,4 +1,3 @@
-• Trophy lounge: a Super category, with Score and Energy. In Wild, Damnation.
-• Scores: under Normal, Super joins Arcade, Five, and Zen.
-• Neon Arcade offers Alea colors, easier to tell apart. Leaving Neon brings the previous colors back.
-• The update banner matches the buttons.
+• Daily missions, between your name and the title: three cards, a line, a bar or a green check.
+• Each finished mission adds a BOMBX. A new Arcade, Five, or Zen game places one, as a B. The stock sits beside your name.
+• Neon dialogs match the look of the game.

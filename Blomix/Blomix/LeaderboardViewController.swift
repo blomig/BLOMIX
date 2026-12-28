@@ -2856,13 +2856,13 @@ final class SettingsViewController: UIViewController, UIColorPickerViewControlle
     }
 
     private func presentNeonLockedAlert() {
-        let alert = UIAlertController(
+        let host: UIView = view.window ?? view
+        BlomixInAppDialogView.present(
+            in: host,
             title: BlomixL10n.settingsVisualStyleNeon,
             message: BlomixL10n.neonLockedMessage,
-            preferredStyle: .alert
+            buttonTitle: BlomixL10n.ok
         )
-        alert.addAction(UIAlertAction(title: BlomixL10n.ok, style: .default))
-        present(alert, animated: true)
     }
 
     private func makeAppearanceChip(title: String, selected: Bool, look: BlomixLook, locked: Bool = false) -> UIButton {

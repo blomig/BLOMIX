@@ -2161,17 +2161,20 @@ enum BlomixNeonSkinOffer {
         let currentId = catalog.selectedSkinId
         guard currentId != BlomixSkinCatalog.aleaSkinId else { return }
         let name = catalog.skin(withId: currentId)?.displayName ?? currentId
-        let alert = UIAlertController(
+        let host: UIView = presenter.view.window ?? presenter.view
+        BlomixInAppDialogView.presentChoices(
+            in: host,
             title: BlomixL10n.neonAleaOfferTitle,
             message: BlomixL10n.neonAleaOfferMessage(name),
-            preferredStyle: .alert
+            actions: [
+                BlomixInAppDialogAction(title: BlomixL10n.neonAleaOfferAccept) {
+                    adoptAlea(replacing: currentId)
+                    onAdopt?()
+                }
+            ],
+            cancelTitle: BlomixL10n.neonAleaOfferKeep,
+            onCancel: nil
         )
-        alert.addAction(UIAlertAction(title: BlomixL10n.neonAleaOfferAccept, style: .default) { _ in
-            adoptAlea(replacing: currentId)
-            onAdopt?()
-        })
-        alert.addAction(UIAlertAction(title: BlomixL10n.neonAleaOfferKeep, style: .cancel))
-        presenter.present(alert, animated: true)
     }
 
     /// Retient le skin d’avant et sélectionne Alea, sans retirer de nouvelles couleurs.

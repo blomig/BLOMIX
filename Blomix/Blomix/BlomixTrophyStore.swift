@@ -475,6 +475,7 @@ final class BlomixTrophyStore {
             payload.duelWinStreak = 0
             save()
         }
+        BlomixDailyMissions.noteDuelFinished(didWin: didWin)
     }
 
     // MARK: Interne
@@ -513,13 +514,16 @@ final class BlomixTrophyStore {
         var baselineDone: Bool = false
         /// Déjà payés, ou déjà à 3 étoiles au premier lancement 8.9 (sans crédit).
         var creditedIDs: [String] = []
-        /// BOMBX encore à poser. Un par trophée nouvellement maxé.
+        /// BOMBX encore à poser. Un par trophée nouvellement maxé, ou par mission du jour.
         var pending: Int = 0
+        /// Origine des crédits posés après la 10.2 (`trophy` / `mission`), dans l’ordre.
+        /// Les crédits déjà en file avant ce champ n’y sont pas : ils restent des trophées.
+        var pendingSources: [String] = []
 
         init() {}
 
         private enum CodingKeys: String, CodingKey {
-            case baselineDone, creditedIDs, pending
+            case baselineDone, creditedIDs, pending, pendingSources
         }
 
         init(from decoder: Decoder) throws {
@@ -527,6 +531,7 @@ final class BlomixTrophyStore {
             baselineDone = try c.decodeIfPresent(Bool.self, forKey: .baselineDone) ?? false
             creditedIDs = try c.decodeIfPresent([String].self, forKey: .creditedIDs) ?? []
             pending = try c.decodeIfPresent(Int.self, forKey: .pending) ?? 0
+            pendingSources = try c.decodeIfPresent([String].self, forKey: .pendingSources) ?? []
         }
 
         func encode(to encoder: Encoder) throws {
@@ -534,17 +539,48 @@ final class BlomixTrophyStore {
             try c.encode(baselineDone, forKey: .baselineDone)
             try c.encode(creditedIDs, forKey: .creditedIDs)
             try c.encode(pending, forKey: .pending)
+            try c.encode(pendingSources, forKey: .pendingSources)
         }
+    }
+
+    /// D’où vient le BOMBX qui ouvre la partie. Les crédits d’avant la 10.2 sont des trophées.
+    enum RewardSource: String {
+        case trophy
+        case mission
     }
 
     private static let magixBDefaultsKey = "blomix_trophy_magix_b_v1"
 
-    /// Consomme un crédit. `false` s’il n’y en a pas. L’appelant ne le fait que pour une nouvelle partie Arcade, Zen ou Five.
-    func consumePendingMagixB() -> Bool {
-        guard magixB.baselineDone, magixB.pending > 0 else { return false }
+    /// Salon et missions dans le même compte. 0 tant que la baseline n’a pas figé l’historique.
+    var pendingMagixBCount: Int {
+        guard magixB.baselineDone else { return 0 }
+        return max(0, magixB.pending)
+    }
+
+    /// Consomme un seul crédit. `nil` s’il n’y en a pas. L’appelant ne le fait qu’une fois, pour une nouvelle partie Arcade, Zen ou Five.
+    func consumePendingMagixB() -> RewardSource? {
+        guard magixB.baselineDone, magixB.pending > 0 else { return nil }
+        let legacy = magixB.pending - magixB.pendingSources.count
+        let source: RewardSource
+        if legacy > 0 {
+            source = .trophy
+        } else if let raw = magixB.pendingSources.first {
+            magixB.pendingSources.removeFirst()
+            source = RewardSource(rawValue: raw) ?? .trophy
+        } else {
+            source = .trophy
+        }
         magixB.pending -= 1
         saveMagixB()
-        return true
+        return source
+    }
+
+    /// Une mission du jour remplie. Pas `creditedIDs` : la même mission peut revenir un autre jour.
+    func creditDailyMissionBomb() {
+        guard magixB.baselineDone else { return }
+        magixB.pending += 1
+        magixB.pendingSources.append(RewardSource.mission.rawValue)
+        saveMagixB()
     }
 
     private func loadMagixB() {
@@ -569,6 +605,7 @@ final class BlomixTrophyStore {
             }
         }
         magixB.pending = 0
+        magixB.pendingSources = []
         magixB.baselineDone = true
         saveMagixB()
     }
@@ -580,6 +617,7 @@ final class BlomixTrophyStore {
         guard !magixB.creditedIDs.contains(id) else { return }
         magixB.creditedIDs.append(id)
         magixB.pending += 1
+        magixB.pendingSources.append(RewardSource.trophy.rawValue)
         saveMagixB()
     }
 
@@ -722,6 +760,7 @@ enum BlomixTrophyHooks {
             _ = BlomixTrophyStore.shared.increment("magix_last_cell")
         }
         BlomixTrophyStore.shared.refreshDerivedMagixCollection()
+        BlomixDailyMissions.noteMagix(kind)
     }
 
     @MainActor
@@ -740,6 +779,13 @@ enum BlomixTrophyHooks {
         if connectCount > 0 {
             _ = BlomixTrophyStore.shared.increment("connect", by: connectCount)
         }
+        BlomixDailyMissions.noteChains(maxSize: maxSize, count: sizes.filter { $0 >= 5 }.count)
+        if seriesLevel == 1 {
+            BlomixDailyMissions.noteCombo()
+        }
+        if seriesLevel == 4 {
+            BlomixDailyMissions.noteComboDeep()
+        }
     }
 
     @MainActor
@@ -748,6 +794,7 @@ enum BlomixTrophyHooks {
         if isFive {
             _ = BlomixTrophyStore.shared.increment("five_empty")
         }
+        BlomixDailyMissions.noteBoardEmpty()
     }
 
     @MainActor
@@ -759,6 +806,7 @@ enum BlomixTrophyHooks {
         if brixBroken > 0 {
             _ = BlomixTrophyStore.shared.recordBest("bomb_brix", brixBroken)
         }
+        BlomixDailyMissions.noteBomb()
     }
 
     @MainActor
@@ -807,6 +855,7 @@ enum BlomixTrophyHooks {
     @MainActor
     static func noteBombStock(_ count: Int) {
         _ = BlomixTrophyStore.shared.recordBest("bomb_stock", count)
+        BlomixDailyMissions.noteBombStock(count)
     }
 
     /// Une bombe créditée par un BOMBX pendant un Défi Super. Cumul des parties.
@@ -825,6 +874,7 @@ enum BlomixTrophyHooks {
     static func noteColorClear(count: Int) {
         guard count > 0 else { return }
         _ = BlomixTrophyStore.shared.increment("color_clear", by: count)
+        BlomixDailyMissions.noteColorClears(count)
     }
 
     @MainActor
@@ -840,11 +890,13 @@ enum BlomixTrophyHooks {
     @MainActor
     static func noteBrixLine() {
         _ = BlomixTrophyStore.shared.increment("brix_line")
+        BlomixDailyMissions.noteBrixLine()
     }
 
     @MainActor
     static func notePureStreak(_ count: Int) {
         _ = BlomixTrophyStore.shared.recordBest("pure_streak", count)
+        BlomixDailyMissions.notePure(count)
     }
 
     @MainActor
@@ -870,6 +922,7 @@ enum BlomixTrophyHooks {
     @MainActor
     static func noteDailyGhostBeat() {
         _ = BlomixTrophyStore.shared.increment("daily_ghost_beat")
+        BlomixDailyMissions.noteGhost()
     }
 
     @MainActor

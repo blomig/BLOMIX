@@ -253,6 +253,10 @@ Timer relancé **à fond** après chaque coup stable et après overlay de stage.
 
 `isDailyChallengeMode` + `BlomixDailyKind` (`.arcade` | `.five` | `.superDaily`). Hub paramétré `BlomixDailyHubViewController(kind:)`. Graines **indépendantes**. Défi Arcade : même pipeline stage/timer/bombe qu’Arcade (`isInStagedSoloMode` reste vrai), slot **`blomix_daily_save_v1`**, CK `DailyScore`, GC `dailywins_arc` ; le score de la run va **aussi** sur Arcade, la moyenne et le total Arcade. Défi Five : `isFiveMode`, slot **`blomix_five_daily_save_v1`**, CK `FiveDailyScore` (Production), GC `dailywin_five` ; le score de la run va **seulement** sur `FiveMode`. Défi Super : `isZenMode` + `dailyChallengeKind == .superDaily`, slot **`blomix_super_daily_save_v1`**, `kindRaw` sur la save, CK `SuperDailyScore` (Production, champ `day`), podium GC `dailywin_super` ; le score de la run va sur `SuperMode` et **n’écrit pas** Zen. L’accueil n’a plus de pastilles de rang : la bulle Scores ouvre l’écran Scores (Normal / Défi / Duel). Le record Super est sous Normal → Super, et reste aussi sous Défi → Super → Record. S DÉFI reste le podium (Défi → Super → Podium). Déblocage : 7 jours UTC avec Arcade et Five finis (`BlomixSuperUnlock`), clés locales, pas de KVS. Les slots solo et défi **coexistent**. Accueil : porte Jouer (pastilles rondes Arcade, Five, Zen) ; porte Défis (pastilles rondes Arcade, Five, Super) ; porte Duel. **Pas** d’abandon croisé. Duel depuis l’accueil = lobby (slots intacts). Entrée PvP **en run** : snapshot dans le slot du mode en cours. Hub UIKit (liste du **jour affiché** : save X pendant la grâce de 2 h après minuit UTC, sinon aujourd’hui). Les parties sauvegardées des autres joueurs viennent de `DailyLiveScore` (gris, « En cours ») ; les scores finis restent sur les trois types historiques. Voir [DAILY_CHALLENGE.md](DAILY_CHALLENGE.md).
 
+### Missions du jour
+
+Pas les trois Défis. `BlomixDailyMissions` tire chaque jour UTC une facile, une moyenne et une dure (`jour % 23`, `% 24`, `% 25` depuis le 2026-01-01). Les trois cartes sont sur l’accueil, entre le nom et le titre : puits du skin, capsule et police du style. Coche verte si c’est fait. Barre si la cible est > 1. La progression est locale (`blomix_daily_missions_v1`) et retombe à zéro au jour suivant. Chaque mission remplie appelle `creditDailyMissionBomb()` : +1 dans `blomix_trophy_magix_b_v1`, la même file que les trophées 3 étoiles. Une carte de score prend le meilleur du jour, y compris une partie quittée et sauvegardée (`noteRunningScore`). Une partie Arcade, Zen ou Five neuve n’en consomme qu’un. Le reste s’affiche à côté du nom (« B ×N », `mission.stock_count`). Sous les cartes, `mission.prompt`. Le tutoriel ne passe pas par les hooks. Un Défi compte comme Défi, pas comme la partie libre du même nom. SAINTX et BOMBX ne sont que dans le lot dur.
+
 ### Sauvegarde solo
 
 `BlomixSoloGameSave` (version **8**, `minReadableVersion` **7**) — slots iPhone :
@@ -336,7 +340,7 @@ Voir [EVAL.md](EVAL.md).
 
 ### Thème chrome Sombre / Clair (`BlomixAppearance`)
 
-Orthogonal aux skins de couleurs des blox. Persistance `UserDefaults` (`BlomixAppearanceMode`) ; notification `.blomixAppearanceDidChange`. Le joueur ne choisit pas ce thème seul : Réglages montre `BlomixLook`, dans l’ordre Encre, Sombre, Clair. Sombre et Clair écrivent le Classique plus ce thème. Encre écrit le clair plus le style `.new`. Une installation neuve est semée en Encre une fois (`BlomixLook.seedDefaultIfNeeded`, avant ScoreManager). Une installation déjà là garde son choix. Sans clé, le repli reste le Classique sombre. Néon Arcade est `.neon` plus le sombre, débloqué à 1 000 000 points. À l’activation, si le skin n’est pas Alea, une alerte le propose. L’acceptation écrit `BlomixNeonSkinRestoreId` et le remet en quittant Néon. Un skin choisi à la main pendant Néon efface cette clé.
+Orthogonal aux skins de couleurs des blox. Persistance `UserDefaults` (`BlomixAppearanceMode`) ; notification `.blomixAppearanceDidChange`. Le joueur ne choisit pas ce thème seul : Réglages montre `BlomixLook`, dans l’ordre Encre, Sombre, Clair. Sombre et Clair écrivent le Classique plus ce thème. Encre écrit le clair plus le style `.new`. Une installation neuve est semée en Encre une fois (`BlomixLook.seedDefaultIfNeeded`, avant ScoreManager). Une installation déjà là garde son choix. Sans clé, le repli reste le Classique sombre. Néon Arcade est `.neon` plus le sombre, débloqué à 1 000 000 points. À l’activation, si le skin n’est pas Alea, le dialogue du jeu le propose (puits du skin, police du style). L’acceptation écrit `BlomixNeonSkinRestoreId` et le remet en quittant Néon. Un skin choisi à la main pendant Néon efface cette clé.
 
 | | Sombre *(repli sans clé)* | Clair |
 |---|---|---|
@@ -514,6 +518,7 @@ Blomix/Blomix/
 ├── BlomixAvailablePlayersManager.swift  # Joueurs dispo + défis `chfrom_*`
 ├── BlomixDailyRNG.swift              # File seedée + effets Magix hashés (Défi Arcade / Five)
 ├── BlomixDailyChallenge.swift        # `BlomixDailyKind` Arcade/Five, CK `DailyScore` / `FiveDailyScore`, podium GC
+├── BlomixDailyMissions.swift         # 3 missions UTC, cartes accueil, crédit BOMBX local
 ├── BlomixDailyHubViewController.swift # Hub du jour paramétré (`kind:`)
 ├── BlomixDailyGhost.swift            # Fantôme seedé — Référence BLOMIX (ligne /10 ou /5)
 ├── GameViewController.swift      # Root VC, tutoriel, share sheet UIKit

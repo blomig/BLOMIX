@@ -1,4 +1,3 @@
-• Salone dei trofei: una categoria Super, con Punteggio ed Energia. In Follia, Dannazione.
-• Punteggi: sotto Normale, Super si aggiunge ad Arcade, Five e Zen.
-• Neon Arcade propone i colori Alea, che si distinguono meglio. Uscendo da Neon, tornano i colori di prima.
-• L’avviso di aggiornamento ha lo stesso stile dei pulsanti.
+• Missioni del giorno, tra il nome e il titolo: tre carte, una frase, una barra o un segno verde.
+• Ogni missione compiuta aggiunge un BOMBX. Una nuova partita Arcade, Five o Zen ne mette uno, come B. La riserva sta accanto al nome.
+• I dialoghi Neon seguono lo stile del gioco.

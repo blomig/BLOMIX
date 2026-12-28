@@ -1,6 +1,6 @@
 # Néon Arcade — direction artistique
 
-> **Statut** : version **10.1**, build **182**, en review (popup campagne `10.1`). La 10.0 (build 181) est en vente.  
+> **Statut** : version **10.2**, build **183**, popup campagne `10.2`. La 10.1 (build 182) est en vente (popup campagne `10.1`). La 10.0 (build 181) est en vente.  
 > **Code** : `BlomixNeon.swift`, branches `visualStyleForRun == .neon` dans `GameScene`.  
 > Encre, Sombre et Clair ne passent pas par ces branches.
 
@@ -27,7 +27,7 @@ Quatrième apparence, à l’opposé de l’Encre. Papier noir (`#07060D`), blox
 
 Le Watch reste sur l’anneau géométrique.
 
-Choisir Néon ne change pas le skin en silence. Si ce n’est pas déjà Alea, une alerte propose Alea, plus contrasté. Accepter mémorise le skin d’avant et le remet au retour vers Encre, Sombre ou Clair. Choisir un autre skin pendant Néon garde ce nouveau choix. Le bouton ↺ régénère Alea sans annuler ce retour.
+Choisir Néon ne change pas le skin en silence. Si ce n’est pas déjà Alea, le dialogue du jeu propose Alea, plus contrasté. Accepter mémorise le skin d’avant et le remet au retour vers Encre, Sombre ou Clair. Choisir un autre skin pendant Néon garde ce nouveau choix. Le bouton ↺ régénère Alea sans annuler ce retour.
 
 ## Typographie
 

@@ -25,17 +25,17 @@ enum BlomixWhatsNew {
     /// `9.7` (build 176, en vente) dit seulement l’écart depuis la 9.6 : défis des autres encore en cours.
     /// `9.9` (build 180, en vente) dit seulement l’écart depuis la 9.8.
     /// `10.0` (build 181, en vente) dit seulement l’écart depuis la 9.9 : Néon Arcade.
-    /// `10.1` dit seulement l’écart depuis la 10.0 : Salon, onglet Super, Alea, bannière.
-    static let campaignID = "10.1"
+    /// `10.1` (build 182, en vente) dit seulement l’écart depuis la 10.0 : Salon, onglet Super, Alea, bannière.
+    /// `10.2` dit seulement l’écart depuis la 10.1 : missions du jour, BOMBX, dialogues Néon.
+    static let campaignID = "10.2"
     private static let defaultsKey = "blomix_whatsnew_dont_show_\(campaignID)"
 
     /// Puces du dialogue. À réécrire avec la campagne, pas en dur dans la vue.
     static var factTexts: [String] {
         [
-            BlomixL10n.whatsNewSalonSuper,
-            BlomixL10n.whatsNewScoresSuper,
-            BlomixL10n.whatsNewNeonAlea,
-            BlomixL10n.whatsNewUpdateBanner,
+            BlomixL10n.whatsNewMissions,
+            BlomixL10n.whatsNewMissionBomb,
+            BlomixL10n.whatsNewNeonDialog,
         ]
     }
 

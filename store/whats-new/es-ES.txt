@@ -1,4 +1,3 @@
-• Salón de trofeos: una categoría Super, con Puntos y Energía. En Locura, Condena.
-• Puntuaciones: en Normal, Super se une a Arcade, Five y Zen.
-• Neón Arcade propone los colores Alea, que se distinguen mejor. Al salir de Neón, vuelven los colores de antes.
-• El aviso de actualización tiene el mismo estilo que los botones.
+• Misiones del día, entre el nombre y el título: tres cartas, una frase, una barra o una marca verde.
+• Cada misión cumplida añade un BOMBX. Una partida nueva de Arcade, Five o Zen coloca uno, como B. La reserva aparece junto al nombre.
+• Los diálogos de Neón siguen el estilo del juego.

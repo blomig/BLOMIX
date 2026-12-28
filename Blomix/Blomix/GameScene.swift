@@ -1162,6 +1162,10 @@ final class GameScene: SKScene {
     private static let startScreenTitleLabelName = "startScreenTitleLabel"
     private static let startScreenSubtitleLabelName = "startScreenSubtitleLabel"
     private static let startScreenPlayerNameLabelName = "startScreenPlayerNameLabel"
+    /// Stock BOMBX (Salon + missions), à droite du nom. Absent si le compte est 0.
+    private static let startScreenMagixBStockName = "startScreenMagixBStock"
+    /// Phrase sous les trois cartes de mission.
+    private static let startScreenDailyMissionPromptName = "startScreenDailyMissionPrompt"
     private static let startScreenPlayerEloLabelName = "startScreenPlayerEloLabel"
     private static let startScreenStartLabelName = "startScreenStartLabel"
     private static let startScreenScoresLabelName = "startScreenScoresLabel"
@@ -3364,6 +3368,17 @@ final class GameScene: SKScene {
         return mark
     }
 
+    /// Minuit UTC pendant que l’accueil est déjà ouvert : les trois cartes changent.
+    private func refreshDailyMissionsIfDayRolled() -> Bool {
+        guard isStartScreen,
+              let row = childNode(withName: Self.startScreenOverlayName)?
+                .childNode(withName: BlomixDailyMissions.homeRowName),
+              (row.userData?["day"] as? String) != BlomixDailySeed.utcDayString()
+        else { return false }
+        presentStartScreen(playIntro: false)
+        return true
+    }
+
     /// Fond scène plein écran, titre **BLOMIX**, sous-titre, boutons de jeu et overlay accueil.
     /// `playIntro` : poinçon wordmark uniquement à froid (splash). Retours GO / ☰ : entrée courte.
     private func presentStartScreen(playIntro: Bool = false) {
@@ -3424,7 +3439,21 @@ final class GameScene: SKScene {
         let playerNameY = iconRowY - iconCaptionOffset - gapAfterIcons
         let nameFont = UIFont(name: Self.customUIFontPostScriptName, size: 12)
             ?? UIFont.systemFont(ofSize: 12)
-        let contentCeiling = playerNameY - nameFont.lineHeight / 2
+        let missionGap: CGFloat = 8
+        let missionBlockH: CGFloat = 68
+        let promptGap: CGFloat = 6
+        let promptFontSize: CGFloat = 12
+        let promptFont = UIFont(name: Self.customUIFontPostScriptName, size: promptFontSize)
+            ?? UIFont.systemFont(ofSize: promptFontSize)
+        let promptMaxW = size.width - 36
+        let promptText = BlomixL10n.dailyMissionPrompt
+        let promptH = ceil((promptText as NSString).boundingRect(
+            with: CGSize(width: promptMaxW, height: 64),
+            options: [.usesLineFragmentOrigin, .usesFontLeading],
+            attributes: [.font: promptFont],
+            context: nil
+        ).height)
+        let contentCeiling = playerNameY - nameFont.lineHeight / 2 - missionGap - missionBlockH - promptGap - promptH
 
         // ── Bande 3 : Jouer + 3 puces, Défis + 2 puces, Duel. Un peu moins large que l’ancien hero.
         let maxChipOuter = size.width - 48
@@ -3487,6 +3516,29 @@ final class GameScene: SKScene {
         playerNameLabel.position = CGPoint(x: cx, y: playerNameY)
         playerNameLabel.zPosition = 1
         overlay.addChild(playerNameLabel)
+        layoutStartScreenPlayerIdentity(playerNameLabel, in: overlay)
+
+        BlomixDailyMissions.adoptScoresFromSavesWrittenToday()
+        let missionRow = BlomixDailyMissions.makeHomeRow(width: size.width - 36, height: missionBlockH)
+        missionRow.position = CGPoint(x: cx, y: contentCeiling + promptH + promptGap + missionBlockH / 2)
+        missionRow.zPosition = 2
+        overlay.addChild(missionRow)
+
+        let missionPrompt = SKLabelNode(text: promptText)
+        missionPrompt.name = Self.startScreenDailyMissionPromptName
+        missionPrompt.fontName = Self.customUIFontPostScriptName
+        missionPrompt.fontSize = promptFontSize
+        missionPrompt.fontColor = BlomixAppearance.secondaryText
+        missionPrompt.horizontalAlignmentMode = .center
+        missionPrompt.verticalAlignmentMode = .center
+        missionPrompt.numberOfLines = 2
+        missionPrompt.lineBreakMode = .byWordWrapping
+        missionPrompt.preferredMaxLayoutWidth = promptMaxW
+        missionPrompt.position = CGPoint(x: cx, y: contentCeiling + promptH / 2)
+        missionPrompt.zPosition = 2
+        missionPrompt.isAccessibilityElement = true
+        missionPrompt.accessibilityLabel = promptText
+        overlay.addChild(missionPrompt)
 
         let iconRow = SKNode()
         iconRow.name = Self.startScreenIconRowName
@@ -3692,7 +3744,15 @@ final class GameScene: SKScene {
                     slideDistance: 8
                 )
             }
-            runStartScreenFadeEntrance(on: playerNameLabel, delay: dashboard)
+            fadeStartScreenPlayerIdentity(delay: dashboard)
+            for (index, card) in missionRow.children.enumerated() {
+                runStartScreenGameChipEntrance(
+                    on: card,
+                    delay: dashboard + 0.06 + Double(index) * 0.05,
+                    slideDistance: 8
+                )
+            }
+            runStartScreenFadeEntrance(on: missionPrompt, delay: dashboard + 0.16)
             runStartScreenRowEntrance(
                 children: iconRow.children,
                 base: dashboard,
@@ -3729,7 +3789,15 @@ final class GameScene: SKScene {
                 )
             }
             runStartScreenFadeEntrance(on: subtitle, delay: 0.08)
-            runStartScreenFadeEntrance(on: playerNameLabel, delay: 0.14)
+            fadeStartScreenPlayerIdentity(delay: 0.14)
+            for (index, card) in missionRow.children.enumerated() {
+                runStartScreenGameChipEntrance(
+                    on: card,
+                    delay: 0.16 + Double(index) * 0.04,
+                    slideDistance: 8
+                )
+            }
+            runStartScreenFadeEntrance(on: missionPrompt, delay: 0.22)
             runStartScreenRowEntrance(
                 children: iconRow.children,
                 base: 0.18,
@@ -4721,7 +4789,7 @@ final class GameScene: SKScene {
         updatePreviewSprite()
         rebuildGameOverflowMenu()
         setGameplayNodesHidden(false)
-        if magixBReward { presentMagixBRewardNote() }
+        if let magixBReward { presentMagixBRewardNote(magixBReward) }
 
         playMatchSound(.begin)
         refreshGameCenterStatusLabelText()
@@ -4760,7 +4828,7 @@ final class GameScene: SKScene {
         updatePreviewSprite()
         rebuildGameOverflowMenu()
         setGameplayNodesHidden(false)
-        if magixBReward { presentMagixBRewardNote() }
+        if let magixBReward { presentMagixBRewardNote(magixBReward) }
 
         playMatchSound(.begin)
         refreshGameCenterStatusLabelText()
@@ -4810,7 +4878,7 @@ final class GameScene: SKScene {
         updatePreviewSprite()
         rebuildGameOverflowMenu()
         setGameplayNodesHidden(false)
-        if magixBReward { presentMagixBRewardNote() }
+        if let magixBReward { presentMagixBRewardNote(magixBReward) }
 
         playMatchSound(.begin)
         refreshGameCenterStatusLabelText()
@@ -6050,6 +6118,60 @@ final class GameScene: SKScene {
             : GKLocalPlayer.local.displayName
         playerNameLabel.text = BlomixL10n.startScreenPlayerName(displayName)
         playerNameLabel.alpha = 1
+        layoutStartScreenPlayerIdentity(playerNameLabel, in: overlay)
+    }
+
+    /// Nom centré. S’il reste des BOMBX, « B ×N » se cale à droite et le couple reste centré.
+    private func layoutStartScreenPlayerIdentity(_ label: SKLabelNode, in overlay: SKNode) {
+        overlay.childNode(withName: Self.startScreenMagixBStockName)?.removeFromParent()
+        label.preferredMaxLayoutWidth = 0
+        label.numberOfLines = 1
+        let count = BlomixTrophyStore.shared.pendingMagixBCount
+        let font = UIFont(name: Self.customUIFontPostScriptName, size: label.fontSize)
+            ?? UIFont.systemFont(ofSize: label.fontSize)
+        let nameText = label.text ?? ""
+        var nameW = (nameText as NSString).size(withAttributes: [.font: font]).width
+        let cx = size.width / 2
+        guard count > 0 else {
+            label.position.x = cx
+            return
+        }
+        let stockText = BlomixL10n.magixBStockCount(count)
+        let stockW = (stockText as NSString).size(withAttributes: [.font: font]).width
+        let gap: CGFloat = 8
+        let margin: CGFloat = 16
+        let maxName = max(40, size.width - margin * 2 - gap - stockW)
+        if nameW > maxName {
+            label.lineBreakMode = .byTruncatingTail
+            label.preferredMaxLayoutWidth = maxName
+            nameW = maxName
+        }
+        let total = nameW + gap + stockW
+        label.horizontalAlignmentMode = .center
+        label.position.x = cx - total / 2 + nameW / 2
+
+        let stock = SKLabelNode(text: stockText)
+        stock.name = Self.startScreenMagixBStockName
+        stock.fontName = label.fontName
+        stock.fontSize = label.fontSize
+        stock.fontColor = label.fontColor
+        stock.horizontalAlignmentMode = .left
+        stock.verticalAlignmentMode = .center
+        stock.position = CGPoint(x: label.position.x + nameW / 2 + gap, y: label.position.y)
+        stock.zPosition = label.zPosition
+        stock.isAccessibilityElement = true
+        stock.accessibilityLabel = BlomixL10n.magixBStockAccessibility(count)
+        overlay.addChild(stock)
+    }
+
+    private func fadeStartScreenPlayerIdentity(delay: TimeInterval) {
+        guard let overlay = childNode(withName: Self.startScreenOverlayName),
+              let name = overlay.childNode(withName: Self.startScreenPlayerNameLabelName)
+        else { return }
+        runStartScreenFadeEntrance(on: name, delay: delay)
+        if let stock = overlay.childNode(withName: Self.startScreenMagixBStockName) {
+            runStartScreenFadeEntrance(on: stock, delay: delay)
+        }
     }
 
     /// Arcade / Zen / Five, et le jour affiché des trois défis. Pas `SuperMode`.
@@ -6106,7 +6228,14 @@ final class GameScene: SKScene {
             Task { @MainActor [weak self] in
                 Self.magixShaderCache.removeAll()
                 guard let self else { return }
-                guard !self.isStartScreen else { return }
+                if self.isStartScreen {
+                    BlomixSkinGradient.invalidateShaderCache()
+                    if let row = self.childNode(withName: Self.startScreenOverlayName)?
+                        .childNode(withName: BlomixDailyMissions.homeRowName) {
+                        BlomixDailyMissions.refreshWells(in: row)
+                    }
+                    return
+                }
                 self.drawGrid()
                 self.updatePreviewSprite()
                 self.refreshUpcomingQueueSlots()
@@ -6146,6 +6275,7 @@ final class GameScene: SKScene {
             ) { [weak self] _ in
                 Task { @MainActor [weak self] in
                     guard let self, self.isStartScreen else { return }
+                    if self.refreshDailyMissionsIfDayRolled() { return }
                     BlomixAvailablePlayersManager.shared.startHomePresencePolling()
                 }
             }
@@ -6665,17 +6795,18 @@ final class GameScene: SKScene {
 
     /// Arcade, Zen, Five neuves seulement. Le Défi partage une file seedée : un BOMBX forcé fausserait le classement.
     /// Le tutoriel a une file scriptée. Le Duel et tout `pvpCoordinator` sont exclus. La reprise ne passe pas ici.
-    private func grantPendingMagixBAsFirstBlockIfEligible() -> Bool {
-        guard !isTutorialMode, !isDailyChallengeMode, pvpCoordinator == nil else { return false }
-        guard BlomixTrophyStore.shared.consumePendingMagixB() else { return false }
+    private func grantPendingMagixBAsFirstBlockIfEligible() -> BlomixTrophyStore.RewardSource? {
+        guard !isTutorialMode, !isDailyChallengeMode, pvpCoordinator == nil else { return nil }
+        guard let source = BlomixTrophyStore.shared.consumePendingMagixB() else { return nil }
         currentBlock = .magix(.bombx)
-        return true
+        return source
     }
 
     /// Sous le mot-marque, quelques secondes. Le nom BOMBX n’est pas traduit.
-    private func presentMagixBRewardNote() {
+    private func presentMagixBRewardNote(_ source: BlomixTrophyStore.RewardSource) {
         childNode(withName: Self.magixBRewardNoteName)?.removeFromParent()
-        let label = SKLabelNode(text: BlomixL10n.trophyMagixBReward)
+        let text = source == .mission ? BlomixL10n.dailyMissionBombReward : BlomixL10n.trophyMagixBReward
+        let label = SKLabelNode(text: text)
         label.name = Self.magixBRewardNoteName
         label.fontName = Self.customUIFontPostScriptName
         label.fontSize = 12
@@ -6816,6 +6947,14 @@ final class GameScene: SKScene {
         }
     }
 
+    /// Couloir des missions. Le Défi passe avant Five et Zen : un Défi Super est aussi `isZenMode`.
+    private func dailyMissionLane() -> BlomixDailyMissions.Lane {
+        if isDailyChallengeMode { return .daily }
+        if isFiveMode { return .five }
+        if isZenMode { return .zen }
+        return .arcade
+    }
+
     private func noteTrophiesAtGameOver(finalScore: Int) {
         let store = BlomixTrophyStore.shared
         if isDailyChallengeMode {
@@ -6879,6 +7018,7 @@ final class GameScene: SKScene {
         if !runMadeChain {
             BlomixTrophyHooks.noteNoChainGameOver()
         }
+        BlomixDailyMissions.noteGameFinished(lane: dailyMissionLane(), score: finalScore)
         if isDailyChallengeMode {
             let kind = activeDailyKind
             let day = dailyLockedDay ?? BlomixDailySeed.utcDayString()
@@ -17136,6 +17276,9 @@ final class GameScene: SKScene {
         }
         let bombJuiceActive = bombCount > 0 || isBombMode
         (childNode(withName: Self.bombHudCountLabelName) as? SKLabelNode)?.text = "\(bombCount)"
+        if !isTutorialMode, !isStartScreen {
+            BlomixDailyMissions.noteBombStock(bombCount)
+        }
         (childNode(withName: Self.bombHudIconName) as? SKSpriteNode)?.alpha = bombJuiceActive ? 1.0 : 0.4
         refreshBombHudJuice(active: bombJuiceActive)
         refreshUpcomingQueueSlots()
@@ -20867,6 +21010,7 @@ final class GameScene: SKScene {
         guard !isStartScreen, !isGameOver, pvpCoordinator == nil, !isTutorialMode, !isWindingDown,
               !pvpMatchSetupInProgress else { return }
         guard let save = makeSoloGameSaveSnapshot() else { return }
+        BlomixDailyMissions.noteRunningScore(lane: dailyMissionLane(), score: save.score)
         if isDailyChallengeMode, let day = dailyLockedDay, let rng = dailyFileRNG {
             activeDailyChallenge.saveRun(
                 BlomixDailyRunSave(
@@ -23197,7 +23341,7 @@ final class GameScene: SKScene {
         updatePreviewSprite()
         rebuildGameOverflowMenu()
         setGameplayNodesHidden(false)
-        if magixBReward { presentMagixBRewardNote() }
+        if let magixBReward { presentMagixBRewardNote(magixBReward) }
         ensureStageBadge()
         layoutStageBadge()
         refreshStageBadge()

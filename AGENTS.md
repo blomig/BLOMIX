@@ -10,7 +10,7 @@ Instructions pour les agents (et humains) qui travaillent sur ce dépôt.
 
 | | |
 |---|---|
-| Version courante | **10.1** (build 182, en review, popup `10.1`) — **10.0** (build 181) en vente |
+| Version courante | **10.2** (build 183, popup `10.2`, notes prêtes) — **10.1** (build 182) en vente — **10.0** (build 181) en vente |
 | Plateforme | iOS 18+, portrait |
 | Stack | Swift 6, UIKit + SpriteKit, Game Center, CloudKit |
 | Bundle ID | `blomig.BLOMIX` |
@@ -107,6 +107,7 @@ La logique gameplay est concentrée dans :
 | `BlomixAvailablePlayersManager.swift` | CloudKit « joueurs disponibles » |
 | `BlomixDailyRNG.swift` | File seedée + effets Magix hashés (Défi du jour) |
 | `BlomixDailyChallenge.swift` | Save daily, CloudKit `DailyScore`, podium GC `dailywins_arc` |
+| `BlomixDailyMissions.swift` | 3 missions UTC, cartes accueil, crédit BOMBX (pas CloudKit) |
 | `BlomixDailyHubViewController.swift` | Hub du jour (liste + CTA) |
 | `BlomixPlayerSurvey.swift` | Sondage 8.8, CloudKit `PlayerSurvey` |
 | `BlomixPlayerSurveyViewController.swift` | Modal invitation + 3 questions |

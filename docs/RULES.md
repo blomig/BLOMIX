@@ -293,6 +293,8 @@ Le pourcentage **ne compte pas** les Magix ni les bombes : seuls les placements 
 
 Un trophée qui **atteint 3 étoiles pour la première fois** après la 8.9 donne **une fois** un BOMBX. Il est le **premier bloc** de la prochaine **nouvelle** partie Arcade, Zen ou Five. Les trophées déjà à 3 étoiles avant ce premier lancement ne donnent rien. Rien en Duel, au tutoriel, au Défi du jour (la file du jour reste la même pour tout le monde), ni sur une partie reprise. La rareté des Magix dans la file ne change pas. Détail : [TROPHIES.md](TROPHIES.md).
 
+**Missions du jour.** Trois cartes sur l’accueil, entre le nom et le titre. Une facile, une moyenne, une dure. Le jour est UTC : tout le monde a le même trio, la progression reste sur l’appareil. Chaque mission remplie ajoute **un** BOMBX au même stock que le Salon. Une partie Arcade, Zen ou Five neuve n’en pose qu’**un**, en B, comme premier bloc. Le reste reste en stock. S’il en reste au moins un, le compte s’affiche à côté du nom (« B ×N »). Sous les cartes : « Remplissez les 3 missions et gagnez une bombe ! ». Une mission de score prend le meilleur atteint aujourd’hui, game over ou partie seulement sauvegardée. Une mission quantitative montre une barre ; une mission faite montre une coche verte. Le tutoriel ne compte pas. Le Défi ne compte pas comme une partie Arcade, Five ou Zen libre. Minuit UTC remet les trois cartes à zéro. Les bombes déjà en file restent.
+
 Voir [EVAL.md](EVAL.md) pour l’algorithme.
 
 ---

@@ -7,9 +7,9 @@ Versions alignées sur `MARKETING_VERSION` dans Xcode.
 
 ---
 
-## [10.3] — correctif (branche `super`, `MARKETING_VERSION` 10.3, build 184)
+## [10.3] — en review (branche `super`, `MARKETING_VERSION` 10.3, build 184, envoyé le 29/12/2026)
 
-iPhone et Watch sont en 10.3, build 184. La 10.2 (build 183) est en vente. Le popup de ce binaire est la campagne `10.3`. Les notes App Store (6 langues) disent l’écart depuis la 10.2.
+iPhone et Watch sont en 10.3, build 184. La review `2e20174c-d11b-4bd0-aa13-ffe7dc9847e1` a été envoyée le 29 décembre 2026 (`submittedDate` 2026-12-29T07:05:00.406Z), publication automatique à l’approbation (`AFTER_APPROVAL`). La fiche est `1418bcc7-16fe-40aa-90eb-3d3974f55f41`, le build `8bd0d7ac-160f-4184-bae1-964331b52223`. Cette soumission ne contient que la version : aucun classement nouveau. Le popup est la campagne `10.3`. Les notes App Store (6 langues) disent l’écart depuis la 10.2. La 10.2 (build 183) est en vente. Fastlane 2.238 a encore affiché l’erreur fausse `CDUploaderStateInfoResumeFilePath` après `UPLOAD SUCCEEDED`. Le build est VALID. Ne pas renvoyer 184.
 
 ### Corrigé
 

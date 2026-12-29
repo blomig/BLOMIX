@@ -432,6 +432,7 @@
 "whatsnew.missions" = "Daily missions, between your name and the title: three cards, a line, a bar or a green check.";
 "whatsnew.mission_bomb" = "Each finished mission adds a BOMBX. A new Arcade, Five, or Zen game places one, as a B. The stock sits beside your name.";
 "whatsnew.neon_dialog" = "Neon dialogs match the look of the game.";
+"whatsnew.mission_set" = "The three daily missions, together, give one bomb. It opens as a B at the start of the next new Arcade, Five, or Zen game.";
 "whatsnew.dont_show" = "Don’t show again";
 
 /* Appearance */
@@ -857,7 +858,7 @@
 "survey.thanks" = "Thank you for taking the time to answer. We’ll use this for the next improvements!";
 
 /* Daily missions */
-"mission.bomb_reward" = "Daily mission: this BOMBX is yours.";
+"mission.bomb_reward" = "Daily missions: this BOMBX is yours.";
 "mission.stock_count" = "B ×%lld";
 "mission.stock_a11y" = "%lld BOMBX waiting";
 "mission.prompt" = "Complete the 3 missions and earn a bomb!";

@@ -1,3 +1,1 @@
-• Daily missions, between your name and the title: three cards, a line, a bar or a green check.
-• Each finished mission adds a BOMBX. A new Arcade, Five, or Zen game places one, as a B. The stock sits beside your name.
-• Neon dialogs match the look of the game.
+• The three daily missions, together, give one bomb. It opens as a B at the start of the next new Arcade, Five, or Zen game.

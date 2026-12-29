@@ -954,6 +954,8 @@ enum BlomixL10n {
     static var whatsNewMissions: String { tr("whatsnew.missions", comment: "10.2 — daily missions between the name and the title") }
     static var whatsNewMissionBomb: String { tr("whatsnew.mission_bomb", comment: "10.2 — a finished mission adds a BOMBX; one B opens the next new game") }
     static var whatsNewNeonDialog: String { tr("whatsnew.neon_dialog", comment: "10.2 — Neon dialogs match the game style") }
+    /// Campagne 10.3.
+    static var whatsNewMissionSet: String { tr("whatsnew.mission_set", comment: "10.3 — the three daily missions together give one bomb") }
     /// Campagne 9.0, plus affichées.
     static var whatsNewInk: String { tr("whatsnew.ink", comment: "9.0 — Ink look, watercolor on paper, beside Dark and Light") }
     static var whatsNewHomeDoors: String { tr("whatsnew.home_doors", comment: "9.0 — home has Play, Challenges, and Duel, mode chosen underneath") }
@@ -1014,7 +1016,7 @@ enum BlomixL10n {
     }
     /// Même BOMBX que le trophée, quand la mission du jour vient d’être créditée.
     static var dailyMissionBombReward: String {
-        tr("mission.bomb_reward", comment: "Discreet note: this BOMBX is the reward for a completed daily mission")
+        tr("mission.bomb_reward", comment: "Discreet note: this BOMBX is the reward for finishing all three daily missions")
     }
     /// Compte court à côté du nom. La lettre B ne se traduit pas.
     static func magixBStockCount(_ count: Int) -> String {

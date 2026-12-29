@@ -514,7 +514,7 @@ final class BlomixTrophyStore {
         var baselineDone: Bool = false
         /// Déjà payés, ou déjà à 3 étoiles au premier lancement 8.9 (sans crédit).
         var creditedIDs: [String] = []
-        /// BOMBX encore à poser. Un par trophée nouvellement maxé, ou par mission du jour.
+        /// BOMBX encore à poser. Un par trophée nouvellement maxé, ou un pour les trois missions du jour.
         var pending: Int = 0
         /// Origine des crédits posés après la 10.2 (`trophy` / `mission`), dans l’ordre.
         /// Les crédits déjà en file avant ce champ n’y sont pas : ils restent des trophées.
@@ -575,7 +575,7 @@ final class BlomixTrophyStore {
         return source
     }
 
-    /// Une mission du jour remplie. Pas `creditedIDs` : la même mission peut revenir un autre jour.
+    /// Les trois missions du jour remplies. Un seul crédit. Pas `creditedIDs` : le trio change chaque jour.
     func creditDailyMissionBomb() {
         guard magixB.baselineDone else { return }
         magixB.pending += 1

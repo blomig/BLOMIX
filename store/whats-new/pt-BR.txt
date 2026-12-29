@@ -1,3 +1,1 @@
-• Missões do dia, entre o nome e o título: três cartas, uma frase, uma barra ou um visto verde.
-• Cada missão cumprida adiciona um BOMBX. Uma partida nova de Arcade, Five ou Zen coloca um, como B. O estoque aparece ao lado do nome.
-• Os diálogos Neon seguem o estilo do jogo.
+• As três missões do dia, juntas, dão uma bomba. Ela abre como B no começo da próxima partida nova de Arcade, Five ou Zen.

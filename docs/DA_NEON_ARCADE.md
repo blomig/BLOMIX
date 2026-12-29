@@ -1,6 +1,6 @@
 # Néon Arcade — direction artistique
 
-> **Statut** : version **10.2**, build **183**, en review (popup campagne `10.2`, review `b1ecf7b4-9c2c-4523-a537-55655131d351`). La 10.1 (build 182) est en vente (popup campagne `10.1`). La 10.0 (build 181) est en vente.  
+> **Statut** : version **10.3**, build **184**, popup campagne `10.3`. La 10.2 (build 183) est en vente (popup campagne `10.2`). La 10.1 (build 182) est en vente.  
 > **Code** : `BlomixNeon.swift`, branches `visualStyleForRun == .neon` dans `GameScene`.  
 > Encre, Sombre et Clair ne passent pas par ces branches.
 

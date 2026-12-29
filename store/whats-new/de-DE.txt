@@ -1,3 +1,1 @@
-• Tagesmissionen, zwischen Name und Titel: drei Karten, ein Satz, ein Balken oder ein grünes Häkchen.
-• Jede erledigte Mission gibt ein BOMBX. Eine neue Partie Arcade, Five oder Zen legt eines, als B. Der Vorrat steht neben dem Namen.
-• Die Neon-Dialoge haben denselben Stil wie das Spiel.
+• Die drei Tagesmissionen geben zusammen eine Bombe. Sie startet als B am Anfang der nächsten neuen Partie Arcade, Five oder Zen.

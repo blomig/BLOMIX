@@ -3,8 +3,8 @@
 //  Blomix
 //
 //  Trois missions par jour UTC (facile, moyenne, dure). Même trio pour tout le monde.
-//  La progression reste sur l’appareil. Une mission remplie crédite un BOMBX,
-//  même file que les trophées à 3 étoiles.
+//  La progression reste sur l’appareil. Les trois missions remplies créditent
+//  un seul BOMBX, même file que les trophées à 3 étoiles.
 //
 
 import SpriteKit
@@ -367,6 +367,40 @@ enum BlomixDailyMissions {
         var day: String
         var values: [String: Int]
         var paid: [String]
+        /// Les trois missions ne paient qu’une fois. Absent des saves 10.2 :
+        /// si des missions étaient déjà payées une par une, la bombe du jour est partie.
+        var setRewarded: Bool
+
+        init(day: String, values: [String: Int] = [:], paid: [String] = [], setRewarded: Bool = false) {
+            self.day = day
+            self.values = values
+            self.paid = paid
+            self.setRewarded = setRewarded
+        }
+
+        private enum CodingKeys: String, CodingKey {
+            case day, values, paid, setRewarded
+        }
+
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            day = try c.decode(String.self, forKey: .day)
+            values = try c.decodeIfPresent([String: Int].self, forKey: .values) ?? [:]
+            paid = try c.decodeIfPresent([String].self, forKey: .paid) ?? []
+            if let known = try c.decodeIfPresent(Bool.self, forKey: .setRewarded) {
+                setRewarded = known
+            } else {
+                setRewarded = !paid.isEmpty
+            }
+        }
+
+        func encode(to encoder: Encoder) throws {
+            var c = encoder.container(keyedBy: CodingKeys.self)
+            try c.encode(day, forKey: .day)
+            try c.encode(values, forKey: .values)
+            try c.encode(paid, forKey: .paid)
+            try c.encode(setRewarded, forKey: .setRewarded)
+        }
     }
 
     private static func apply(_ updates: (Spec) -> Update?) {
@@ -391,12 +425,20 @@ enum BlomixDailyMissions {
             changed = true
             if next >= spec.target, !state.paid.contains(spec.id) {
                 state.paid.append(spec.id)
-                credits += 1
             }
+        }
+        let todaySpecs = specs(for: today)
+        let allDone = todaySpecs.allSatisfy { spec in
+            (state.values[spec.id] ?? 0) >= spec.target
+        }
+        if allDone, !state.setRewarded {
+            state.setRewarded = true
+            credits = 1
+            changed = true
         }
         guard changed else { return }
         write(state)
-        for _ in 0..<credits {
+        if credits > 0 {
             BlomixTrophyStore.shared.creditDailyMissionBomb()
         }
     }
@@ -404,7 +446,7 @@ enum BlomixDailyMissions {
     private static func rolledState(today: String) -> DayState {
         var state = read() ?? DayState(day: today, values: [:], paid: [])
         if state.day != today {
-            state = DayState(day: today, values: [:], paid: [])
+            state = DayState(day: today, values: [:], paid: [], setRewarded: false)
             write(state)
         }
         return state

@@ -419,6 +419,7 @@
 "whatsnew.missions" = "Missioni del giorno, tra il nome e il titolo: tre carte, una frase, una barra o un segno verde.";
 "whatsnew.mission_bomb" = "Ogni missione compiuta aggiunge un BOMBX. Una nuova partita Arcade, Five o Zen ne mette uno, come B. La riserva sta accanto al nome.";
 "whatsnew.neon_dialog" = "I dialoghi Neon seguono lo stile del gioco.";
+"whatsnew.mission_set" = "Le tre missioni del giorno, insieme, danno una bomba. Si apre come B all’inizio della prossima partita nuova di Arcade, Five o Zen.";
 "whatsnew.dont_show" = "Non mostrare più";
 
 /* Aspetto */
@@ -844,7 +845,7 @@
 "survey.thanks" = "Grazie per il tempo che ci hai dedicato. Le risposte serviranno per i prossimi miglioramenti!";
 
 /* Missioni del giorno */
-"mission.bomb_reward" = "Missione del giorno: questo BOMBX è per te.";
+"mission.bomb_reward" = "Missioni del giorno: questo BOMBX è per te.";
 "mission.stock_count" = "B ×%lld";
 "mission.stock_a11y" = "%lld BOMBX in attesa";
 "mission.prompt" = "Completa le 3 missioni e vinci una bomba!";
